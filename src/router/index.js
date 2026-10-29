@@ -32,6 +32,12 @@ const routes = [
         meta: { title: '年度考核表', icon: 'Histogram' }
       },
       {
+        path: 'performance-sync',
+        name: 'PerformanceSync',
+        component: () => import('@/views/PerformanceSync.vue'),
+        meta: { title: '学校绩效对接', icon: 'Connection' }
+      },
+      {
         path: 'data-manager',
         name: 'DataManager',
         component: () => import('@/views/DataManager.vue'),

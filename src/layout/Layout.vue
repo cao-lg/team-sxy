@@ -55,6 +55,7 @@ const menuItems = [
   { path: '/task-book', title: '团队任务书', icon: 'Document' },
   { path: '/planning', title: '教师个人规划', icon: 'User' },
   { path: '/assessment', title: '年度考核表', icon: 'Histogram' },
+  { path: '/performance-sync', title: '学校绩效对接', icon: 'Connection' },
   { path: '/data-manager', title: '数据管理', icon: 'Setting' }
 ]
 

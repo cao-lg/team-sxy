@@ -9,6 +9,17 @@ db.version(1).stores({
   assessments: '++id, teacherId, year, dimension, expectedTarget, actualAchievement, completionRate, selfScore, teamScore, totalScore, personalPerfScore, teamContribScore, overallTotal'
 })
 
+// v2：学校绩效数据对接（绩效原始记录、类别映射、同步日志）
+db.version(2).stores({
+  teachers: '++id, name, code, title, department',
+  taskBooks: '++id, taskName, leader, year, target',
+  plans: '++id, teacherId, year, dimension, expectedTarget',
+  assessments: '++id, teacherId, year, dimension, expectedTarget, actualAchievement, completionRate, selfScore, teamScore, totalScore, personalPerfScore, teamContribScore, overallTotal',
+  perfRecords: '++id, &bizKey, teacherCode, teacherName, year, dimension, matchType, active',
+  perfMappings: '++id, &rawValue, dimension',
+  perfSyncLogs: '++id, year, syncedAt'
+})
+
 export const DIMENSIONS = [
   '专业建设',
   '课程与教学改革',

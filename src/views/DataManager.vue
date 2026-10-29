@@ -19,7 +19,7 @@
           </el-button>
           <div class="card-footer">
             <el-icon size="13" color="#909399"><InfoFilled /></el-icon>
-            <span>数据包含：teachers / taskBooks / plans / assessments 四张表</span>
+            <span>数据包含：teachers / taskBooks / plans / assessments / perfRecords / perfMappings</span>
           </div>
         </div>
       </el-col>
@@ -104,6 +104,10 @@
               <div class="stat-num">{{ stats.assessments }}</div>
               <div class="stat-label">考核记录</div>
             </div>
+            <div class="stat-item">
+              <div class="stat-num">{{ stats.perfRecords }}</div>
+              <div class="stat-label">绩效对接记录</div>
+            </div>
           </div>
           <el-button type="info" plain :icon="Refresh" @click="refreshStats" size="small">刷新统计</el-button>
         </div>
@@ -138,7 +142,8 @@ const stats = reactive({
   teachers: 0,
   taskBooks: 0,
   plans: 0,
-  assessments: 0
+  assessments: 0,
+  perfRecords: 0
 })
 
 const importResult = reactive({
@@ -153,6 +158,7 @@ async function refreshStats() {
   stats.taskBooks = await db.taskBooks.count()
   stats.plans = await db.plans.count()
   stats.assessments = await db.assessments.count()
+  stats.perfRecords = await db.perfRecords.count()
 }
 
 async function handleExport() {
@@ -569,7 +575,7 @@ onMounted(() => {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
   margin-bottom: 20px;
 }
