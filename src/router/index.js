@@ -16,6 +16,7 @@ const routes = [
       { path: 'dashboard',           name: 'Dashboard',     component: () => import('@/views/Dashboard.vue'),       meta: { title: '首页可视化看板', icon: 'DataBoard',    roles: ['admin','leader','member'] } },
       { path: 'task-book',           name: 'TaskBook',      component: () => import('@/views/TaskBook.vue'),       meta: { title: '团队任务书',     icon: 'Document',      roles: ['admin','leader'] } },
       { path: 'planning',            name: 'Planning',      component: () => import('@/views/Planning.vue'),        meta: { title: '教师个人规划',   icon: 'User',          roles: ['admin','leader','member'] } },
+      { path: 'teachers',            name: 'Teachers',      component: () => import('@/views/Teachers.vue'),        meta: { title: '教师档案',       icon: 'Avatar',        roles: ['admin','leader','member'] } },
       { path: 'assessment',          name: 'Assessment',    component: () => import('@/views/Assessment.vue'),      meta: { title: '年度考核表',     icon: 'Histogram',     roles: ['admin','leader'] } },
       { path: 'performance-sync',    name: 'PerformanceSync',component: () => import('@/views/PerformanceSync.vue'), meta: { title: '学校绩效对接',   icon: 'Connection',   roles: ['admin'] } },
       { path: 'approvals',           name: 'Approvals',     component: () => import('@/views/Approvals.vue'),      meta: { title: '审批中心',       icon: 'Tickets',        roles: ['admin','leader'] } },

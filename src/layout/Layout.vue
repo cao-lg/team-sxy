@@ -88,6 +88,7 @@ const allMenuItems = [
   { path: '/dashboard',        title: '首页可视化看板', icon: 'DataBoard',     roles: ['admin','leader','member'] },
   { path: '/task-book',        title: '团队任务书',     icon: 'Document',       roles: ['admin','leader'] },
   { path: '/planning',         title: '教师个人规划',   icon: 'User',           roles: ['admin','leader','member'] },
+  { path: '/teachers',         title: '教师档案',       icon: 'Avatar',         roles: ['admin','leader','member'] },
   { path: '/assessment',       title: '年度考核表',     icon: 'Histogram',      roles: ['admin','leader'] },
   { path: '/performance-sync', title: '学校绩效对接',   icon: 'Connection',     roles: ['admin'] },
   { path: '/approvals',        title: '审批中心',       icon: 'Tickets',        roles: ['admin','leader'] },

@@ -148,24 +148,27 @@ async function doApprovedSideEffect(row) {
   switch (row.type) {
     case 'MEMBER_LEAVE': {
       // 将教师 role 改为 'left'，不再显示在正常列表
-      const teacher = await db.teachers.where('code').equals(row.targetId).first()
+      // targetId 存 teacher.id 主键（seed 未填 code，避免 where('code') 查不到）
+      const teacher = await db.teachers.get(row.targetId)
       if (teacher) {
         await db.teachers.update(teacher.id, { role: 'left', leftAt: Date.now() })
         await db.members_change_logs.add({
           teacherId: teacher.id, changeType: 'leave',
-          from: 'active', to: 'left',
+          from: teacher.role || 'active', to: 'left',
           operator: auth.user?.username, createdAt: Date.now()
         })
       }
       break
     }
     case 'MEMBER_JOIN': {
-      const teacher = await db.teachers.where('code').equals(row.targetId).first()
+      const teacher = await db.teachers.get(row.targetId)
       if (teacher) {
-        await db.teachers.update(teacher.id, { role: row.data?.targetRole || 'member' })
+        const prevRole = teacher.role
+        const newRole = row.data?.targetRole || 'member'
+        await db.teachers.update(teacher.id, { role: newRole })
         await db.members_change_logs.add({
           teacherId: teacher.id, changeType: 'join',
-          from: 'out', to: teacher.role,
+          from: prevRole || 'out', to: newRole,
           operator: auth.user?.username, createdAt: Date.now()
         })
       }

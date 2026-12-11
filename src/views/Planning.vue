@@ -248,13 +248,27 @@ async function submitForReview(row) {
 
 async function recallSubmit(row) {
   const years = [2024, 2025, 2026].filter(y => row[`status${y}`] === 'pending')
+  if (!years.length) return ElMessage.info('无可撤回的审批')
+  const now = Date.now()
+  let recallCount = 0
   for (const year of years) {
     const planId = row[`id${year}`]
     if (!planId) continue
     await db.plans.update(planId, { status: 'draft' })
-    await db.approvals.where({ targetId: planId, type: 'PLAN_REVIEW', status: 'pending' }).modify({ status: 'rejected', comment: '申请人撤回' })
+    // 同步改 approval 表 — 补全 decidedAt/deciderId 让审批中心显示完整
+    await db.approvals
+      .where({ targetId: planId, type: 'PLAN_REVIEW', status: 'pending' })
+      .modify({
+        status: 'rejected',
+        comment: '申请人主动撤回',
+        decidedAt: now,
+        deciderId: auth.user?.id,
+        deciderName: auth.user?.realName || auth.user?.username
+      })
+    recallCount++
   }
-  ElMessage.success('已撤回')
+  await logAudit({ action: 'PLAN_RECALL', actor: auth.user?.username, targetType: 'plan', targetId: row.teacherId, detail: `${row.teacherName} · ${row.dimension} · 撤回 ${recallCount} 年` })
+  ElMessage.success(`已撤回 ${recallCount} 条审批`)
   await dataStore.loadPlans()
 }
 
