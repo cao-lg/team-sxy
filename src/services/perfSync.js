@@ -6,7 +6,7 @@
  *   管理员进入「待确认数据」页面 → 可改维度/改分数/改教师 → 逐条或批量确认/驳回
  *   确认后 → 写入 perfRecords → 按年度聚合 → 更新 assessments
  */
-import { db, DIMENSIONS } from '@/db'
+import { db, DIMENSIONS, isTeamTeacher } from '@/db'
 import { syncTeachersFromExcel } from '@/db/seed'
 
 /* ---------------- 字段适配 ---------------- */
@@ -280,16 +280,8 @@ export async function createImportBatch(fileName, rows, mapping = {}) {
     parsed.records.map(r => ({ teacherName: r.teacherName, teacherCode: r.teacherCode }))
   )
 
-  // 2) 团队过滤：只保留在 teachers 表里的（团队成员），跳过非团队
-  const teamTeachers = await db.teachers.toArray()
-  const teamNames = new Set(teamTeachers.map(t => t.name))
-  const teamCodes = new Set(teamTeachers.filter(t => t.code).map(t => String(t.code)))
-
-  const teamRecords = parsed.records.filter(r => {
-    const nameOk = r.teacherName && teamNames.has(r.teacherName)
-    const codeOk = r.teacherCode && teamCodes.has(String(r.teacherCode))
-    return nameOk || codeOk
-  })
+  // 2) 团队过滤：用统一 isTeamTeacher（单一真源 = TEACHER_NAMES + TEACHER_CODES）
+  const teamRecords = parsed.records.filter(r => isTeamTeacher({ name: r.teacherName, code: r.teacherCode }))
   const nonTeamSkipped = parsed.records.length - teamRecords.length
 
   const batch = {
@@ -297,11 +289,11 @@ export async function createImportBatch(fileName, rows, mapping = {}) {
     createdAt: new Date().toISOString(),
     status: 'pending',
     totalCount: rows.length,
-    acceptedCount: teamRecords.length,           // 团队过滤后的数量
-    rejectedCount: parsed.skipped.rejected + nonTeamSkipped,  // 非团队也计入 rejected
+    acceptedCount: teamRecords.length,
+    rejectedCount: parsed.skipped.rejected + nonTeamSkipped,
     invalidCount: parsed.skipped.invalid,
-    teacherUpdated: syncResult.updated,           // 给团队成员补了多少 code
-    nonTeamSkipped                                // 明确记录跳过的非团队数量
+    teacherUpdated: syncResult.updated,
+    nonTeamSkipped
   }
   const batchId = await db.transaction('rw', db.importBatches, db.pendingRecords, async () => {
     const id = await db.importBatches.add(batch)

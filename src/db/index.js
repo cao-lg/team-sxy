@@ -143,7 +143,22 @@ export const TASK_NAMES = [
   '社会服务'
 ]
 
-export const TASK_LEADERS = ['郑延', '徐文瑞', '朱海鹏', '倪志敏', '左锋', '赵亚杰', '赵亚杰']
+// 7 位任务书负责人（不能重复，赵亚杰 出现 2 次是之前的 seed bug）
+export const TASK_LEADERS = ['郑延', '徐文瑞', '朱海鹏', '倪志敏', '左锋', '赵亚杰', '陈萌梦']
+
+/** 团队成员 Set — 任何页面判断"某人是不是团队教师"都用这个
+ *  唯一真源 = TEACHER_NAMES（由 taskBooks leader + members 反推）
+ */
+export const TEAM_SET = new Set(TEACHER_NAMES)
+
+/** 判断教师是否属于团队（name 或 code 匹配）
+ *  所有页面的教师过滤统一走这个函数，禁止各处自己写一套
+ */
+export function isTeamTeacher({ name, code }) {
+  if (name && TEAM_SET.has(name)) return true
+  if (code && TEACHER_CODES.includes(String(code))) return true
+  return false
+}
 
 // 三角色定义
 export const ROLES = {

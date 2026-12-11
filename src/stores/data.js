@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { db } from '@/db'
+import { db, isTeamTeacher } from '@/db'
 
 export const useDataStore = defineStore('data', () => {
   const teachers = ref([])
@@ -37,9 +37,11 @@ export const useDataStore = defineStore('data', () => {
     return map
   })
 
-  /** 团队教师（清脏后就是 20 人，再加 role 过滤防离队/非成员） */
+  /** 团队教师（统一用 isTeamTeacher + role 过滤防离队）
+   *  所有页面引用这个，禁止各自写过滤
+   */
   const activeTeachers = computed(() =>
-    teachers.value.filter(t => !t.role || (t.role !== 'out' && t.role !== 'left'))
+    teachers.value.filter(t => isTeamTeacher(t) && (!t.role || (t.role !== 'out' && t.role !== 'left')))
   )
 
   return {
