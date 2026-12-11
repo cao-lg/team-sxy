@@ -5,23 +5,36 @@
 import { defineStore } from 'pinia'
 import { db, ROLES } from '@/db'
 
-const SESSION_KEY = 'team_auth_session_v1'
+const SESSION_KEY = 'team_auth_session_v2'
 
 // 简易 AES-like XOR 混淆（仅防明文，真生产请用 crypto-js + WebCrypto）
+// 修复：btoa/atob 只支持 Latin1，中文 charCode 可能 >255 → 用 TextEncoder/Decoder 桥接 UTF-8
+const __KEY = 'team_auth_2026_sxy'
+
 function mask(text) {
   if (!text) return ''
-  const key = 'team_auth_2026_sxy'
-  let out = ''
-  for (let i = 0; i < text.length; i++) out += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length))
-  return btoa(out)
+  // 先把字符串转 UTF-8 字节数组（保证都是 0-255）
+  const bytes = new TextEncoder().encode(String(text))
+  const len = bytes.length
+  const out = new Uint8Array(len)
+  for (let i = 0; i < len; i++) {
+    out[i] = bytes[i] ^ __KEY.charCodeAt(i % __KEY.length)
+  }
+  // Uint8Array 转 Latin1 字符串 → btoa
+  let str = ''
+  for (let i = 0; i < len; i++) str += String.fromCharCode(out[i])
+  return btoa(str)
 }
 function unmask(cipher) {
   try {
-    const key = 'team_auth_2026_sxy'
-    const raw = atob(cipher || '')
-    let out = ''
-    for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length))
-    return out
+    if (!cipher) return ''
+    const raw = atob(cipher)
+    const len = raw.length
+    const xored = new Uint8Array(len)
+    for (let i = 0; i < len; i++) xored[i] = raw.charCodeAt(i) & 0xff
+    const out = new Uint8Array(len)
+    for (let i = 0; i < len; i++) out[i] = xored[i] ^ __KEY.charCodeAt(i % __KEY.length)
+    return new TextDecoder().decode(out)
   } catch { return '' }
 }
 
