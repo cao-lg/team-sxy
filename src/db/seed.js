@@ -1,42 +1,33 @@
 import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TITLES, DEPARTMENTS, TASK_NAMES, TASK_LEADERS } from './index'
 
-/** 按 name+code 自动补全 teachers 表，Excel 导入后会自动调用 */
+/** 给现有教师补 code 字段，Excel 导入时自动调用
+ *  注意：不追加 Excel 里有但团队没有的新教师！
+ *  团队成员唯一真源 = TEACHER_NAMES（= taskBooks leader + members 反推）
+ *  Excel 里其他人的绩效应被跳过（不是团队成员）
+ */
 export async function syncTeachersFromExcel(importedTeachers) {
-  // importedTeachers: [{ teacherName, teacherCode }]
-  if (!importedTeachers?.length) return { added: 0, updated: 0 }
+  if (!importedTeachers?.length) return { added: 0, updated: 0, skippedNonTeam: 0 }
   const existing = await db.teachers.toArray()
   const existingByName = new Map(existing.map(t => [t.name, t]))
   const existingByCode = new Map(existing.filter(t => t.code).map(t => [String(t.code), t]))
 
-  let added = 0, updated = 0
-  const bulk = []
+  let updated = 0, skippedNonTeam = 0
   for (const t of importedTeachers) {
     const name = t.teacherName?.trim()
     const code = t.teacherCode?.trim()
     if (!name) continue
-    // 已有教师 → 补 code
+    // 只给团队成员补 code，跳过非团队成员
     const found = existingByName.get(name) || (code && existingByCode.get(String(code)))
     if (found) {
-      const patch = {}
-      if (code && !found.code) patch.code = code
-      if (Object.keys(patch).length) {
-        await db.teachers.update(found.id, patch)
+      if (code && !found.code) {
+        await db.teachers.update(found.id, { code })
         updated++
       }
     } else {
-      // 新教师 → 追加
-      bulk.push({
-        name, code: code || '',
-        title: TITLES[added % TITLES.length],
-        department: DEPARTMENTS[added % DEPARTMENTS.length]
-      })
+      skippedNonTeam++
     }
   }
-  if (bulk.length) {
-    await db.teachers.bulkAdd(bulk)
-    added = bulk.length
-  }
-  return { added, updated }
+  return { added: 0, updated, skippedNonTeam }
 }
 
 /** 初始化时跑一次：给现有教师补 code，追加 TEACHER_NAMES 里有但 DB 里没有的 */

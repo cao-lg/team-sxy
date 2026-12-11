@@ -275,33 +275,42 @@ export function parseSchoolRows(rows, mapping = {}) {
 export async function createImportBatch(fileName, rows, mapping = {}) {
   const parsed = parseSchoolRows(rows, mapping)
 
-  // ★ 关键：导入 Excel 时自动把 Excel 里的教师同步到 teachers 表
-  //   — 解决"164 条未能匹配教师"的核心 Bug
-  //   — 新教师自动追加，老教师补 code 字段
+  // 1) 先给现有团队成员补 code 字段（不追加非团队教师）
   const syncResult = await syncTeachersFromExcel(
     parsed.records.map(r => ({ teacherName: r.teacherName, teacherCode: r.teacherCode }))
   )
+
+  // 2) 团队过滤：只保留在 teachers 表里的（团队成员），跳过非团队
+  const teamTeachers = await db.teachers.toArray()
+  const teamNames = new Set(teamTeachers.map(t => t.name))
+  const teamCodes = new Set(teamTeachers.filter(t => t.code).map(t => String(t.code)))
+
+  const teamRecords = parsed.records.filter(r => {
+    const nameOk = r.teacherName && teamNames.has(r.teacherName)
+    const codeOk = r.teacherCode && teamCodes.has(String(r.teacherCode))
+    return nameOk || codeOk
+  })
+  const nonTeamSkipped = parsed.records.length - teamRecords.length
 
   const batch = {
     fileName,
     createdAt: new Date().toISOString(),
     status: 'pending',
     totalCount: rows.length,
-    acceptedCount: parsed.records.length,
-    rejectedCount: parsed.skipped.rejected,
+    acceptedCount: teamRecords.length,           // 团队过滤后的数量
+    rejectedCount: parsed.skipped.rejected + nonTeamSkipped,  // 非团队也计入 rejected
     invalidCount: parsed.skipped.invalid,
-    // 把教师同步结果也记录下来，方便 UI 展示
-    teacherAdded: syncResult.added,
-    teacherUpdated: syncResult.updated
+    teacherUpdated: syncResult.updated,           // 给团队成员补了多少 code
+    nonTeamSkipped                                // 明确记录跳过的非团队数量
   }
   const batchId = await db.transaction('rw', db.importBatches, db.pendingRecords, async () => {
     const id = await db.importBatches.add(batch)
-    for (const rec of parsed.records) {
+    for (const rec of teamRecords) {
       await db.pendingRecords.add({ batchId: id, decision: 'pending', ...rec })
     }
     return id
   })
-  return { batchId, batch, parsed, teacherSync: syncResult }
+  return { batchId, batch, parsed, teacherSync: syncResult, teamFilter: { passed: teamRecords.length, skipped: nonTeamSkipped } }
 }
 
 export async function listBatches() {
