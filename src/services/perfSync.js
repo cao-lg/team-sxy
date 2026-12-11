@@ -7,6 +7,7 @@
  *   确认后 → 写入 perfRecords → 按年度聚合 → 更新 assessments
  */
 import { db, DIMENSIONS } from '@/db'
+import { syncTeachersFromExcel } from '@/db/seed'
 
 /* ---------------- 字段适配 ---------------- */
 
@@ -273,6 +274,14 @@ export function parseSchoolRows(rows, mapping = {}) {
 
 export async function createImportBatch(fileName, rows, mapping = {}) {
   const parsed = parseSchoolRows(rows, mapping)
+
+  // ★ 关键：导入 Excel 时自动把 Excel 里的教师同步到 teachers 表
+  //   — 解决"164 条未能匹配教师"的核心 Bug
+  //   — 新教师自动追加，老教师补 code 字段
+  const syncResult = await syncTeachersFromExcel(
+    parsed.records.map(r => ({ teacherName: r.teacherName, teacherCode: r.teacherCode }))
+  )
+
   const batch = {
     fileName,
     createdAt: new Date().toISOString(),
@@ -280,7 +289,10 @@ export async function createImportBatch(fileName, rows, mapping = {}) {
     totalCount: rows.length,
     acceptedCount: parsed.records.length,
     rejectedCount: parsed.skipped.rejected,
-    invalidCount: parsed.skipped.invalid
+    invalidCount: parsed.skipped.invalid,
+    // 把教师同步结果也记录下来，方便 UI 展示
+    teacherAdded: syncResult.added,
+    teacherUpdated: syncResult.updated
   }
   const batchId = await db.transaction('rw', db.importBatches, db.pendingRecords, async () => {
     const id = await db.importBatches.add(batch)
@@ -289,7 +301,7 @@ export async function createImportBatch(fileName, rows, mapping = {}) {
     }
     return id
   })
-  return { batchId, batch, parsed }
+  return { batchId, batch, parsed, teacherSync: syncResult }
 }
 
 export async function listBatches() {
