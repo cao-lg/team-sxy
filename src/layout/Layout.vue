@@ -94,7 +94,8 @@ const allMenuItems = [
   { path: '/members-log',      title: '成员变更档案',   icon: 'UserFilled',     roles: ['admin','leader'] },
   { path: '/data-manager',     title: '数据管理',       icon: 'Setting',        roles: ['admin','leader'] },
   { path: '/admin-settings',   title: '管理员设置',     icon: 'Tools',          roles: ['admin'] },
-  { path: '/audit-log',        title: '操作日志',       icon: 'Tickets',        roles: ['admin'] }
+  { path: '/audit-log',        title: '操作日志',       icon: 'Tickets',        roles: ['admin'] },
+  { path: '/self-check-report',title: '功能自查报告',   icon: 'InfoFilled',     roles: ['admin'] }
 ]
 
 const visibleMenu = computed(() => allMenuItems.filter(m => m.roles.includes(auth.role)))

@@ -22,7 +22,8 @@ const routes = [
       { path: 'members-log',        name: 'MembersLog',    component: () => import('@/views/MembersLog.vue'),     meta: { title: '成员变更档案',   icon: 'UserFilled',     roles: ['admin','leader'] } },
       { path: 'data-manager',        name: 'DataManager',   component: () => import('@/views/DataManager.vue'),    meta: { title: '数据管理',       icon: 'Setting',       roles: ['admin','leader'] } },
       { path: 'admin-settings',      name: 'AdminSettings', component: () => import('@/views/AdminSettings.vue'),  meta: { title: '管理员设置',     icon: 'Tools',         roles: ['admin'] } },
-      { path: 'audit-log',           name: 'AuditLog',      component: () => import('@/views/AuditLog.vue'),       meta: { title: '操作日志',       icon: 'Tickets',        roles: ['admin'] } }
+      { path: 'audit-log',           name: 'AuditLog',      component: () => import('@/views/AuditLog.vue'),       meta: { title: '操作日志',       icon: 'Tickets',        roles: ['admin'] } },
+      { path: 'self-check-report',   name: 'SelfCheckReport', component: () => import('@/views/SelfCheckReport.vue'), meta: { title: '功能自查报告', icon: 'InfoFilled',     roles: ['admin'] } }
     ]
   }
 ]
