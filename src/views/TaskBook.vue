@@ -5,10 +5,32 @@
       <el-button type="primary" :icon="Plus" @click="handleAdd">新增任务</el-button>
     </div>
 
+    <el-alert v-if="overdueTasks.length || warnTasks.length" type="warning" :closable="false" show-icon class="warn-alert">
+      <span v-if="overdueTasks.length" class="warn-count">⚠ 已逾期 {{ overdueTasks.length }} 项：{{ overdueTasks.map(t => t.taskName).join('、') }}</span>
+      <span v-if="warnTasks.length" class="warn-count">🔔 7 天内到期 {{ warnTasks.length }} 项：{{ warnTasks.map(t => t.taskName).join('、') }}</span>
+    </el-alert>
+
     <el-table :data="taskBooks" border stripe style="width: 100%" v-loading="loading">
       <el-table-column type="index" label="序号" width="70" align="center" />
-      <el-table-column prop="taskName" label="建设任务名" min-width="160" />
+      <el-table-column prop="taskName" label="建设任务名" min-width="160">
+        <template #default="{ row }">
+          <span v-if="row.dueDate && getDueStatus(row.dueDate) === 'overdue'" class="danger-dot">●</span>
+          <span v-else-if="row.dueDate && getDueStatus(row.dueDate) === 'warn'" class="warn-dot">●</span>
+          {{ row.taskName }}
+        </template>
+      </el-table-column>
       <el-table-column prop="leader" label="负责人" width="100" align="center" />
+      <el-table-column label="到期日期" width="130" align="center">
+        <template #default="{ row }">
+          <span v-if="row.dueDate">{{ fmt(row.dueDate) }}</span>
+          <span v-else class="muted">—</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="进度" width="160">
+        <template #default="{ row }">
+          <el-progress :percentage="row.progress || 0" :stroke-width="14" :color="getProgressColor(row.progress || 0)" />
+        </template>
+      </el-table-column>
       <el-table-column prop="members" label="团队成员" min-width="200" show-overflow-tooltip />
       <el-table-column prop="target2024" label="2024年目标" min-width="180" show-overflow-tooltip />
       <el-table-column prop="target2025" label="2025年目标" min-width="180" show-overflow-tooltip />
@@ -41,6 +63,12 @@
             />
           </el-select>
         </el-form-item>
+        <el-form-item label="到期日期">
+          <el-date-picker v-model="form.dueDate" type="date" value-format="YYYY-MM-DD" style="width:100%" placeholder="选择截止日期（用于到期预警）" />
+        </el-form-item>
+        <el-form-item label="当前进度">
+          <el-slider v-model="form.progress" :min="0" :max="100" show-input :input-size="80" />
+        </el-form-item>
         <el-form-item label="团队成员" prop="members">
           <el-input v-model="form.members" placeholder="请输入团队成员，用顿号分隔" type="textarea" :rows="2" />
         </el-form-item>
@@ -69,6 +97,10 @@ import { Plus } from '@element-plus/icons-vue'
 import { db } from '@/db'
 import { useDataStore } from '@/stores/data'
 import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores/auth'
+import { logAudit } from '@/stores/auth'
+
+const auth = useAuthStore()
 
 const dataStore = useDataStore()
 const { taskBooks, teachers } = storeToRefs(dataStore)
@@ -84,11 +116,34 @@ const dialogTitle = computed(() => isEdit.value ? '编辑任务书' : '新增任
 const form = reactive({
   taskName: '',
   leader: '',
+  dueDate: '',
+  progress: 0,
   members: '',
   target2024: '',
   target2025: '',
   target2026: ''
 })
+
+function fmt(d) {
+  if (!d) return ''
+  return String(d).slice(0, 10)
+}
+function getDueStatus(dueDate) {
+  if (!dueDate) return ''
+  const d = new Date(fmt(dueDate)).getTime()
+  const now = Date.now()
+  const diff = (d - now) / (1000 * 60 * 60 * 24)  // 天数
+  if (diff < 0) return 'overdue'
+  if (diff <= 7) return 'warn'
+  return ''
+}
+function getProgressColor(p) {
+  if (p >= 80) return '#10b981'
+  if (p >= 40) return '#f59e0b'
+  return '#ef4444'
+}
+const overdueTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t.dueDate) === 'overdue'))
+const warnTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t.dueDate) === 'warn'))
 
 const rules = {
   taskName: [{ required: true, message: '请输入建设任务名称', trigger: 'blur' }],
@@ -117,6 +172,8 @@ function handleEdit(row) {
   Object.assign(form, {
     taskName: row.taskName,
     leader: row.leader,
+    dueDate: row.dueDate ? fmt(row.dueDate) : '',
+    progress: row.progress || 0,
     members: row.members || '',
     target2024: row.target2024 || '',
     target2025: row.target2025 || '',
@@ -128,12 +185,8 @@ function handleEdit(row) {
 function resetForm() {
   formRef.value?.resetFields()
   Object.assign(form, {
-    taskName: '',
-    leader: '',
-    members: '',
-    target2024: '',
-    target2025: '',
-    target2026: ''
+    taskName: '', leader: '', dueDate: '', progress: 0,
+    members: '', target2024: '', target2025: '', target2026: ''
   })
   isEdit.value = false
   editId.value = null
@@ -183,3 +236,11 @@ onMounted(() => {
   loadData()
 })
 </script>
+
+<style scoped>
+.warn-alert { margin-bottom: 14px; }
+.warn-count { margin-right: 16px; }
+.danger-dot { color: #ef4444; margin-right: 4px; font-size: 14px; }
+.warn-dot { color: #f59e0b; margin-right: 4px; font-size: 14px; }
+.muted { color: #c0c4cc; }
+</style>

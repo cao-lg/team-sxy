@@ -9,7 +9,6 @@ db.version(1).stores({
   assessments: '++id, teacherId, year, dimension, expectedTarget, actualAchievement, completionRate, selfScore, teamScore, totalScore, personalPerfScore, teamContribScore, overallTotal'
 })
 
-// v2：学校绩效数据对接（绩效原始记录、类别映射、同步日志）
 db.version(2).stores({
   teachers: '++id, name, code, title, department',
   taskBooks: '++id, taskName, leader, year, target',
@@ -20,7 +19,6 @@ db.version(2).stores({
   perfSyncLogs: '++id, year, syncedAt'
 })
 
-// v3：管理员确认工作流（导入批次 + 待确认记录）
 db.version(3).stores({
   teachers: '++id, name, code, title, department',
   taskBooks: '++id, taskName, leader, year, target',
@@ -29,8 +27,28 @@ db.version(3).stores({
   perfRecords: '++id, &bizKey, teacherCode, teacherName, year, dimension, matchType, active',
   perfMappings: '++id, &rawValue, dimension',
   perfSyncLogs: '++id, year, syncedAt',
-  importBatches: '++id, fileName, createdAt, status',         // status: pending / partial / confirmed
-  pendingRecords: '++id, batchId, year, decision, dimension'  // decision: pending / confirm / reject / skip
+  importBatches: '++id, fileName, createdAt, status',
+  pendingRecords: '++id, batchId, year, decision, dimension'
+})
+
+// v4：权限 / 审计 / 审批 / 设置 / 成员变更 / 计划审核 / 任务到期
+db.version(4).stores({
+  teachers: '++id, name, code, title, department, role',
+  taskBooks: '++id, taskName, leader, year, target, dueDate, progress, status',
+  plans: '++id, teacherId, year, dimension, expectedTarget, status, submittedAt, reviewedBy, reviewedAt',
+  assessments: '++id, teacherId, year, dimension, expectedTarget, actualAchievement, completionRate, selfScore, teamScore, totalScore, personalPerfScore, teamContribScore, overallTotal',
+  perfRecords: '++id, &bizKey, teacherCode, teacherName, year, dimension, matchType, active',
+  perfMappings: '++id, &rawValue, dimension',
+  perfSyncLogs: '++id, year, syncedAt',
+  importBatches: '++id, fileName, createdAt, status',
+  pendingRecords: '++id, batchId, year, decision, dimension',
+  // —— 新增 ——
+  users: '++id, username, &code, role',                   // role: admin / leader / member
+  approvals: '++id, type, status, targetId, applicantId, createdAt, decidedAt, deciderId',
+  members_change_logs: '++id, teacherId, changeType, from, to, operator, createdAt',
+  audit_logs: '++id, action, actor, targetType, targetId, createdAt',
+  settings: '++id, &key',                                 // key: perf_sync_config / scoring_weights / approval_flow / token
+  backups: '++id, createdAt, size'
 })
 
 export const DIMENSIONS = [
@@ -76,5 +94,23 @@ export const TASK_NAMES = [
 ]
 
 export const TASK_LEADERS = ['郑延', '徐文瑞', '朱海鹏', '倪志敏', '左锋', '赵亚杰', '赵亚杰']
+
+// 三角色定义
+export const ROLES = {
+  ADMIN: { key: 'admin', label: '系统管理员', weight: 3 },
+  LEADER: { key: 'leader', label: '团队负责人', weight: 2 },
+  MEMBER: { key: 'member', label: '普通教师', weight: 1 }
+}
+
+// 默认七维度权重（总和=100）
+export const DEFAULT_WEIGHTS = {
+  '专业建设': 15,
+  '课程与教学改革': 20,
+  '教材建设': 10,
+  '职业技能竞赛': 15,
+  '科研及社会服务': 25,
+  '个人培训': 8,
+  '其他规划': 7
+}
 
 export default db

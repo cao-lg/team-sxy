@@ -8,6 +8,8 @@
           <el-radio-button value="detail">明细视图</el-radio-button>
         </el-radio-group>
         <el-button type="primary" :icon="Plus" @click="handleAdd">新增考核记录</el-button>
+        <el-button :icon="Download" @click="exportExcel">📊 导出 Excel 台账</el-button>
+        <el-button :icon="Printer" plain @click="handlePrint">🖨 打印 / 另存为 PDF</el-button>
       </div>
     </div>
 
@@ -225,7 +227,8 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Plus, Search, Refresh } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Download, Printer } from '@element-plus/icons-vue'
+import * as XLSX from 'xlsx'
 import { db, DIMENSIONS } from '@/db'
 import { useDataStore } from '@/stores/data'
 import { storeToRefs } from 'pinia'
@@ -487,6 +490,64 @@ async function handleSubmit() {
 function handleReset() {
   filterTeacher.value = ''
   loadData()
+}
+
+/* —— 导出 Excel 验收台账（标准格式） —— */
+function exportExcel() {
+  const year = filterYear.value
+  // Sheet1：汇总表
+  const summary = summaryData.value.map(r => ({
+    '教师姓名': r.teacherName,
+    ...Object.fromEntries(DIMENSIONS.map(d => [d, r.dimScores[d] ?? '-'])),
+    '个人绩效分': r.personalPerfScore ?? '',
+    '团队贡献分': r.teamContribScore ?? '',
+    '年度总评分': r.overallTotal ?? ''
+  }))
+  // 在最前面插入合并表头
+  const ws1 = XLSX.utils.json_to_sheet(summary, { header: ['教师姓名', ...DIMENSIONS, '个人绩效分', '团队贡献分', '年度总评分'] })
+  ws1['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },  // 第一行合并标题
+    { s: { r: 1, c: 1 }, e: { r: 1, c: 7 } }    // 七维度合并
+  ]
+  XLSX.utils.sheet_add_aoa(ws1, [
+    [`国家级职业教育教师创新团队成员考核验收台账（${year}年度）`],
+    ['', ...['七维度考核得分'], '个人绩效分(70%)', '团队贡献分(30%)', '年度总评分']
+  ], { origin: 'A1' })
+  ws1['!cols'] = [
+    { wch: 10 },
+    ...DIMENSIONS.map(() => ({ wch: 14 })),
+    { wch: 14 }, { wch: 14 }, { wch: 12 }
+  ]
+
+  // Sheet2：明细表
+  const detail = tableData.value.map(a => ({
+    '教师姓名': a.teacherName,
+    '年度': a.year,
+    '考核维度': a.dimension,
+    '预期目标(分)': a.expectedTarget,
+    '实际绩效描述': a.actualText || '',
+    '实际得分': a.actualAchievement,
+    '完成率(%)': a.completionRate,
+    '个人绩效分': a.personalPerfScore,
+    '团队贡献分': a.teamContribScore,
+    '总评分': a.overallTotal
+  }))
+  const ws2 = XLSX.utils.json_to_sheet(detail)
+  ws2['!cols'] = [
+    { wch: 10 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 40 },
+    { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }
+  ]
+
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws1, '年度汇总表')
+  XLSX.utils.book_append_sheet(wb, ws2, '考核明细表')
+  XLSX.writeFile(wb, `教师团队考核台账_${year}年度_${new Date().toISOString().slice(0, 10)}.xlsx`)
+  ElMessage.success('Excel 台账已下载')
+}
+
+/* —— 打印 / 另存为 PDF —— */
+function handlePrint() {
+  window.print()
 }
 
 onMounted(() => {

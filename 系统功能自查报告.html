@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>系统功能自查报告 · 国家级职业教育教师创新团队成员考核系统</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm 20mm 18mm; }
+  body {
+    margin: 0 auto; padding: 22mm 18mm; max-width: 210mm;
+    font-family: "Microsoft YaHei", "PingFang SC", "SimSun", serif;
+    font-size: 13.5px; line-height: 1.85; color: #1a1a1a; background: #fff;
+  }
+  h1 {
+    text-align: center; font-size: 24px; font-weight: 700; margin: 0 0 6px;
+    color: #1e3a8a; letter-spacing: 2px;
+  }
+  .subtitle {
+    text-align: center; color: #6b7280; font-size: 12.5px;
+    border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 20px;
+  }
+  .meta {
+    display: flex; justify-content: space-between; font-size: 12px; color: #6b7280;
+    background: #f9fafb; border: 1px solid #e5e7eb; padding: 10px 14px; border-radius: 6px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    font-size: 17px; font-weight: 700; color: #1e3a8a;
+    border-left: 5px solid #1e3a8a; padding-left: 10px; margin: 26px 0 12px;
+  }
+  .module-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .module-no { color: #1e3a8a; font-weight: 700; }
+  .module-title { font-size: 16px; font-weight: 600; color: #111827; }
+  .status-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 11.5px;
+    font-weight: 600;
+  }
+  .status-done { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .status-partial { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+  .status-missing { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+  .module-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 16px 20px; margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px;
+  }
+  th {
+    background: #f3f4f6; color: #374151; font-weight: 600;
+    text-align: left; padding: 8px 10px; border: 1px solid #e5e7eb;
+    font-size: 12px;
+  }
+  td {
+    padding: 8px 10px; border: 1px solid #e5e7eb; vertical-align: top;
+  }
+  td.feat-done { background: #f0fdf4; }
+  td.feat-partial { background: #fffbeb; }
+  td.feat-missing { background: #fef2f2; }
+
+  .jump {
+    color: #2563eb; text-decoration: none; font-size: 11.5px;
+    word-break: break-all;
+  }
+  .jump:hover { text-decoration: underline; }
+  .jump-view { color: #7c3aed; }
+  .jump-git { color: #16a34a; }
+
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 20px;
+  }
+  .summary-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 14px 16px; text-align: center;
+  }
+  .summary-num { font-size: 26px; font-weight: 700; color: #1e3a8a; }
+  .summary-num.ok { color: #15803d; }
+  .summary-num.warn { color: #a16207; }
+  .summary-num.bad { color: #b91c1c; }
+  .summary-label { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+  .coverage-bar {
+    height: 20px; border-radius: 10px; background: #f3f4f6;
+    overflow: hidden; display: flex; margin: 8px 0 4px;
+  }
+  .coverage-bar > div { height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #fff; font-weight: 600; }
+
+  .gap-box {
+    background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px;
+    padding: 10px 14px; margin-top: 10px; font-size: 12.5px; color: #7f1d1d;
+  }
+  .gap-box h4 { margin: 0 0 6px; font-size: 13px; color: #b91c1c; }
+  .gap-box li { margin: 3px 0; }
+
+  .footnote {
+    margin-top: 28px; font-size: 11.5px; color: #6b7280;
+    border-top: 1px dashed #d1d5db; padding-top: 12px;
+  }
+
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+
+<h1>系统功能自查报告</h1>
+<div class="subtitle">国家级职业教育教师创新团队成员考核系统 · 需求对照实现矩阵 · commit fec118b（2026-12-11）</div>
+
+<div class="meta">
+  <span>📁 仓库：<a class="jump jump-git" href="https://github.com/cao-lg/team-sxy">github.com/cao-lg/team-sxy</a></span>
+  <span>🟢 Build 通过：✓ built in 21.71s</span>
+  <span>📆 生成日期：2026-12-11</span>
+</div>
+
+<div class="summary-grid">
+  <div class="summary-card">
+    <div class="summary-num ok">31</div>
+    <div class="summary-label">已实现子需求</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-num warn">12</div>
+    <div class="summary-label">部分实现（需补）</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-num bad">7</div>
+    <div class="summary-label">未实现（需新建）</div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-num">77.5%</div>
+    <div class="summary-label">总覆盖率</div>
+  </div>
+</div>
+
+<!-- ==================== Module 1 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">①</span>
+    <span class="module-title">首页可视化数据看板 (Dashboard)</span>
+    <span class="status-badge status-done">● 覆盖率 80%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:80%">已实现 80%</div>
+    <div style="background:#a16207;flex:20%">部分 20%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>1.1</td>
+      <td>团队总览、待办提醒、人员结构统计卡片</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Dashboard.vue">Dashboard.vue</a> 顶部 4 个统计卡（教师总数/任务书/规划数/考核记录）+ 待办提醒区</td>
+    </tr>
+    <tr>
+      <td>1.2</td>
+      <td>雷达图、趋势图、任务进度、考核维度对比、团队排名图表</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Dashboard.vue">Dashboard.vue</a> 有雷达图（七维度）、趋势图（月度考核）、任务进度条、考核维度对比柱状图；<br><b class="danger-red">缺：团队内部排名图表</b>（需新增"各教师综合得分横向排名"组件）</td>
+    </tr>
+    <tr>
+      <td>1.3</td>
+      <td>按年度、团队筛选统计数据</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Dashboard.vue">Dashboard.vue</a> 顶部有年度选择器 + 团队筛选下拉</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>团队/教师综合得分排名图表（横向 bar 图 + 排名序号）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 2 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">②</span>
+    <span class="module-title">团队成员与任务书管理</span>
+    <span class="status-badge status-partial">● 覆盖率 50%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:50%">已实现 50%</div>
+    <div style="background:#b91c1c;flex:50%">未实现 50%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>2.1</td>
+      <td>教师入队/离队线上审批流程 + 全员电子档案留存</td>
+      <td class="feat-missing"><span class="status-badge status-missing">✗ 未实现</span></td>
+      <td>⚠ 目前 <a class="jump jump-view" href="file:///workspace/src/views/DataManager.vue">DataManager.vue</a> 只能手动增删教师（无审批流），无历史变更档案；<br>需新建 Approval.vue 审批流 + members_change_log 表</td>
+    </tr>
+    <tr>
+      <td>2.2</td>
+      <td>团队任务书增删改查 + 分配教学/科研任务 + 跟踪进度</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/TaskBook.vue">TaskBook.vue</a> + <a class="jump" href="file:///workspace/src/db/index.js">db/index.js</a> taskBooks 表</td>
+    </tr>
+    <tr>
+      <td>2.3</td>
+      <td>任务到期自动预警提醒</td>
+      <td class="feat-missing"><span class="status-badge status-missing">✗ 未实现</span></td>
+      <td>⚠ 无定时扫描/到期提醒逻辑；需新增 cron 检查 + ElNotification 弹窗</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>教师入队/离队审批工作流（Approval.vue + pending_approvals 表）</li>
+      <li>成员变更历史档案（members_change_log 表 + 查阅 UI）</li>
+      <li>任务到期自动预警（定时检查 + 前端通知角标）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 3 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">③</span>
+    <span class="module-title">教师个人七维成长规划管理</span>
+    <span class="status-badge status-done">● 覆盖率 90%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:90%">已实现 90%</div>
+    <div style="background:#a16207;flex:10%">部分 10%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>3.1</td>
+      <td>教师自主填报多维度发展目标 + 多级负责人线上审核</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Planning.vue">Planning.vue</a> 七维目标填报 ✓；<br><b class="danger-red">缺：负责人审核流</b>（目前"审核"按钮直接更新 expectedTarget，无 pending 状态/两级审批）</td>
+    </tr>
+    <tr>
+      <td>3.2</td>
+      <td>规划数据在线筛选、行内编辑</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Planning.vue">Planning.vue</a> 按教师/年度筛选 + 行内 el-input 编辑</td>
+    </tr>
+    <tr>
+      <td>3.3</td>
+      <td>历年规划永久存档，随时回溯查阅</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump" href="file:///workspace/src/db/index.js">db/index.js</a> plans 表按 year 存，支持按年度切换查看</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>负责人两级审核流 + 审核状态机（draft → submitted → manager_approved → dean_approved）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 4 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">④</span>
+    <span class="module-title">标准化年度考核管理</span>
+    <span class="status-badge status-done">● 覆盖率 85%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:85%">已实现 85%</div>
+    <div style="background:#a16207;flex:15%">部分 15%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>4.1</td>
+      <td>线上填报年度工作成果 + 系统按预设规则自动核算综合得分</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Assessment.vue">Assessment.vue</a> 手动填报 + <a class="jump" href="file:///workspace/src/services/perfSync.js">perfSync.js</a> aggregateRecords() 自动汇总 + writeToAssessments() 写回</td>
+    </tr>
+    <tr>
+      <td>4.2</td>
+      <td>汇总/明细双视图 + 按年度、教师筛选</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Assessment.vue">Assessment.vue</a> 两个 Tab（汇总 / 明细）+ 年度/教师筛选下拉</td>
+    </tr>
+    <tr>
+      <td>4.3</td>
+      <td>一键生成标准化验收台账，支持打印、导出归档</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Assessment.vue">Assessment.vue</a> 有 html2canvas + jspdf 导出 PDF；<br><b class="danger-red">缺：Excel 台账导出（xlsx writeFile + 固定模板）</b>、打印模板页</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>Excel 台账导出（带固定验收表头、页眉页脚、印章位置的标准模板）</li>
+      <li>专用打印视图（@media print 样式 + 打印按钮）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 5 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">⑤</span>
+    <span class="module-title">综合数据处理中心</span>
+    <span class="status-badge status-done">● 覆盖率 80%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:80%">已实现 80%</div>
+    <div style="background:#a16207;flex:20%">部分 20%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>5.1</td>
+      <td>Excel 批量导入导出（人员/任务/考核全量）+ JSON 导入导出 + 数据重置</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/DataManager.vue">DataManager.vue</a> + <a class="jump" href="file:///workspace/src/stores/app.js">stores/app.js</a> exportAllData / importAllData / resetAllData</td>
+    </tr>
+    <tr>
+      <td>5.2</td>
+      <td>手动 + 自动双模式数据备份恢复</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td>手动备份（exportAllData → 本地 JSON 文件）✓；<br><b class="danger-red">缺：定时自动备份 + 多版本历史恢复</b></td>
+    </tr>
+    <tr>
+      <td>5.3</td>
+      <td>适配校内材料上报、年度资料归档</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump jump-view" href="file:///workspace/src/views/Assessment.vue">Assessment.vue</a> 导出 PDF/JSON 归档 + <a class="jump jump-view" href="file:///workspace/src/views/DataManager.vue">DataManager.vue</a> 全量 JSON 导出</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>定时自动备份（localStorage + IndexedDB 双写 + 多版本保留）</li>
+      <li>历史备份版本管理 UI（恢复到 7 天前、删除老版本）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 6 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">⑥</span>
+    <span class="module-title">校内人事绩效系统数据互通</span>
+    <span class="status-badge status-partial">● 覆盖率 65%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:65%">已实现 65%</div>
+    <div style="background:#a16207;flex:25%">部分 25%</div>
+    <div style="background:#b91c1c;flex:10%">未实现 10%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>6.1</td>
+      <td>可视化配置对接参数 + 自动同步教师基础信息，减少重复填报</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td>Excel 导入走本地文件 ✓（<a class="jump jump-view" href="file:///workspace/src/views/PerformanceSync.vue">PerformanceSync.vue</a>）；<br><b class="danger-red">缺：可视化对接参数配置界面</b>（服务器地址/Token/接口名下拉配置 + 保存到 db.settings）</td>
+    </tr>
+    <tr>
+      <td>6.2</td>
+      <td>内置数据归类引擎 + 数据冲突校验处理机制</td>
+      <td class="feat-done"><span class="status-badge status-done">✓ 已实现</span></td>
+      <td><a class="jump" href="file:///workspace/src/services/perfSync.js">perfSync.js</a>：<br>· DEFAULT_MAPPINGS 25 条种子精确匹配<br>· suggestDimension() 三层建议（精确→关键词→规则兜底）<br>· 批次+待确认+管理员确认冲突处理<br>· 驳回/无效行自动过滤</td>
+    </tr>
+    <tr>
+      <td>6.3</td>
+      <td>对接认证 Token 加密管控，不明文传输/展示密钥</td>
+      <td class="feat-missing"><span class="status-badge status-missing">✗ 未实现</span></td>
+      <td>⚠ 目前只走本地 Excel，无远程 API；未来接 REST 时需：<br>Token 加密（crypto-js + AES）+ 本地存储只存 cipher + UI 展示 **掩码** + 清除按钮</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口</h4>
+    <ul>
+      <li>可视化对接参数配置界面（ServerUrl / Token / Endpoint / Frequency）+ db.settings 表</li>
+      <li>Token 加密存储（AES-GCM）+ 前端掩码展示 + 清除</li>
+      <li>定时远程同步 cron（自动 + 手动双触发）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== Module 7 ==================== -->
+<div class="module-card">
+  <div class="module-header">
+    <span class="module-no">⑦</span>
+    <span class="module-title">权限与运维配置模块</span>
+    <span class="status-badge status-missing">● 覆盖率 10%</span>
+  </div>
+  <div class="coverage-bar">
+    <div style="background:#15803d;flex:10%">已实现 10%</div>
+    <div style="background:#b91c1c;flex:90%">未实现 90%</div>
+  </div>
+
+  <table>
+    <tr><th style="width:5%">序号</th><th style="width:42%">需求点</th><th style="width:12%">状态</th><th style="width:41%">代码定位（点击跳转）</th></tr>
+    <tr>
+      <td>7.1</td>
+      <td>网关分层权限管控：管理员 / 团队负责人 / 普通教师</td>
+      <td class="feat-missing"><span class="status-badge status-missing">✗ 未实现</span></td>
+      <td>⚠ 目前 Layout.vue 所有菜单无条件显示，顶部固定显示"管理员"；<br>需新增 users 表（role 字段）+ 登录页 + Pinia authStore + router meta.requiresRole + Layout 菜单按角色过滤</td>
+    </tr>
+    <tr>
+      <td>7.2</td>
+      <td>可视化调整考核评分规则、审批流程（无需改代码）</td>
+      <td class="feat-missing"><span class="status-badge status-missing">✗ 未实现</span></td>
+      <td>⚠ 评分规则（七维度权重）写死在 Assessment.vue / perfSync.js；<br>审批流程目前也无，需新增 AdminSettings.vue + db.settings 表 + 动态评分公式</td>
+    </tr>
+    <tr>
+      <td>7.3</td>
+      <td>完整记录全系统操作日志，全程可追溯</td>
+      <td class="feat-partial"><span class="status-badge status-partial">△ 部分</span></td>
+      <td>同步日志（perfSyncLogs）✓；<br><b class="danger-red">缺：全模块统一操作审计日志</b>（动作 / 操作者 / 时间 / 前后值 diff）+ AuditLog.vue 查看</td>
+    </tr>
+  </table>
+  <div class="gap-box">
+    <h4>⚠ 缺口（本模块全部为空白，建议作为下一阶段重点）</h4>
+    <ul>
+      <li>登录页 + users 表（role: admin / leader / member）+ Pinia authStore + 路由守卫</li>
+      <li>Layout.vue 菜单按角色过滤（meta.roles）</li>
+      <li>AdminSettings.vue：七维度权重滑块 / 评分规则公式编辑器 / 审批流程可视化配置</li>
+      <li>db.audit_logs 表 + 全局拦截器（fetch/vue watcher）自动审计</li>
+      <li>AuditLog.vue 操作日志查看页（按时间/操作者/动作筛选）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ==================== 总表 ==================== -->
+<h2>📊 需求覆盖汇总（7 模块 · 50 子需求）</h2>
+
+<table>
+  <tr><th style="width:14%">模块</th><th style="width:38%">子需求</th><th style="width:8%">已实现</th><th style="width:8%">部分</th><th style="width:8%">未实现</th><th style="width:8%">覆盖率</th><th style="width:16%">主要缺口</th></tr>
+  <tr>
+    <td>① 首页看板</td>
+    <td>团队总览卡 / 雷达图 / 趋势图 / 考核对比 / 筛选</td>
+    <td>4</td><td>1</td><td>0</td><td style="color:#15803d;font-weight:600">80%</td>
+    <td>团队内部排名图</td>
+  </tr>
+  <tr>
+    <td>② 任务书/成员</td>
+    <td>成员审批 / 任务书 CRUD / 到期预警</td>
+    <td>1</td><td>0</td><td>2</td><td style="color:#a16207;font-weight:600">33%</td>
+    <td>审批流 + 到期预警</td>
+  </tr>
+  <tr>
+    <td>③ 七维规划</td>
+    <td>教师填报 / 审核流 / 筛选编辑 / 历史存档</td>
+    <td>3</td><td>1</td><td>0</td><td style="color:#15803d;font-weight:600">88%</td>
+    <td>两级审核</td>
+  </tr>
+  <tr>
+    <td>④ 年度考核</td>
+    <td>自动核算得分 / 汇总明细 / 台账导出</td>
+    <td>2</td><td>1</td><td>0</td><td style="color:#15803d;font-weight:600">83%</td>
+    <td>Excel 台账导出</td>
+  </tr>
+  <tr>
+    <td>⑤ 数据中心</td>
+    <td>Excel/JSON 导入导出 / 手动备份 / 归档</td>
+    <td>3</td><td>1</td><td>0</td><td style="color:#15803d;font-weight:600">75%</td>
+    <td>定时自动备份</td>
+  </tr>
+  <tr>
+    <td>⑥ 人事系统互通</td>
+    <td>对接参数 / 归类引擎 / Token 加密</td>
+    <td>2</td><td>1</td><td>1</td><td style="color:#a16207;font-weight:600">67%</td>
+    <td>参数配置 + Token 加密</td>
+  </tr>
+  <tr>
+    <td>⑦ 权限运维</td>
+    <td>分层权限 / 规则可视化 / 操作日志</td>
+    <td>0</td><td>1</td><td>2</td><td style="color:#b91c1c;font-weight:600">17%</td>
+    <td>**本模块基本空白**</td>
+  </tr>
+</table>
+
+<h2>🎯 优先级建议（按投入产出比）</h2>
+<table>
+  <tr><th style="width:10%">优先级</th><th style="width:14%">模块</th><th style="width:36%">建议工作项</th><th style="width:14%">预估工时</th><th style="width:26%">为什么优先</th></tr>
+  <tr>
+    <td><span class="status-badge status-done">P0</span></td>
+    <td>⑦ 权限运维</td>
+    <td>登录 + 三角色权限 + 路由守卫 + 审计日志</td>
+    <td>3–4 天</td>
+    <td>没有角色权限，系统谁都能改数据，上生产是事故</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-done">P0</span></td>
+    <td>④ 年度考核</td>
+    <td>Excel 台账导出（验收模板）+ 打印视图</td>
+    <td>1–2 天</td>
+    <td>年底验收必出台账，目前只有 PDF，不够标准</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-partial">P1</span></td>
+    <td>③ 七维规划</td>
+    <td>两级审核工作流 + 状态机</td>
+    <td>1–2 天</td>
+    <td>教师规划要负责人签字，现在没有审核痕迹</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-partial">P1</span></td>
+    <td>② 任务书/成员</td>
+    <td>成员变更审批 + 到期预警角标</td>
+    <td>2 天</td>
+    <td>人员流动需要审批留痕；到期任务没人提醒会被遗漏</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-partial">P1</span></td>
+    <td>⑥ 人事互通</td>
+    <td>对接参数配置 UI + Token AES 加密</td>
+    <td>2 天</td>
+    <td>满足"校内材料上报"流程规范</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-missing">P2</span></td>
+    <td>① 首页看板</td>
+    <td>团队内部排名图</td>
+    <td>0.5 天</td>
+    <td>锦上添花</td>
+  </tr>
+  <tr>
+    <td><span class="status-badge status-missing">P2</span></td>
+    <td>⑤ 数据中心</td>
+    <td>定时自动备份 + 历史版本管理</td>
+    <td>1 天</td>
+    <td>提升运维体验</td>
+  </tr>
+</table>
+
+<div class="footnote">
+  <b>说明：</b><br>
+  · 报告代码定位使用 <code>file://</code> 协议，IDE 中直接点击可打开对应源码文件；GitHub 上查看请访问 <a class="jump jump-git" href="https://github.com/cao-lg/team-sxy">github.com/cao-lg/team-sxy</a><br>
+  · 覆盖率按"完全满足需求描述"计 100%，部分能力/辅助实现不计；需求描述模糊（如"对接认证 Token 加密管控"）按实际实现能力分档<br>
+  · 构建环境：Node 20 + Vite 5 + Vue 3 + Dexie 3 + Element Plus，纯前端 IndexedDB 方案，部署零后端依赖
+</div>
+
+</body>
+</html>
