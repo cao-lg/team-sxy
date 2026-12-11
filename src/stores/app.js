@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { db } from '@/db'
+import { db, exportAllTables, restoreAllTables } from '@/db'
 import { seedDatabase } from '@/db/seed'
 
 export const useAppStore = defineStore('app', () => {
@@ -15,33 +15,14 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  // —— 一键备份导出：覆盖全部 14 张业务表 ——
   async function exportAllData() {
-    const [teachers, taskBooks, plans, assessments, perfRecords, perfMappings] = await Promise.all([
-      db.teachers.toArray(),
-      db.taskBooks.toArray(),
-      db.plans.toArray(),
-      db.assessments.toArray(),
-      db.perfRecords.toArray(),
-      db.perfMappings.toArray()
-    ])
-    return { teachers, taskBooks, plans, assessments, perfRecords, perfMappings }
+    return await exportAllTables()
   }
 
+  // —— 一键导入：先 clear 所有表，再 bulkPut ——
   async function importAllData(data) {
-    await db.transaction('rw', db.teachers, db.taskBooks, db.plans, db.assessments, db.perfRecords, db.perfMappings, async () => {
-      await db.teachers.clear()
-      await db.taskBooks.clear()
-      await db.plans.clear()
-      await db.assessments.clear()
-      await db.perfRecords.clear()
-      await db.perfMappings.clear()
-      if (data.teachers?.length) await db.teachers.bulkAdd(data.teachers)
-      if (data.taskBooks?.length) await db.taskBooks.bulkAdd(data.taskBooks)
-      if (data.plans?.length) await db.plans.bulkAdd(data.plans)
-      if (data.assessments?.length) await db.assessments.bulkAdd(data.assessments)
-      if (data.perfRecords?.length) await db.perfRecords.bulkAdd(data.perfRecords)
-      if (data.perfMappings?.length) await db.perfMappings.bulkAdd(data.perfMappings)
-    })
+    await restoreAllTables(data)
   }
 
   return {

@@ -80,7 +80,7 @@
       <el-tab-pane label="自动备份" name="backup">
         <el-alert type="info" :closable="false" show-icon class="backup-tip">
           手动导出 JSON 备份：请前往【数据管理】Tab 使用"导出全量数据"按钮。<br>
-          自动备份将在浏览器后台静默运行，保留最近 10 份快照（每份包含 teachers/taskBooks/plans/assessments/perfRecords/perfMappings/approvals/settings）。
+          自动备份将在浏览器后台静默运行，保留最近 10 份快照（每份覆盖全部 14 张业务表：users 登录账号、教师档案、任务书、规划、考核、绩效记录/映射/日志、导入批次、待确认记录、审批流、成员变更日志、系统设置、审计日志）。
         </el-alert>
         <div class="btn-row">
           <el-switch v-model="autoBackup" active-text="开启自动备份" inactive-text="关闭" />
@@ -155,7 +155,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Check, Refresh, View, Hide, Delete, Download, RefreshRight, Plus, Lock } from '@element-plus/icons-vue'
-import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES } from '@/db'
+import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES, exportAllTables, restoreAllTables } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
 
@@ -237,19 +237,16 @@ function fmt(t) {
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 async function triggerBackup() {
-  const data = {}
-  for (const table of ['teachers', 'taskBooks', 'plans', 'assessments', 'perfRecords', 'perfMappings', 'approvals', 'settings']) {
-    data[table] = await db[table].toArray()
-  }
-  await db.backups.add({ createdAt: Date.now(), size: Object.values(data).reduce((s, arr) => s + arr.length, 0), data })
-  ElMessage.success('备份完成')
+  const data = await exportAllTables()
+  const totalRows = Object.values(data).reduce((s, arr) => s + arr.length, 0)
+  await db.backups.add({ createdAt: Date.now(), size: totalRows, data })
+  ElMessage.success(`备份完成（${totalRows} 条数据，覆盖全部 14 张业务表）`)
   await loadBackup()
 }
 async function restoreBackup(row) {
   try { await ElMessageBox.confirm(`从 ${fmt(row.createdAt)} 恢复？当前数据将被覆盖`, '恢复备份', { type: 'warning' }) } catch { return }
-  for (const [table, arr] of Object.entries(row.data || {})) {
-    if (db[table]) { await db[table].clear(); await db[table].bulkPut(arr) }
-  }
+  await restoreAllTables(row.data || {})
+  logAudit({ action: 'AUTO_BACKUP_RESTORE', actor: auth.user?.username || 'unknown', targetType: 'backup', targetId: row.id })
   ElMessage.success('已恢复，请刷新页面')
 }
 async function removeBackup(row) {

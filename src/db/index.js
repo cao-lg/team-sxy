@@ -51,6 +51,46 @@ db.version(4).stores({
   backups: '++id, createdAt, size'
 })
 
+/**
+ * 全量备份应覆盖的业务表（14 张，不含 backups 本身）
+ * 两处复用：stores/app.js 的 exportAllData + AdminSettings.vue 的 triggerBackup
+ * —— 保证 DataManager 一键导出 / AdminSettings 自动备份 / 恢复 三者完全一致
+ */
+export const ALL_BACKUP_TABLES = [
+  'users',             // 登录账号（3 个 admin/leader/member，最关键）
+  'teachers',          // 教师基础档案
+  'taskBooks',         // 团队任务书（含到期/进度）
+  'plans',             // 教师七维三年度规划
+  'assessments',       // 年度考核
+  'perfRecords',       // 学校绩效导入原始记录
+  'perfMappings',       // 类别→维度 映射
+  'perfSyncLogs',       // 同步批次日志
+  'importBatches',      // Excel 导入批次
+  'pendingRecords',     // 待确认原始行
+  'approvals',          // 审批流
+  'members_change_logs',// 成员变更历史
+  'settings',           // 系统设置
+  'audit_logs'          // 审计拦截器自动写入
+]
+
+export async function exportAllTables() {
+  const out = {}
+  for (const name of ALL_BACKUP_TABLES) {
+    if (db[name]) out[name] = await db[name].toArray()
+  }
+  return out
+}
+
+export async function restoreAllTables(data) {
+  await db.transaction('rw', ...ALL_BACKUP_TABLES.map(n => db[n]), async () => {
+    for (const name of ALL_BACKUP_TABLES) {
+      if (!db[name]) continue
+      await db[name].clear()
+      if (data[name]?.length) await db[name].bulkPut(data[name])
+    }
+  })
+}
+
 export const DIMENSIONS = [
   '专业建设',
   '课程与教学改革',
@@ -114,3 +154,4 @@ export const DEFAULT_WEIGHTS = {
 }
 
 export default db
+
