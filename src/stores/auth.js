@@ -38,6 +38,9 @@ function unmask(cipher) {
   } catch { return '' }
 }
 
+// 也 export 出来（供测试 / 其他模块复用）
+export { mask, unmask }
+
 // 预填充默认用户（首次启动时）
 const DEFAULT_USERS = [
   { username: 'admin',   password: 'admin123', realName: '系统管理员', role: ROLES.ADMIN.key,  code: 'A001' },
