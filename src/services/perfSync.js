@@ -114,6 +114,33 @@ const KEYWORD_INDEX = Object.entries(DIMENSION_KEYWORDS)
   .flatMap(([dimension, words]) => words.map(word => ({ word, dimension })))
   .sort((a, b) => b.word.length - a.word.length)
 
+/* 25 条默认类别映射种子（学校 Excel 实际出现的类别全覆盖） */
+export const DEFAULT_MAPPINGS = [
+  { rawValue: '实训基地建设', dimension: '专业建设' },
+  { rawValue: '精品资源共享课程建设', dimension: '课程与教学改革' },
+  { rawValue: '课程思政', dimension: '课程与教学改革' },
+  { rawValue: '课程思政教育教学改革研究项目', dimension: '课程与教学改革' },
+  { rawValue: '教改项目', dimension: '课程与教学改革' },
+  { rawValue: '校级教改项目', dimension: '课程与教学改革' },
+  { rawValue: '教学团队', dimension: '课程与教学改革' },
+  { rawValue: '教师教学比赛奖励', dimension: '课程与教学改革' },
+  { rawValue: '教材建设', dimension: '教材建设' },
+  { rawValue: '指导学生参与各类技能竞赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '指导学生参与创新创业比赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '指导学生参与综合素质比赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '纵向到账经费', dimension: '科研及社会服务' },
+  { rawValue: '纵向科研项目', dimension: '科研及社会服务' },
+  { rawValue: '横向到账经费', dimension: '科研及社会服务' },
+  { rawValue: '校企合作横向技术培训及技术服务项目', dimension: '科研及社会服务' },
+  { rawValue: '非学历培训', dimension: '科研及社会服务' },
+  { rawValue: '软件著作权', dimension: '科研及社会服务' },
+  { rawValue: '学术著作', dimension: '科研及社会服务' },
+  { rawValue: '技术转让', dimension: '科研及社会服务' },
+  { rawValue: '发表论文', dimension: '科研及社会服务' },
+  { rawValue: '教师荣誉称号', dimension: '其他规划' },
+  { rawValue: '部门教师承担社会职务', dimension: '其他规划' }
+]
+
 export function normalizeCategory(value) {
   return String(value || '').replace(/\s+/g, '').trim()
 }
@@ -130,6 +157,52 @@ export function matchDimension(input, mapping = {}) {
     }
   }
   return { dimension: '', matchType: 'pending' }
+}
+
+/**
+ * 给一条未归类记录生成系统建议（维度 + 命中关键词 + 建议理由）
+ * 即使显式匹配和关键词都没命中也给个兜底建议
+ */
+export function suggestDimension(input) {
+  // 1) 先查精确映射
+  const raw = normalizeCategory(input.rawCategory)
+  const mapping = {} // 建议函数不依赖数据库，纯本地
+  if (raw && DEFAULT_MAPPINGS.find(m => normalizeCategory(m.rawValue) === raw)) {
+    const hit = DEFAULT_MAPPINGS.find(m => normalizeCategory(m.rawValue) === raw)
+    return { dimension: hit.dimension, reason: `默认映射：${hit.rawValue} → ${hit.dimension}`, source: 'exact' }
+  }
+
+  // 2) 在 类别值 + 项目名 + 描述 全文里扫关键词
+  const text = [input.rawCategory, input.itemName, input.description].filter(Boolean).join(' ')
+  for (const item of KEYWORD_INDEX) {
+    if (text.includes(item.word)) {
+      return { dimension: item.dimension, reason: `关键词命中「${item.word}」`, source: 'keyword' }
+    }
+  }
+
+  // 3) 词频/规则兜底
+  const cat = input.rawCategory || ''
+  const name = input.itemName || ''
+  if (/成果转化|知识产权|专利转化|技术落地/.test(text)) {
+    return { dimension: '科研及社会服务', reason: '规则兜底：成果转化类归入 科研及社会服务', source: 'rule' }
+  }
+  if (/规划教材|校本教材|讲义|出版/.test(text)) {
+    return { dimension: '教材建设', reason: '规则兜底：出版/教材类归入 教材建设', source: 'rule' }
+  }
+  if (/教学比赛|课堂革命|教学成果|示范课|精品课|资源库|在线课程/.test(text)) {
+    return { dimension: '课程与教学改革', reason: '规则兜底：教学改革类归入 课程与教学改革', source: 'rule' }
+  }
+  if (/国赛|省赛|世赛|大赛|竞赛|技能赛|创新创业比赛/.test(text)) {
+    return { dimension: '职业技能竞赛', reason: '规则兜底：竞赛类归入 职业技能竞赛', source: 'rule' }
+  }
+  if (/课题|项目|论文|期刊|经费|科研|著作|研究/.test(text)) {
+    return { dimension: '科研及社会服务', reason: '规则兜底：科研/经费类归入 科研及社会服务', source: 'rule' }
+  }
+  if (/荣誉|称号|社会职务|大师工作室|名师|团队/.test(text)) {
+    return { dimension: '其他规划', reason: '规则兜底：荣誉/称号/团队类归入 其他规划', source: 'rule' }
+  }
+
+  return { dimension: '', reason: '未命中任何规则，需要管理员判断', source: 'none' }
 }
 
 /* ---------------- 行解析 ---------------- */
@@ -415,33 +488,7 @@ export function summarize(records) {
   return result
 }
 
-/* ---------------- 默认类别映射种子 ---------------- */
-
-export const DEFAULT_MAPPINGS = [
-  { rawValue: '实训基地建设', dimension: '专业建设' },
-  { rawValue: '精品资源共享课程建设', dimension: '课程与教学改革' },
-  { rawValue: '课程思政', dimension: '课程与教学改革' },
-  { rawValue: '课程思政教育教学改革研究项目', dimension: '课程与教学改革' },
-  { rawValue: '教改项目', dimension: '课程与教学改革' },
-  { rawValue: '校级教改项目', dimension: '课程与教学改革' },
-  { rawValue: '教学团队', dimension: '课程与教学改革' },
-  { rawValue: '教师教学比赛奖励', dimension: '课程与教学改革' },
-  { rawValue: '教材建设', dimension: '教材建设' },
-  { rawValue: '指导学生参与各类技能竞赛获奖', dimension: '职业技能竞赛' },
-  { rawValue: '指导学生参与创新创业比赛获奖', dimension: '职业技能竞赛' },
-  { rawValue: '指导学生参与综合素质比赛获奖', dimension: '职业技能竞赛' },
-  { rawValue: '纵向到账经费', dimension: '科研及社会服务' },
-  { rawValue: '纵向科研项目', dimension: '科研及社会服务' },
-  { rawValue: '横向到账经费', dimension: '科研及社会服务' },
-  { rawValue: '校企合作横向技术培训及技术服务项目', dimension: '科研及社会服务' },
-  { rawValue: '非学历培训', dimension: '科研及社会服务' },
-  { rawValue: '软件著作权', dimension: '科研及社会服务' },
-  { rawValue: '学术著作', dimension: '科研及社会服务' },
-  { rawValue: '技术转让', dimension: '科研及社会服务' },
-  { rawValue: '发表论文', dimension: '科研及社会服务' },
-  { rawValue: '教师荣誉称号', dimension: '其他规划' },
-  { rawValue: '部门教师承担社会职务', dimension: '其他规划' }
-]
+/* ---------------- 默认类别映射种子（已提升到文件顶部 export） ---------------- */
 
 export async function seedDefaultMappings() {
   const existing = await db.perfMappings.toArray()

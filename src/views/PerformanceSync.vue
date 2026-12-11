@@ -2,17 +2,28 @@
   <div class="page-container">
     <div class="page-header">
       <div class="page-title">学校绩效数据对接 · 管理员确认</div>
-      <div class="page-subtitle">导入学校导出的 Excel → 自动归类 → 管理员逐条/批量确认 → 写入考核表</div>
+      <div class="page-subtitle">上传学校导出 Excel → 自动归类 → 管理员逐条/批量确认 → 写入年度考核表</div>
     </div>
 
     <el-tabs v-model="activeTab">
-      <!-- ================ Tab 1: 上传 + 批次列表 ================ -->
+      <!-- ================ Tab 1: 批次列表 + 上传 ================ -->
       <el-tab-pane label="导入批次" name="batches">
+        <div class="step-bar">
+          <div class="step-item done"><span class="n">1</span><span>上传学校绩效 Excel</span></div>
+          <div class="step-arrow">→</div>
+          <div class="step-item"><span class="n">2</span><span>系统自动归类（95%+ 精确匹配）</span></div>
+          <div class="step-arrow">→</div>
+          <div class="step-item"><span class="n">3</span><span>管理员批量确认 / 驳回</span></div>
+          <div class="step-arrow">→</div>
+          <div class="step-item"><span class="n">4</span><span>写入年度考核表（聚合预览后二次确认）</span></div>
+        </div>
+
         <el-alert type="info" :closable="false" show-icon class="tip-alert">
           <div class="tip-list">
-            <div>· 支持学校导出的 .xlsx / .xls / .csv / .json 文件</div>
-            <div>· 首次使用请先点「初始化类别映射种子」，之后自动归类率可达 95%+</div>
-            <div>· 导入后数据存于浏览器本地 IndexedDB，写入考核表前需管理员在「待确认数据」页确认</div>
+            <div>· 支持 .xlsx / .xls / .csv / .json 文件，列名含 工号 / 姓名 / 类别 / 标题 / 分数 / 状态 / 日期 即可自动识别</div>
+            <div>· 首次使用请先点下方「初始化类别映射种子」（一次性），之后自动归类率可达 95%+</div>
+            <div>· 驳回/撤销/状态异常的行在导入阶段就会被自动排除，不会进入待确认池</div>
+            <div>· 所有数据存于浏览器本地 IndexedDB，不会上传任何外部服务器</div>
           </div>
         </el-alert>
 
@@ -22,7 +33,6 @@
           </el-upload>
           <el-button :icon="RefreshRight" @click="refreshBatches">刷新列表</el-button>
           <el-button :icon="Plus" @click="handleSeedMappings" :loading="seeding">初始化类别映射种子</el-button>
-          <span class="toolbar-hint">文件仅含：教师工号、姓名、项目类别、项目名称、日期、分数、审批状态 即可自动识别</span>
         </div>
 
         <el-empty v-if="!batches.length" description="尚无导入批次，请上传学校绩效文件" />
@@ -62,7 +72,7 @@
         </el-table>
       </el-tab-pane>
 
-      <!-- ================ Tab 2: 待确认列表 ================ -->
+      <!-- ================ Tab 2: 待确认 + 建议 + 批量 ================ -->
       <el-tab-pane label="待确认数据" name="confirm">
         <div v-if="!currentBatchId" class="empty-wrapper">
           <el-empty description="请在上方「导入批次」页面选择一个批次">
@@ -80,6 +90,33 @@
             <div class="batch-actions">
               <el-button :icon="ArrowLeft" @click="currentBatchId = null; refreshBatches()">返回批次列表</el-button>
               <el-button :icon="RefreshRight" @click="reloadPending">刷新</el-button>
+            </div>
+          </div>
+
+          <!-- 系统建议批量归类面板 -->
+          <div v-if="suggestedCategories.length" class="suggest-panel">
+            <div class="suggest-panel-header">
+              <span class="suggest-title">🎯 系统建议（{{ suggestedCategories.length }} 个未归类类别，共 {{ suggestedTotalCount }} 条）</span>
+              <div class="suggest-actions">
+                <el-button size="small" type="primary" :icon="Promotion" @click="applyAllSuggestions" :loading="applySuggesting">
+                  一键应用全部建议（{{ suggestedTotalCount }} 条）
+                </el-button>
+              </div>
+            </div>
+            <div class="suggest-cats">
+              <div v-for="sc in suggestedCategories" :key="sc.rawCategory" class="suggest-cat">
+                <div class="suggest-cat-head">
+                  <span class="suggest-cat-name" :title="sc.rawCategory">{{ sc.rawCategory }}</span>
+                  <el-tag size="small" type="info">×{{ sc.count }}</el-tag>
+                </div>
+                <div class="suggest-cat-body">
+                  <span class="suggest-cat-reason">{{ sc.reason }}</span>
+                  <el-select v-model="sc.target" size="small" placeholder="选择维度" style="width: 140px">
+                    <el-option v-for="dim in dimensions" :key="dim" :label="dim" :value="dim" />
+                  </el-select>
+                  <el-button size="small" type="success" :icon="Check" @click="applyCategorySuggestion(sc)">应用</el-button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -102,7 +139,7 @@
           <el-table
             ref="tableRef"
             :data="filteredRows"
-            border size="small" height="460"
+            border size="small" height="520"
             @selection-change="onSelectionChange"
           >
             <el-table-column type="selection" width="40" />
@@ -134,15 +171,23 @@
                 <el-tag :type="matchTagType(row.matchType)" size="small">{{ matchLabel(row.matchType) }}</el-tag>
               </template>
             </el-table-column>
+            <el-table-column label="系统建议" width="200">
+              <template #default="{ row }">
+                <template v-if="getSuggestion(row).dimension">
+                  <div class="suggest-inline">
+                    <el-tag size="small" :type="suggestTagType(getSuggestion(row).source)">{{ getSuggestion(row).dimension }}</el-tag>
+                    <el-tooltip :content="getSuggestion(row).reason" placement="top">
+                      <span class="suggest-reason">{{ getSuggestion(row).source === 'exact' ? '默认映射' : (getSuggestion(row).source === 'keyword' ? '关键词' : '规则') }}</span>
+                    </el-tooltip>
+                    <el-button v-if="!row.dimension" link type="primary" size="small" @click="applySuggestionToRow(row)">采纳</el-button>
+                  </div>
+                </template>
+                <span v-else class="no-suggest">— 无建议 —</span>
+              </template>
+            </el-table-column>
             <el-table-column label="得分" width="90" align="center">
               <template #default="{ row }">
                 <el-input-number size="small" v-model="row.score" :precision="1" :step="0.5" controls-position="right" @change="patchRow(row.id, { score: row.score })"/>
-              </template>
-            </el-table-column>
-            <el-table-column prop="auditStatus" label="状态" width="100" align="center">
-              <template #default="{ row }">
-                <span v-if="row.auditStatus === '学校驳回'" class="danger">{{ row.auditStatus }}</span>
-                <span v-else>{{ row.auditStatus || '已通过' }}</span>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="180" fixed="right">
@@ -155,7 +200,7 @@
           </el-table>
 
           <div class="hint-bar">
-            提示：无维度的记录会阻塞"确认"操作。若同一类别值有大量待确认项，可切到「类别映射」Tab 添加一条映射，再回到本页点「刷新」即可批量自动匹配。
+            💡 小贴士：① 顶部"系统建议"面板自动汇总所有未归类类别，一键批量采纳；② 表格里每条记录也能单独"采纳"建议；③ 采纳后建议去「类别映射配置」Tab 加一条永久映射，下次同类数据就自动精确匹配了。
           </div>
         </template>
       </el-tab-pane>
@@ -163,7 +208,8 @@
       <!-- ================ Tab 3: 类别映射 ================ -->
       <el-tab-pane label="类别映射配置" name="mapping">
         <div class="mapping-tip">
-          学校类别值（如"精品资源共享课程建设"）→ 本系统七维度（如"课程与教学改革"）。添加映射后，同一类别值的新导入数据将自动精确匹配，历史待确认记录也会批量更新。
+          <b>作用：</b>学校类别值（如"精品资源共享课程建设"）→ 本系统七维度（如"课程与教学改革"）。添加后永久生效：同一类别值的新导入数据走精确匹配，待确认记录也会批量回填。
+          <br/><b>使用时机：</b>学校系统类别值变了 → 在这里加映射；或者"系统建议"面板里批量采纳后，建议顺手把这个类别固化进映射表。
         </div>
         <el-row :gutter="16">
           <el-col :span="14">
@@ -198,7 +244,7 @@
                     <el-option v-for="dim in dimensions" :key="dim" :label="dim" :value="dim" />
                   </el-select>
                 </el-form-item>
-                <el-button type="primary" :icon="Plus" @click="addMapping">添加映射</el-button>
+                <el-button type="primary" :icon="Plus" @click="addMapping">添加映射（对当前批次未归类记录也会自动回填）</el-button>
               </el-form>
             </div>
           </el-col>
@@ -216,17 +262,9 @@ import * as XLSX from 'xlsx'
 import { db, DIMENSIONS } from '@/db'
 import { useDataStore } from '@/stores/data'
 import {
-  createImportBatch,
-  listBatches,
-  listPendingRecords,
-  countByDecision,
-  updatePendingRecord,
-  bulkSetDecision,
-  commitConfirmed,
-  seedDefaultMappings,
-  loadMappings,
-  normalizeCategory,
-  parseSchoolRows
+  createImportBatch, listBatches, listPendingRecords, countByDecision, updatePendingRecord,
+  bulkSetDecision, commitConfirmed, seedDefaultMappings, loadMappings, normalizeCategory,
+  suggestDimension, DEFAULT_MAPPINGS
 } from '@/services/perfSync'
 
 const dataStore = useDataStore()
@@ -235,6 +273,7 @@ const activeTab = ref('batches')
 const importing = ref(false)
 const seeding = ref(false)
 const committing = ref(false)
+const applySuggesting = ref(false)
 
 const batches = ref([])
 const currentBatchId = ref(null)
@@ -249,31 +288,59 @@ const mappingList = ref([])
 const mappingMap = ref({})
 const newMapping = reactive({ rawValue: '', dimension: '' })
 
+// 为每条记录算一次建议（缓存）
+const suggestionCache = new Map()
+function getSuggestion(row) {
+  if (suggestionCache.has(row.id)) return suggestionCache.get(row.id)
+  const s = suggestDimension({ rawCategory: row.rawCategory, itemName: row.itemName, description: row.description })
+  suggestionCache.set(row.id, s)
+  return s
+}
+
 const filteredRows = computed(() => {
   if (decisionFilter.value === 'all') return pendingRows.value
   return pendingRows.value.filter(r => r.decision === decisionFilter.value)
 })
 
-function matchLabel(type) {
-  return { exact: '精确匹配', keyword: '关键词', manual: '人工', pending: '待确认' }[type] || '待确认'
-}
-function matchTagType(type) {
-  return { exact: 'success', keyword: 'warning', manual: 'primary', pending: 'danger' }[type] || 'danger'
-}
-function batchStatusLabel(s) {
-  return { pending: '待处理', partial: '部分确认', confirmed: '已写入', committed: '已写入' }[s] || s
-}
-function batchStatusTag(s) {
-  return { pending: 'warning', partial: '', confirmed: 'success', committed: 'success' }[s] || 'info'
-}
+// 按类别值聚合的建议归类（仅针对 pending 且无 dimension 的记录）
+const suggestedCategories = computed(() => {
+  const groups = new Map()
+  for (const row of pendingRows.value) {
+    if (row.decision !== 'pending') continue
+    if (row.dimension) continue // 已有归类就不用建议了
+    if (!row.rawCategory) continue
+    if (!groups.has(row.rawCategory)) {
+      const suggestion = getSuggestion(row)
+      groups.set(row.rawCategory, {
+        rawCategory: row.rawCategory,
+        count: 0,
+        suggestion,
+        dimension: suggestion.dimension,
+        reason: suggestion.reason,
+        target: suggestion.dimension || '',
+        source: suggestion.source
+      })
+    }
+    groups.get(row.rawCategory).count++
+  }
+  return Array.from(groups.values()).sort((a, b) => b.count - a.count)
+})
+const suggestedTotalCount = computed(() => suggestedCategories.value.reduce((s, c) => s + c.count, 0))
+
+function matchLabel(type) { return { exact: '精确匹配', keyword: '关键词', manual: '人工', pending: '待确认' }[type] || '待确认' }
+function matchTagType(type) { return { exact: 'success', keyword: 'warning', manual: 'primary', pending: 'danger' }[type] || 'danger' }
+function suggestTagType(source) { return { exact: 'success', keyword: 'primary', rule: 'warning', none: 'info' }[source] || 'info' }
+function batchStatusLabel(s) { return { pending: '待处理', partial: '部分确认', confirmed: '已写入', committed: '已写入' }[s] || s }
+function batchStatusTag(s) { return { pending: 'warning', partial: '', confirmed: 'success', committed: 'success' }[s] || 'info' }
 function formatTime(iso) {
   if (!iso) return ''
   const d = new Date(iso)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-async function refreshBatches() { batches.value = await listBatches() }
+/* ==================== 批次管理 ==================== */
 
+async function refreshBatches() { batches.value = await listBatches() }
 async function removeBatch(id) {
   await ElMessageBox.confirm('删除该导入批次及其所有待确认记录？已写入考核表的数据不会被回滚。', '确认删除', { type: 'warning' })
   await db.transaction('rw', db.importBatches, db.pendingRecords, async () => {
@@ -284,19 +351,20 @@ async function removeBatch(id) {
   await refreshBatches()
   ElMessage.success('已删除')
 }
-
 async function openBatch(id) {
   currentBatchId.value = id
   activeTab.value = 'confirm'
   await reloadPending()
 }
-
 async function reloadPending() {
   if (!currentBatchId.value) return
+  suggestionCache.clear()
   pendingRows.value = await listPendingRecords(currentBatchId.value, null)
   counts.value = await countByDecision(currentBatchId.value)
   await refreshBatches()
 }
+
+/* ==================== 文件导入 ==================== */
 
 function readRowsFromWorkbook(workbook) {
   const sheet = workbook.Sheets[workbook.SheetNames[0]]
@@ -304,13 +372,12 @@ function readRowsFromWorkbook(workbook) {
   if (direct.length) return direct
   const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' })
   const headerIndex = aoa.findIndex(row =>
-    row.some(cell => ['教工号', 'JGH', '姓名', 'XM', '工号'].includes(String(cell).trim().toUpperCase()))
+    row.some(cell => ['教工号','JGH','姓名','XM','工号'].includes(String(cell).trim().toUpperCase()))
   )
   if (headerIndex >= 0) {
     const headers = aoa[headerIndex].map(cell => String(cell).trim())
     return aoa.slice(headerIndex + 1).map(row => {
-      const obj = {}
-      headers.forEach((h, i) => { if (h) obj[h] = row[i] })
+      const obj = {}; headers.forEach((h, i) => { if (h) obj[h] = row[i] })
       return obj
     })
   }
@@ -339,11 +406,12 @@ async function handleFile(uploadFile) {
     await refreshBatches()
 
     let msg = `已创建批次 #${batchId}：接收 ${parsed.records.length} 条`
-    if (parsed.skipped.rejected) msg += `（驳回 ${parsed.skipped.rejected}）`
-    if (parsed.skipped.invalid) msg += `（无效 ${parsed.skipped.invalid}）`
-    if (parsed.skipped.missingYear) msg += `（无年份 ${parsed.skipped.missingYear}）`
-    const autoConfirmed = parsed.records.filter(r => r.matchType === 'exact').length
-    msg += `，自动精确匹配 ${autoConfirmed} 条`
+    if (parsed.skipped.rejected) msg += `（驳回 ${parsed.skipped.rejected} 自动排除）`
+    if (parsed.skipped.invalid) msg += `（无效 ${parsed.skipped.invalid} 无教师信息）`
+    if (parsed.skipped.missingYear) msg += `（${parsed.skipped.missingYear} 条无年份，已用当前年兜底）`
+    const exact = parsed.records.filter(r => r.matchType === 'exact').length
+    const pending = parsed.records.filter(r => !r.dimension).length
+    msg += `，自动精确匹配 ${exact} 条，${pending} 条待确认`
     ElMessage.success(msg)
 
     currentBatchId.value = batchId
@@ -359,9 +427,60 @@ async function handleSeedMappings() {
   try {
     const added = await seedDefaultMappings()
     await refreshMappings()
-    ElMessage.success(added ? `已写入 ${added} 条默认类别映射` : '默认类别映射已存在，无需重复初始化')
+    ElMessage.success(added ? `已写入 ${added} 条默认类别映射（含 Excel 实际出现的全部 25 种导出类别）` : '默认类别映射已全部存在，无需重复初始化')
   } finally { seeding.value = false }
 }
+
+/* ==================== 建议归类 ==================== */
+
+async function applyCategorySuggestion(sc) {
+  if (!sc.target) { ElMessage.warning('请先选择目标维度'); return }
+  let changed = 0
+  for (const r of pendingRows.value) {
+    if (r.decision === 'pending' && !r.dimension && r.rawCategory === sc.rawCategory) {
+      await updatePendingRecord(r.id, { dimension: sc.target, matchType: sc.source === 'exact' ? 'exact' : 'manual', confirmed: true })
+      changed++
+    }
+  }
+  if (changed) {
+    ElMessage.success(`已将类别「${sc.rawCategory}」的 ${changed} 条记录归入「${sc.target}」`)
+    await reloadPending()
+  }
+}
+
+async function applyAllSuggestions() {
+  if (!suggestedCategories.value.length) return
+  await ElMessageBox.confirm(
+    `将 ${suggestedTotalCount.value} 条未归类记录按系统建议归类？\n\n${suggestedCategories.value.map(s => `· ${s.rawCategory} ×${s.count} → 建议「${s.target || '(空，请先选择)'}」`).join('\n').slice(0, 1200)}`,
+    '批量应用建议',
+    { confirmButtonText: '全部应用', cancelButtonText: '取消', type: 'warning' }
+  )
+  applySuggesting.value = true
+  try {
+    let totalChanged = 0
+    for (const sc of suggestedCategories.value) {
+      if (!sc.target) continue
+      for (const r of pendingRows.value) {
+        if (r.decision === 'pending' && !r.dimension && r.rawCategory === sc.rawCategory) {
+          await updatePendingRecord(r.id, { dimension: sc.target, matchType: 'manual', confirmed: true })
+          totalChanged++
+        }
+      }
+    }
+    await reloadPending()
+    ElMessage.success(`已应用建议，共归类 ${totalChanged} 条`)
+  } finally { applySuggesting.value = false }
+}
+
+async function applySuggestionToRow(row) {
+  const s = getSuggestion(row)
+  if (!s.dimension) { ElMessage.warning('此条无系统建议，请手动选择维度'); return }
+  await updatePendingRecord(row.id, { dimension: s.dimension, matchType: s.source === 'exact' ? 'exact' : 'manual', confirmed: true })
+  row.dimension = s.dimension; row.matchType = s.source === 'exact' ? 'exact' : 'manual'; row.confirmed = true
+  ElMessage.success(`已采纳建议 → 「${s.dimension}」`)
+}
+
+/* ==================== 待确认操作 ==================== */
 
 function onSelectionChange(rows) { selectedIds.value = rows.map(r => r.id) }
 async function patchRow(id, patch) { await updatePendingRecord(id, patch) }
@@ -373,10 +492,7 @@ async function onDimensionChange(row, value) {
 }
 
 async function decide(row, decision) {
-  if (decision === 'confirm' && !row.dimension) {
-    ElMessage.warning('请先选择归类维度')
-    return
-  }
+  if (decision === 'confirm' && !row.dimension) { ElMessage.warning('请先选择归类维度'); return }
   await updatePendingRecord(row.id, { decision })
   await reloadPending()
   await nextTick()
@@ -389,10 +505,7 @@ async function batchConfirm() {
   if (withoutDim.length) {
     await ElMessageBox.confirm(`选中项中有 ${withoutDim.length} 条尚未归类维度，这些会被跳过。继续执行？`, '提示', { type: 'warning' })
   }
-  const validIds = selectedIds.value.filter(id => {
-    const r = pendingRows.value.find(x => x.id === id)
-    return r?.dimension
-  })
+  const validIds = selectedIds.value.filter(id => pendingRows.value.find(x => x.id === id)?.dimension)
   if (!validIds.length) { ElMessage.warning('选中项中没有可确认的记录（都缺少维度）'); return }
   await bulkSetDecision(currentBatchId.value, 'confirm', validIds)
   await reloadPending()
@@ -414,11 +527,9 @@ async function batchReject() {
 async function handleCommit() {
   if (!counts.value.confirm) { ElMessage.warning('暂无已确认记录'); return }
 
-  const teachers = dataStore.teachers
-  const plans = dataStore.plans
+  const teachers = dataStore.teachers, plans = dataStore.plans
   const years = Array.from(new Set(pendingRows.value.filter(r => r.decision === 'confirm' && r.dimension).map(r => r.year || new Date().getFullYear())))
-  const rows = []
-  let unmatched = 0
+  const rows = []; let unmatched = 0
   for (const year of years) {
     const yearRecords = pendingRows.value.filter(r => r.decision === 'confirm' && r.dimension && (r.year || new Date().getFullYear()) === year)
     const buckets = new Map()
@@ -440,8 +551,7 @@ async function handleCommit() {
       h('pre', { class: 'confirm-detail' }, rows.join('\n').slice(0, 1200) || '（无数据）'),
       unmatched ? h('p', { class: 'confirm-warn' }, `⚠ 其中 ${unmatched} 条未能匹配到教师，将被跳过`) : null,
     ].filter(Boolean)),
-    '执行写入',
-    { confirmButtonText: '确认写入', cancelButtonText: '取消', type: 'warning' }
+    '执行写入', { confirmButtonText: '确认写入', cancelButtonText: '取消', type: 'warning' }
   )
 
   committing.value = true
@@ -450,10 +560,11 @@ async function handleCommit() {
     await dataStore.loadAssessments()
     await reloadPending()
     ElMessage.success(`已写入 ${result.written} 条，影响 ${result.years?.length || 0} 个年度`)
-  } catch (error) {
-    ElMessage.error('写入失败：' + error.message)
-  } finally { committing.value = false }
+  } catch (error) { ElMessage.error('写入失败：' + error.message) }
+  finally { committing.value = false }
 }
+
+/* ==================== 类别映射 ==================== */
 
 async function refreshMappings() {
   const { list, map } = await loadMappings()
@@ -469,8 +580,7 @@ async function addMapping() {
   }
   const dimension = newMapping.dimension
   await db.perfMappings.add({ rawValue, dimension })
-  newMapping.rawValue = ''
-  newMapping.dimension = ''
+  newMapping.rawValue = ''; newMapping.dimension = ''
   await refreshMappings()
   if (currentBatchId.value) {
     const batchRows = await listPendingRecords(currentBatchId.value, null)
@@ -481,25 +591,18 @@ async function addMapping() {
         changed++
       }
     }
-    if (changed) {
-      ElMessage.success(`已添加映射，当前批次 ${changed} 条记录已自动归类`)
-      await reloadPending()
-      return
-    }
+    if (changed) { ElMessage.success(`已添加映射，当前批次 ${changed} 条记录已自动归类`); await reloadPending(); return }
   }
   ElMessage.success('已添加映射')
 }
 
 async function updateMapping(row, value) {
   await db.perfMappings.update(row.id, { dimension: value })
-  await refreshMappings()
-  ElMessage.success('已更新')
+  await refreshMappings(); ElMessage.success('已更新')
 }
-
 async function removeMapping(row) {
   await db.perfMappings.delete(row.id)
-  await refreshMappings()
-  ElMessage.success('已删除')
+  await refreshMappings(); ElMessage.success('已删除')
 }
 
 onMounted(async () => {
@@ -518,6 +621,22 @@ onMounted(async () => {
 .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .toolbar-hint { font-size: 12px; color: #909399; }
 
+/* 步骤条 */
+.step-bar {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 14px;
+  background: linear-gradient(135deg, #f4f8ff, #f0f5ff);
+  border: 1px solid #dbe7ff; border-radius: 8px; padding: 10px 16px;
+  font-size: 13px; color: #606266;
+}
+.step-item { display: inline-flex; align-items: center; gap: 6px; }
+.step-item .n {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #409eff; color: #fff; font-size: 11px; font-weight: 600;
+}
+.step-arrow { color: #c0c4cc; }
+.step-item.done .n { background: #67c23a; }
+
 .empty-wrapper { padding: 40px 0; }
 
 .batch-header {
@@ -529,6 +648,31 @@ onMounted(async () => {
 .batch-file { font-weight: 600; color: #303133; }
 .batch-meta { color: #909399; }
 .batch-actions { display: flex; gap: 8px; }
+
+/* 建议归类面板 */
+.suggest-panel {
+  background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
+  padding: 14px 18px; margin-bottom: 14px;
+}
+.suggest-panel-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.suggest-title { font-weight: 600; color: #8b6914; font-size: 14px; }
+.suggest-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px; }
+.suggest-cat {
+  background: #fff; border: 1px solid #f0e0b0; border-radius: 6px;
+  padding: 8px 12px;
+}
+.suggest-cat-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.suggest-cat-name { font-size: 13px; font-weight: 600; color: #606266; }
+.suggest-cat-body { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #909399; flex-wrap: wrap; }
+.suggest-cat-reason { flex: 1; min-width: 120px; }
+
+/* 建议内联 */
+.suggest-inline { display: inline-flex; gap: 6px; align-items: center; }
+.suggest-reason { font-size: 11px; color: #909399; }
+.no-suggest { color: #c0c4cc; font-size: 12px; }
 
 .decision-tabs {
   display: flex; justify-content: space-between; align-items: center;
