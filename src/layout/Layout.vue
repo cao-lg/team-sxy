@@ -35,6 +35,11 @@
           <el-button link :icon="Bell" type="primary" @click="$router.push('/approvals')" />
         </el-badge>
 
+        <!-- 任务到期告警角标 -->
+        <el-badge v-if="taskWarnCount > 0" :value="taskWarnCount" class="header-badge">
+          <el-button link :icon="Warning" type="warning" @click="$router.push('/task-book')" />
+        </el-badge>
+
         <el-dropdown class="header-right" @command="handleCommand">
           <span class="user-info">
             <el-icon size="18" style="margin-right: 6px"><UserFilled /></el-icon>
@@ -66,6 +71,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Warning } from '@element-plus/icons-vue'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import { db } from '@/db'
@@ -76,6 +82,7 @@ const appStore = useAppStore()
 const auth = useAuthStore()
 
 const pendingCount = ref(0)
+const taskWarnCount = ref(0)
 
 const allMenuItems = [
   { path: '/dashboard',        title: '首页可视化看板', icon: 'DataBoard',     roles: ['admin','leader','member'] },
@@ -84,6 +91,7 @@ const allMenuItems = [
   { path: '/assessment',       title: '年度考核表',     icon: 'Histogram',      roles: ['admin','leader'] },
   { path: '/performance-sync', title: '学校绩效对接',   icon: 'Connection',     roles: ['admin'] },
   { path: '/approvals',        title: '审批中心',       icon: 'Tickets',        roles: ['admin','leader'] },
+  { path: '/members-log',      title: '成员变更档案',   icon: 'UserFilled',     roles: ['admin','leader'] },
   { path: '/data-manager',     title: '数据管理',       icon: 'Setting',        roles: ['admin','leader'] },
   { path: '/admin-settings',   title: '管理员设置',     icon: 'Tools',          roles: ['admin'] },
   { path: '/audit-log',        title: '操作日志',       icon: 'Tickets',        roles: ['admin'] }
@@ -101,7 +109,16 @@ function roleTagType(r) { return { admin: 'danger', leader: 'warning', member: '
 async function refreshPending() {
   try {
     pendingCount.value = await db.approvals.where('status').equals('pending').count()
-  } catch { pendingCount.value = 0 }
+    // 同时刷新到期任务角标
+    const books = await db.taskBooks.toArray()
+    const now = Date.now()
+    taskWarnCount.value = books.filter(b => {
+      if (!b.dueDate) return false
+      const d = new Date(String(b.dueDate).slice(0, 10)).getTime()
+      const diffDays = (d - now) / (1000 * 60 * 60 * 24)
+      return diffDays <= 7  // 逾期 + 7 天内到期
+    }).length
+  } catch { pendingCount.value = 0; taskWarnCount.value = 0 }
 }
 
 async function handleCommand(cmd) {

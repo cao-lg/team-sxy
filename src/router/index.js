@@ -19,6 +19,7 @@ const routes = [
       { path: 'assessment',          name: 'Assessment',    component: () => import('@/views/Assessment.vue'),      meta: { title: '年度考核表',     icon: 'Histogram',     roles: ['admin','leader'] } },
       { path: 'performance-sync',    name: 'PerformanceSync',component: () => import('@/views/PerformanceSync.vue'), meta: { title: '学校绩效对接',   icon: 'Connection',   roles: ['admin'] } },
       { path: 'approvals',           name: 'Approvals',     component: () => import('@/views/Approvals.vue'),      meta: { title: '审批中心',       icon: 'Tickets',        roles: ['admin','leader'] } },
+      { path: 'members-log',        name: 'MembersLog',    component: () => import('@/views/MembersLog.vue'),     meta: { title: '成员变更档案',   icon: 'UserFilled',     roles: ['admin','leader'] } },
       { path: 'data-manager',        name: 'DataManager',   component: () => import('@/views/DataManager.vue'),    meta: { title: '数据管理',       icon: 'Setting',       roles: ['admin','leader'] } },
       { path: 'admin-settings',      name: 'AdminSettings', component: () => import('@/views/AdminSettings.vue'),  meta: { title: '管理员设置',     icon: 'Tools',         roles: ['admin'] } },
       { path: 'audit-log',           name: 'AuditLog',      component: () => import('@/views/AuditLog.vue'),       meta: { title: '操作日志',       icon: 'Tickets',        roles: ['admin'] } }
