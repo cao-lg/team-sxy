@@ -8,7 +8,7 @@
       <span class="filter-label">筛选条件：</span>
       <el-select v-model="filterTeacher" placeholder="选择教师" clearable style="width: 140px" filterable>
         <el-option
-          v-for="t in teachers"
+          v-for="t in activeTeachers"
           :key="t.id"
           :label="t.name"
           :value="t.name"
@@ -158,7 +158,7 @@ import { logAudit } from '@/stores/auth'
 const auth = useAuthStore()
 
 const dataStore = useDataStore()
-const { plans, teachers } = storeToRefs(dataStore)
+const { plans, activeTeachers } = storeToRefs(dataStore)
 
 const loading = ref(false)
 const filterTeacher = ref('')
@@ -273,7 +273,7 @@ async function recallSubmit(row) {
 }
 
 function getTeacherTitle(teacherId) {
-  const t = teachers.value.find(t => t.id === teacherId)
+  const t = activeTeachers.value.find(t => t.id === teacherId)
   return t ? t.title : '-'
 }
 

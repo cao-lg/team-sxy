@@ -37,8 +37,14 @@ export const useDataStore = defineStore('data', () => {
     return map
   })
 
+  /** 团队教师（清脏后就是 20 人，再加 role 过滤防离队/非成员） */
+  const activeTeachers = computed(() =>
+    teachers.value.filter(t => !t.role || (t.role !== 'out' && t.role !== 'left'))
+  )
+
   return {
     teachers,
+    activeTeachers,
     taskBooks,
     plans,
     assessments,

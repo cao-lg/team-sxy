@@ -30,11 +30,24 @@ export async function syncTeachersFromExcel(importedTeachers) {
   return { added: 0, updated, skippedNonTeam }
 }
 
-/** 初始化时跑一次：给现有教师补 code，追加 TEACHER_NAMES 里有但 DB 里没有的 */
+/** 初始化时跑一次：清理脏数据 + 补 code + 追加缺失教师
+ *  团队成员唯一真源 = TEACHER_NAMES（20 人）
+ *  任何不在这个名单里的教师（上次错误 syncTeachersFromExcel 追加的商学院其他人）都要删掉
+ */
 export async function ensureTeachersSynced() {
   const existing = await db.teachers.toArray()
   const existingNames = new Set(existing.map(t => t.name))
-  const existingCodes = new Set(existing.filter(t => t.code).map(t => String(t.code)))
+  const teamNames = new Set(TEACHER_NAMES)
+
+  // 0) 清脏数据：删除不在 TEACHER_NAMES 里的教师（上次错误导入追加的 35 人）
+  let removed = 0
+  const nonTeam = existing.filter(t => !teamNames.has(t.name))
+  if (nonTeam.length > 0) {
+    const nonTeamIds = nonTeam.map(t => t.id)
+    await db.teachers.where('id').anyOf(nonTeamIds).delete()
+    removed = nonTeam.length
+    console.log(`[seed] 清理非团队教师 ${removed} 人（${nonTeam.map(t => t.name).join('、')}）`)
+  }
 
   // 1) 给有 code 常量但 DB 里没 code 的老教师 update code
   let updated = 0
@@ -48,7 +61,7 @@ export async function ensureTeachersSynced() {
     }
   }
 
-  // 2) 追加 DB 里没有的教师（新 seed + 老 seed 都覆盖）
+  // 2) 追加 DB 里没有的团队教师（seed 首次 + 迁移覆盖）
   const missing = []
   for (let i = 0; i < TEACHER_NAMES.length; i++) {
     const name = TEACHER_NAMES[i]
@@ -63,7 +76,7 @@ export async function ensureTeachersSynced() {
   }
   if (missing.length) await db.teachers.bulkAdd(missing)
 
-  return { updated, added: missing.length }
+  return { removed, updated, added: missing.length }
 }
 
 export async function seedDatabase() {

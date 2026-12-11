@@ -527,7 +527,7 @@ async function batchReject() {
 async function handleCommit() {
   if (!counts.value.confirm) { ElMessage.warning('暂无已确认记录'); return }
 
-  const teachers = dataStore.teachers, plans = dataStore.plans
+  const teachers = dataStore.activeTeachers, plans = dataStore.plans
   const years = Array.from(new Set(pendingRows.value.filter(r => r.decision === 'confirm' && r.dimension).map(r => r.year || new Date().getFullYear())))
   const rows = []; let unmatched = 0
   for (const year of years) {

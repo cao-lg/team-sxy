@@ -62,7 +62,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, ElInput } from 'element-plus'
 import { Search, Refresh, CircleClose, CircleCheck, Document } from '@element-plus/icons-vue'
-import { db } from '@/db'
+import { db, TEACHER_NAMES } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
 
@@ -97,7 +97,10 @@ function fmt(t) {
 }
 
 async function load() {
-  teachers.value = await db.teachers.orderBy('id').toArray()
+  // 只加载团队成员（确保即使脏数据没清掉，UI 也只显示真团队）
+  const teamSet = new Set(TEACHER_NAMES)
+  const all = await db.teachers.toArray()
+  teachers.value = all.filter(t => teamSet.has(t.name))
 }
 
 async function requestLeave(row) {
