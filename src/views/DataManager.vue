@@ -12,14 +12,14 @@
             <div class="card-title">数据备份导出</div>
           </div>
           <div class="card-desc">
-            将当前系统中的所有数据（教师、任务书、规划、考核记录）打包为 JSON 文件下载到本地，防止数据丢失。
+            将当前系统中的全部 14 张业务表（登录账号、教师档案、任务书、规划、考核、绩效、设置、审计等）打包为 JSON 文件下载到本地，防止数据丢失。
           </div>
           <el-button type="primary" size="large" :icon="Download" :loading="exporting" @click="handleExport">
             一键备份导出
           </el-button>
           <div class="card-footer">
             <el-icon size="13" color="#909399"><InfoFilled /></el-icon>
-            <span>数据包含：teachers / taskBooks / plans / assessments / perfRecords / perfMappings</span>
+            <span>文件名将自动带时间戳，覆盖 14 张表（users / teachers / taskBooks / plans / assessments / perf* / settings / audit_logs …）</span>
           </div>
         </div>
       </el-col>
@@ -170,7 +170,10 @@ async function handleExport() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `team-db-backup-${new Date().toISOString().slice(0, 10)}.json`
+    const now = new Date()
+    const pad = n => String(n).padStart(2, '0')
+    const ts = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+    link.download = `team-db-backup-${ts}.json`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -198,11 +201,22 @@ function handleJsonImport(file) {
       await appStore.importAllData(data)
       await dataStore.loadAll()
       await refreshStats()
+      // 统计全部 14 张表的导入条数
+      const totalTables = Object.keys(data).length
+      const totalRows = Object.values(data).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0)
+      const parts = []
+      if (data.users?.length) parts.push(`${data.users.length} 个登录账号`)
+      if (data.teachers?.length) parts.push(`${data.teachers.length} 位教师`)
+      if (data.taskBooks?.length) parts.push(`${data.taskBooks.length} 个任务书`)
+      if (data.plans?.length) parts.push(`${data.plans.length} 条规划`)
+      if (data.assessments?.length) parts.push(`${data.assessments.length} 条考核`)
+      const extras = totalTables - (data.users?1:0) - (data.teachers?1:0) - (data.taskBooks?1:0) - (data.plans?1:0) - (data.assessments?1:0)
+      if (extras > 0) parts.push(`另含 ${extras} 张辅助表`)
       importResult.visible = true
-      importResult.title = '导入成功'
+      importResult.title = `导入成功（${totalTables} 表 / 共 ${totalRows} 条）`
       importResult.type = 'success'
-      importResult.desc = `成功导入 ${data.teachers?.length || 0} 位教师、${data.taskBooks?.length || 0} 个任务、${data.plans?.length || 0} 条规划、${data.assessments?.length || 0} 条考核记录`
-      ElMessage.success('导入成功')
+      importResult.desc = parts.join('、')
+      ElMessage.success(`导入成功：${totalTables} 张表 ${totalRows} 条数据`)
     } catch (error) {
       importResult.visible = true
       importResult.title = '导入失败'
