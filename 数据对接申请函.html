@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>关于申请开放教职工绩效考核数据接口的函</title>
+<style>
+  @page { size: A4; margin: 25mm 22mm 22mm 22mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto; padding: 25mm 22mm; max-width: 210mm;
+    font-family: "FangSong", "仿宋_GB2312", "SimSun", serif;
+    font-size: 15px; line-height: 1.9; color: #111; background: #fff;
+  }
+  .title { text-align: center; font-size: 26px; font-weight: bold; letter-spacing: 1px;
+    font-family: "SimHei", "Microsoft YaHei", sans-serif; margin: 0 0 10px; }
+  .subtitle { text-align: center; font-size: 14px; color: #444; margin-bottom: 26px; }
+  .to { margin: 0 0 18px; font-weight: bold; }
+  h2 { font-size: 16px; font-family: "SimHei", "Microsoft YaHei", sans-serif;
+    margin: 22px 0 8px; letter-spacing: .5px; }
+  p { text-indent: 2em; margin: 0 0 10px; text-align: justify; }
+  p.noindent { text-indent: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13.5px; }
+  th, td { border: 1px solid #333; padding: 5px 7px; line-height: 1.6; vertical-align: top; }
+  th { background: #f2f2f2; font-family: "SimHei", "Microsoft YaHei", sans-serif; font-weight: normal; text-align: center; }
+  td.c { text-align: center; }
+  .tag-ok { color: #1a7f37; }
+  .tag-no { color: #b3261e; }
+  .tag-warn { color: #ad6800; }
+  ul { margin: 6px 0 12px 0; padding-left: 2.2em; }
+  li { margin-bottom: 5px; text-align: justify; }
+  .note { font-size: 13px; color: #333; background: #fafafa; border-left: 3px solid #999; padding: 8px 12px; margin: 10px 0; }
+  .sign { margin-top: 46px; text-align: right; line-height: 2.2; font-size: 15px; }
+  .sign .unit { margin-right: 6px; }
+  .contact { margin-top: 18px; font-size: 14.5px; }
+  .contact div { text-indent: 2em; line-height: 2; }
+  .footer-note { margin-top: 34px; font-size: 12.5px; color: #555; border-top: 1px dashed #bbb; padding-top: 8px; }
+  @media print { body { padding: 0; } .pagebreak { page-break-before: always; } }
+</style>
+</head>
+<body>
+
+<div class="title">关于申请开放教职工绩效考核数据接口的函</div>
+<div class="subtitle">——用于国家级职业教育教师创新团队考核系统数据对接</div>
+
+<p class="to noindent">广东科学技术职业学院数据管理部门：</p>
+
+<h2>一、申请背景</h2>
+<p>我校数字商业学院国家级职业教育教师创新团队承担三年建设周期（2024—2026年）建设任务，需按《国家级教师创新团队成员考核方案》对团队成员进行年度考核，考核内容涵盖专业建设、课程与教学改革、教材建设、职业技能竞赛、科研及社会服务、个人培训、其他规划共七个维度。</p>
+<p>目前团队成员的业绩数据分散在多个业务系统中，考核时需人工逐项收集、核对、录入，工作量大且易出现遗漏与口径不一致。为提高考核数据的权威性与准确性，团队已自主开发“教师创新团队成员考核系统”，拟通过接口方式从学校教职工绩效考核数据中获取已审核通过的业绩记录，按七维度自动归类，减少重复填报。</p>
+
+<h2>二、申请事项</h2>
+<p class="noindent">现申请贵部门支持以下事项：</p>
+<ul>
+  <li><strong>（一）开放数据接口或提供定期数据导出。</strong>提供只读方式的教职工绩效考核数据访问通道，可按教工号、年度批量获取；形式可为 REST API、中间库视图或按月/按学期导出的结构化文件（CSV/XLSX），由贵部门按管理要求确定。</li>
+  <li><strong>（二）提供字段字典与取值说明。</strong>提供《教职工绩效考核信息》（表 T_GXJG_JZGJXKHXX）各分类字段的取值清单（编码、名称、含义），以及字段类型与格式说明。</li>
+  <li><strong>（三）补充少量关键字段。</strong>现有字典共 100 个字段，业务覆盖较全，但缺少“绩效类别编码、统一项目名称、业务唯一键、集体项目参与人工号与分摊比例”等对接必需字段，详见第三部分。</li>
+</ul>
+
+<h2>三、所需字段清单</h2>
+<p>以下清单以现有数据字典（表 T_GXJG_JZGJXKHXX）为基础梳理，“已有”指字典中已存在的字段，可直接开放；“需新增”指建议在数据出口（接口或视图）中补充的字段，不要求修改业务系统表结构。</p>
+
+<p class="noindent"><strong>（一）必需字段</strong></p>
+<table>
+  <tr>
+    <th style="width:6%">序号</th>
+    <th style="width:24%">字段名称</th>
+    <th style="width:16%">字典中对应字段</th>
+    <th style="width:12%">现状</th>
+    <th>用途说明</th>
+  </tr>
+  <tr><td class="c">1</td><td>教工号</td><td class="c">JGH</td><td class="c tag-ok">已有</td><td>教师唯一标识，与团队成员名单匹配</td></tr>
+  <tr><td class="c">2</td><td>姓名</td><td class="c">XM</td><td class="c tag-ok">已有</td><td>用于人工核对与结果展示</td></tr>
+  <tr><td class="c">3</td><td>年度</td><td class="c">NF（另有 XN 学年）</td><td class="c tag-ok">已有</td><td>按年度同步，对齐年度考核</td></tr>
+  <tr><td class="c">4</td><td>绩效类别编码</td><td class="c">—</td><td class="c tag-no">需新增</td><td>七维度归类的唯一依据；或提供 FL、LX 等分类字段的取值字典</td></tr>
+  <tr><td class="c">5</td><td>统一项目名称</td><td class="c">—</td><td class="c tag-no">需新增</td><td>现分散于 SXMC、SSMC、JSMZ、XMMC、KT、BT 等字段，需在出口层合并</td></tr>
+  <tr><td class="c">6</td><td>得分</td><td class="c">FS</td><td class="c tag-ok">已有</td><td>写入该维度得分；需明确分值制式（百分制/五分制）与口径（申报分/校定分）</td></tr>
+  <tr><td class="c">7</td><td>审批状态</td><td class="c">SPZT</td><td class="c tag-ok">已有</td><td>仅同步“已通过”数据；需提供状态枚举值</td></tr>
+  <tr><td class="c">8</td><td>业务唯一键</td><td class="c">—</td><td class="c tag-no">需新增</td><td>用于去重与增量同步，建议由教工号＋年度＋类别＋项目编号构成</td></tr>
+  <tr><td class="c">9</td><td>佐证材料地址</td><td class="c">ZMWJ</td><td class="c tag-warn">待明确</td><td>现为 4000 长度文本，需确认是否为可访问的附件链接或附件编号</td></tr>
+  <tr><td class="c">10</td><td>所属学院</td><td class="c">XY</td><td class="c tag-ok">已有</td><td>院系归属，用于批量核对</td></tr>
+</table>
+
+<p class="noindent"><strong>（二）集体项目专用字段</strong>（竞赛获奖、教材编写、课题立项等由多人共同完成的项目，必须提供方能拆分到个人）</p>
+<table>
+  <tr>
+    <th style="width:6%">序号</th>
+    <th style="width:26%">字段名称</th>
+    <th style="width:16%">字典中对应字段</th>
+    <th style="width:12%">现状</th>
+    <th>用途说明</th>
+  </tr>
+  <tr><td class="c">11</td><td>参与教师工号列表</td><td class="c">CYJS（参与教师）</td><td class="c tag-warn">需调整</td><td>现为姓名文本，需改为教工号列表，方可与教师准确关联</td></tr>
+  <tr><td class="c">12</td><td>项目排名 / 分摊比例</td><td class="c">XMPM（项目排名）</td><td class="c tag-warn">部分</td><td>已有排名，缺分摊比例；请提供按排名折算规则，或直接给出分摊比例</td></tr>
+</table>
+
+<p class="noindent"><strong>（三）建议字段</strong>（可先不提供，本系统按默认规则处理）</p>
+<table>
+  <tr>
+    <th style="width:6%">序号</th>
+    <th style="width:30%">字段名称</th>
+    <th style="width:18%">字典中对应字段</th>
+    <th>用途说明</th>
+  </tr>
+  <tr><td class="c">13</td><td>学期 / 绩效期间起止</td><td class="c">XN（学年）</td><td>支持按学期同步，跨年度项目可对齐</td></tr>
+  <tr><td class="c">14</td><td>审核通过时间</td><td class="c">TYSPSJ</td><td>按时间水位增量拉取数据</td></tr>
+  <tr><td class="c">15</td><td>绩效方案 / 批次标识</td><td class="c">—</td><td>不同年度计分标准不同，便于追溯</td></tr>
+  <tr><td class="c">16</td><td>数量</td><td class="c">—</td><td>按数量计分时使用（如论文篇数、专利件数）</td></tr>
+  <tr><td class="c">17</td><td>级别编码</td><td class="c">JB（级别）</td><td>现为自由文本，需标准化为国家级/省级/市级等编码</td></tr>
+  <tr><td class="c">18</td><td>逻辑删除标识</td><td class="c">—</td><td>数据撤销时本系统可同步失效，避免残留</td></tr>
+</table>
+
+<h2>四、数据格式与字典要求</h2>
+<p>现有数据字典中全部字段类型均为 STRING（长度多为 100），为保证取数后可正确计算，请协助明确以下三点：</p>
+<ul>
+  <li>数值类字段（如 FS 分数、JLJE 奖励金额）的小数位数与单位；</li>
+  <li>日期类字段（如 HJSJ 获奖时间、CBRQ 出版日期）的日期格式，建议统一为 yyyy-MM-dd；</li>
+  <li>分类字段（FL、LX、XMLB、PXLB、JCLX、SSLB、HJLX、HJLB、JB、SPZT）的取值清单，至少提供“编码—名称”对照表。</li>
+</ul>
+
+<div class="note">
+  <strong>最小可行方案：</strong>若短期内难以调整数据出口，仅需提供第 1—8 项字段及分类字段取值字典，即可满足团队 2024—2026 年度考核的基本取数需求；集体项目参与人工号与分摊比例可在后续版本补充。
+</div>
+
+<h2>五、数据安全与使用承诺</h2>
+<ul>
+  <li>仅用于国家级教师创新团队成员年度考核，不用于其他用途，不向第三方提供或公开发布；</li>
+  <li>仅获取团队成员名单范围内教师的最小必要字段，不采集与考核无关的个人信息；</li>
+  <li>数据存储于团队内部考核系统，访问受账号权限控制，操作留痕；</li>
+  <li>对接账号、密钥由贵部门指定专人管理，遵循学校数据安全管理相关规定，接口按贵部门要求做访问频率与权限限制；</li>
+  <li>考核结束后按贵部门要求提供数据使用情况说明，项目终止时按要求清除数据。</li>
+</ul>
+
+<h2>六、对接方式建议</h2>
+<p>为减少对业务系统的影响，建议采用以下任一方式，最终以贵部门意见为准：</p>
+<ul>
+  <li><strong>方式一：</strong>提供只读 REST API，按教工号列表＋年度查询，返回 JSON 结构；</li>
+  <li><strong>方式二：</strong>在校内中间库建立只读视图，由团队按需查询；</li>
+  <li><strong>方式三：</strong>按月或按学期导出结构化文件（CSV/XLSX）并放置于校内指定共享位置。</li>
+</ul>
+
+<h2>七、联系方式</h2>
+<div class="contact">
+  <div>申请部门：数字商业学院 国家级职业教育教师创新团队</div>
+  <div>联 系 人：＿＿＿＿＿＿＿＿＿＿</div>
+  <div>联系电话：＿＿＿＿＿＿＿＿＿＿</div>
+  <div>电子邮箱：＿＿＿＿＿＿＿＿＿＿</div>
+</div>
+
+<p style="margin-top:16px;">以上申请，请予支持为盼。</p>
+
+<div class="sign">
+  <div class="unit">数字商业学院</div>
+  <div class="unit">国家级职业教育教师创新团队</div>
+  <div class="unit">二〇二六年十月</div>
+</div>
+
+<div class="footer-note">
+  附：本函所引字段名称及字段代码，均取自《广东科学技术职业学院数据目录》中“3.2.2 教职工绩效考核信息（T_GXJG_JZGJXKHXX）”，共 100 个字段。
+</div>
+
+</body>
+</html>

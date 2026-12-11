@@ -20,6 +20,19 @@ db.version(2).stores({
   perfSyncLogs: '++id, year, syncedAt'
 })
 
+// v3：管理员确认工作流（导入批次 + 待确认记录）
+db.version(3).stores({
+  teachers: '++id, name, code, title, department',
+  taskBooks: '++id, taskName, leader, year, target',
+  plans: '++id, teacherId, year, dimension, expectedTarget',
+  assessments: '++id, teacherId, year, dimension, expectedTarget, actualAchievement, completionRate, selfScore, teamScore, totalScore, personalPerfScore, teamContribScore, overallTotal',
+  perfRecords: '++id, &bizKey, teacherCode, teacherName, year, dimension, matchType, active',
+  perfMappings: '++id, &rawValue, dimension',
+  perfSyncLogs: '++id, year, syncedAt',
+  importBatches: '++id, fileName, createdAt, status',         // status: pending / partial / confirmed
+  pendingRecords: '++id, batchId, year, decision, dimension'  // decision: pending / confirm / reject / skip
+})
+
 export const DIMENSIONS = [
   '专业建设',
   '课程与教学改革',

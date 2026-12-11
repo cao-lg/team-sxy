@@ -1,8 +1,10 @@
 /**
- * 学校绩效数据对接适配层
+ * 学校绩效数据对接适配层 + 管理员确认工作流
  *
- * 学校仅开放《教职工绩效考核信息（T_GXJG_JZGJXKHXX）》中已有字段时，
- * 本模块负责：字段适配（多字段回退）→ 七维度归类（精确/关键词/待确认）→ 汇总写入考核表。
+ * 工作流：
+ *   Excel 上传 → 解析成 raw rows → 自动归类（映射表 + 关键词）→ 存入 importBatches + pendingRecords
+ *   管理员进入「待确认数据」页面 → 可改维度/改分数/改教师 → 逐条或批量确认/驳回
+ *   确认后 → 写入 perfRecords → 按年度聚合 → 更新 assessments
  */
 import { db, DIMENSIONS } from '@/db'
 
@@ -29,13 +31,18 @@ export const ITEM_NAME_ALIASES = [
 // 绩效类别：按优先级取第一个非空值，作为归类依据
 export const CATEGORY_ALIASES = [
   '分类', 'FL', '类型', 'LX', '项目类别', 'XMLB', '教材分类', 'JCFL', '教材类型', 'JCLX',
-  '赛事类别', 'SSLB', '培训类别', 'PXLB', '获奖类别', 'HJLB', '获奖类型', 'HJLX'
+  '赛事类别', 'SSLB', '培训类别', 'PXLB', '获奖类别', 'HJLB', '获奖类型', 'HJLX',
+  '类别'
 ]
 
 // 描述信息：由多个业务字段拼接
 export const DESC_ALIASES = [
   '获奖等级', 'HJDJ', '级别', 'JB', '项目排名', 'XMPM', '主办单位', 'ZBDW',
   '承办单位名称', 'CBDWMC', '出版单位', 'CBDW', '评分记录', 'PFJL', '建议', 'JY'
+]
+
+export const DATE_ALIASES = [
+  '日期', '结项日期', '日期时间', '立项日期', '完成日期', '时间', '立项时间', '日期'
 ]
 
 export const PARTICIPANT_ALIASES = ['参与教师', 'CYJS', '参赛学生姓名', 'CSXSXM']
@@ -65,11 +72,11 @@ function toNumber(value) {
 }
 
 function parseYear(value) {
-  const match = String(value || '').match(/(20\d{2})/)
+  if (!value) return 0
+  const match = String(value).match(/(20\d{2})/)
   return match ? parseInt(match[1], 10) : 0
 }
 
-/** 使用状态文本判定是否为“已审核通过”，无状态视为通过，驳回类状态排除 */
 export function isPassed(status) {
   if (!status) return true
   return !/驳回|不通过|退回|撤销|作废|退回修改|删除/.test(status)
@@ -111,11 +118,6 @@ export function normalizeCategory(value) {
   return String(value || '').replace(/\s+/g, '').trim()
 }
 
-/**
- * 三级匹配：映射表精确 → 关键词 → 待确认
- * @param {{rawCategory:string,itemName:string,description:string}} input
- * @param {Record<string,string>} mapping 归一化类别 → 维度
- */
 export function matchDimension(input, mapping = {}) {
   const raw = normalizeCategory(input.rawCategory)
   if (raw && mapping[raw]) {
@@ -137,7 +139,17 @@ export function parseSchoolRow(row, mapping = {}) {
   const teacherName = pickValue(row, FIELD_ALIASES.teacherName)
   if (!teacherCode && !teacherName) return null
 
-  const year = parseYear(pickValue(row, FIELD_ALIASES.year))
+  let year = parseYear(pickValue(row, FIELD_ALIASES.year))
+  if (!year) {
+    const allKeys = Object.keys(row || {})
+    for (const key of allKeys) {
+      if (/日期|时间|年份|年月/.test(key)) {
+        year = parseYear(row[key])
+        if (year) break
+      }
+    }
+  }
+
   const status = pickValue(row, FIELD_ALIASES.status)
   const rawCategory = pickValue(row, CATEGORY_ALIASES)
   const itemName = pickValue(row, ITEM_NAME_ALIASES) || rawCategory || '未命名项目'
@@ -149,7 +161,6 @@ export function parseSchoolRow(row, mapping = {}) {
   const department = pickValue(row, FIELD_ALIASES.department)
 
   const bizKey = [teacherCode || teacherName, year || '-', recordId || `${rawCategory}#${itemName}`].join('|')
-
   const matched = matchDimension({ rawCategory, itemName, description }, mapping)
 
   return {
@@ -174,25 +185,130 @@ export function parseSchoolRow(row, mapping = {}) {
 
 export function parseSchoolRows(rows, mapping = {}) {
   const records = []
-  const skipped = { rejected: 0, invalid: 0 }
+  const skipped = { rejected: 0, invalid: 0, missingYear: 0 }
   for (const row of rows) {
     const record = parseSchoolRow(row, mapping)
-    if (!record) {
-      skipped.invalid++
-      continue
-    }
-    if (!isPassed(record.auditStatus)) {
-      skipped.rejected++
-      continue
-    }
+    if (!record) { skipped.invalid++; continue }
+    if (!record.year) { skipped.missingYear++; record.year = new Date().getFullYear() }
+    if (!isPassed(record.auditStatus)) { skipped.rejected++; continue }
     records.push(record)
   }
   return { records, skipped }
 }
 
-/* ---------------- 全量年度同步 ---------------- */
+/* ---------------- 管理员确认工作流 ---------------- */
 
-/** 全量覆盖式同步：删除该年度旧记录，写入新记录，记一条日志 */
+export async function createImportBatch(fileName, rows, mapping = {}) {
+  const parsed = parseSchoolRows(rows, mapping)
+  const batch = {
+    fileName,
+    createdAt: new Date().toISOString(),
+    status: 'pending',
+    totalCount: rows.length,
+    acceptedCount: parsed.records.length,
+    rejectedCount: parsed.skipped.rejected,
+    invalidCount: parsed.skipped.invalid
+  }
+  const batchId = await db.transaction('rw', db.importBatches, db.pendingRecords, async () => {
+    const id = await db.importBatches.add(batch)
+    for (const rec of parsed.records) {
+      await db.pendingRecords.add({ batchId: id, decision: 'pending', ...rec })
+    }
+    return id
+  })
+  return { batchId, batch, parsed }
+}
+
+export async function listBatches() {
+  return db.importBatches.orderBy('createdAt').reverse().toArray()
+}
+
+export async function listPendingRecords(batchId, decisionFilter = 'pending') {
+  let col = db.pendingRecords.where('batchId').equals(batchId)
+  if (decisionFilter) col = col.and(item => item.decision === decisionFilter)
+  return col.sortBy('id')
+}
+
+export async function countByDecision(batchId) {
+  const list = await db.pendingRecords.where('batchId').equals(batchId).toArray()
+  const result = { total: list.length, pending: 0, confirm: 0, reject: 0, skip: 0 }
+  list.forEach(r => { if (result[r.decision] !== undefined) result[r.decision]++ })
+  return result
+}
+
+export async function updatePendingRecord(id, patch) {
+  await db.pendingRecords.update(id, patch)
+}
+
+export async function bulkSetDecision(batchId, decision, recordIds = null) {
+  await db.transaction('rw', db.pendingRecords, async () => {
+    const all = await db.pendingRecords.where('batchId').equals(batchId).toArray()
+    for (const r of all) {
+      if (!recordIds || recordIds.includes(r.id)) {
+        await db.pendingRecords.update(r.id, { decision })
+      }
+    }
+  })
+}
+
+export async function commitConfirmed(batchId, { teachers, plans }) {
+  const confirmed = await db.pendingRecords
+    .where('batchId').equals(batchId)
+    .and(r => r.decision === 'confirm')
+    .toArray()
+
+  if (!confirmed.length) return { written: 0 }
+
+  const deduped = []
+  const seen = new Set()
+  for (const rec of confirmed) {
+    if (!rec.dimension) continue
+    if (seen.has(rec.bizKey)) continue
+    seen.add(rec.bizKey)
+    deduped.push({
+      bizKey: rec.bizKey,
+      teacherCode: rec.teacherCode,
+      teacherName: rec.teacherName,
+      year: rec.year,
+      rawCategory: rec.rawCategory,
+      itemName: rec.itemName,
+      description: rec.description,
+      score: rec.score,
+      auditStatus: rec.auditStatus,
+      evidence: rec.evidence,
+      participants: rec.participants || [],
+      department: rec.department,
+      dimension: rec.dimension,
+      matchType: rec.matchType || 'manual',
+      confirmed: true,
+      active: true
+    })
+  }
+
+  const years = Array.from(new Set(deduped.map(r => r.year)))
+  await db.transaction('rw', db.perfRecords, db.perfSyncLogs, async () => {
+    await db.perfRecords.where('active').equals(1).modify(r => { r.active = false })
+    if (deduped.length) await db.perfRecords.bulkAdd(deduped)
+    for (const year of years) {
+      await db.perfSyncLogs.add({ year, syncedAt: new Date().toISOString(), count: deduped.filter(r => r.year === year).length, batchId })
+    }
+  })
+
+  const fullRecords = await db.perfRecords.where('active').equals(1).toArray()
+  const aggregations = {}
+  for (const year of years) {
+    const result = aggregateRecords(fullRecords.filter(r => r.year === year), { teachers, plans, year })
+    aggregations[year] = await writeToAssessments(result.rows)
+  }
+
+  const counts = await countByDecision(batchId)
+  const allDone = counts.pending === 0
+  await db.importBatches.update(batchId, { status: allDone ? 'confirmed' : 'partial', committedAt: new Date().toISOString() })
+
+  return { written: deduped.length, years, aggregations }
+}
+
+/** 兼容旧流程：跳过管理员确认直接同步 */
 export async function syncYear(year, records) {
   const deduped = []
   const seen = new Set()
@@ -204,11 +320,7 @@ export async function syncYear(year, records) {
   await db.transaction('rw', db.perfRecords, db.perfSyncLogs, async () => {
     await db.perfRecords.where('year').equals(year).delete()
     if (deduped.length) await db.perfRecords.bulkAdd(deduped)
-    await db.perfSyncLogs.add({
-      year,
-      syncedAt: new Date().toISOString(),
-      count: deduped.length
-    })
+    await db.perfSyncLogs.add({ year, syncedAt: new Date().toISOString(), count: deduped.length })
   })
   return deduped.length
 }
@@ -233,10 +345,6 @@ function findTeacher(teachers, record) {
   return null
 }
 
-/**
- * 按 教师 + 年度 + 维度 汇总得分
- * 仅统计已归类（含人工确认）的记录
- */
 export function aggregateRecords(records, { teachers, plans, year }) {
   const buckets = new Map()
   const unmatched = []
@@ -244,27 +352,12 @@ export function aggregateRecords(records, { teachers, plans, year }) {
 
   for (const record of records) {
     if (!record.active) continue
-    if (!record.dimension) {
-      pending.push(record)
-      continue
-    }
+    if (!record.dimension) { pending.push(record); continue }
     const teacher = findTeacher(teachers, record)
-    if (!teacher) {
-      unmatched.push(record)
-      continue
-    }
+    if (!teacher) { unmatched.push(record); continue }
     const key = `${teacher.id}|${year}|${record.dimension}`
     if (!buckets.has(key)) {
-      buckets.set(key, {
-        teacherId: teacher.id,
-        teacherName: teacher.name,
-        teacherCode: teacher.code || record.teacherCode,
-        year,
-        dimension: record.dimension,
-        score: 0,
-        count: 0,
-        items: []
-      })
+      buckets.set(key, { teacherId: teacher.id, teacherName: teacher.name, teacherCode: teacher.code || record.teacherCode, year, dimension: record.dimension, score: 0, count: 0, items: [] })
     }
     const bucket = buckets.get(key)
     bucket.score += record.score || 0
@@ -273,66 +366,43 @@ export function aggregateRecords(records, { teachers, plans, year }) {
   }
 
   const rows = Array.from(buckets.values()).map(bucket => {
-    const plan = plans.find(p =>
-      p.teacherId === bucket.teacherId && p.year === year && p.dimension === bucket.dimension
-    )
+    const plan = plans.find(p => p.teacherId === bucket.teacherId && p.year === year && p.dimension === bucket.dimension)
     const expectedTarget = plan?.expectedTarget || 0
     const score = Math.round(bucket.score * 10) / 10
-    const completionRate = expectedTarget > 0
-      ? Math.min(100, Math.round((score / expectedTarget) * 100))
-      : 0
+    const completionRate = expectedTarget > 0 ? Math.min(100, Math.round((score / expectedTarget) * 100)) : 0
     return { ...bucket, score, expectedTarget, completionRate }
   }).sort((a, b) => a.teacherName.localeCompare(b.teacherName))
 
   return { rows, unmatched, pending }
 }
 
-/** 将汇总结果写入（更新或新增）年度考核表 */
 export async function writeToAssessments(rows) {
   const existing = await db.assessments.toArray()
   const index = new Map()
-  existing.forEach(item => {
-    index.set(`${item.teacherId}|${item.year}|${item.dimension}`, item)
-  })
+  existing.forEach(item => { index.set(`${item.teacherId}|${item.year}|${item.dimension}`, item) })
 
-  let added = 0
-  let updated = 0
+  let added = 0, updated = 0
   await db.transaction('rw', db.assessments, async () => {
     for (const row of rows) {
       const key = `${row.teacherId}|${row.year}|${row.dimension}`
       const actualText = row.items.slice(0, 3).join('；')
       const old = index.get(key)
-      // 未配置个人规划时，沿用原考核记录的目标分，避免完成率被算成 0
       const expectedTarget = old?.expectedTarget || row.expectedTarget
-      const completionRate = expectedTarget > 0
-        ? Math.min(100, Math.round((row.score / expectedTarget) * 100))
-        : 0
+      const completionRate = expectedTarget > 0 ? Math.min(100, Math.round((row.score / expectedTarget) * 100)) : 0
       const record = {
-        teacherId: row.teacherId,
-        teacherName: row.teacherName,
-        year: row.year,
-        dimension: row.dimension,
-        expectedTarget,
-        actualAchievement: row.score,
-        completionRate,
-        actualText,
+        teacherId: row.teacherId, teacherName: row.teacherName, year: row.year, dimension: row.dimension,
+        expectedTarget, actualAchievement: row.score, completionRate, actualText,
         totalScore: row.score,
         selfScore: Math.round(row.score * 0.7 * 10) / 10,
         teamScore: Math.round(row.score * 0.3 * 10) / 10
       }
-      if (old) {
-        await db.assessments.update(old.id, record)
-        updated++
-      } else {
-        await db.assessments.add(record)
-        added++
-      }
+      if (old) { await db.assessments.update(old.id, record); updated++ }
+      else { await db.assessments.add(record); added++ }
     }
   })
   return { added, updated }
 }
 
-/** 统计各归类方式的数量 */
 export function summarize(records) {
   const result = { total: records.length, exact: 0, keyword: 0, pending: 0, manual: 0, score: 0 }
   records.forEach(item => {
@@ -343,6 +413,47 @@ export function summarize(records) {
     result.score += item.score || 0
   })
   return result
+}
+
+/* ---------------- 默认类别映射种子 ---------------- */
+
+export const DEFAULT_MAPPINGS = [
+  { rawValue: '实训基地建设', dimension: '专业建设' },
+  { rawValue: '精品资源共享课程建设', dimension: '课程与教学改革' },
+  { rawValue: '课程思政', dimension: '课程与教学改革' },
+  { rawValue: '课程思政教育教学改革研究项目', dimension: '课程与教学改革' },
+  { rawValue: '教改项目', dimension: '课程与教学改革' },
+  { rawValue: '校级教改项目', dimension: '课程与教学改革' },
+  { rawValue: '教学团队', dimension: '课程与教学改革' },
+  { rawValue: '教师教学比赛奖励', dimension: '课程与教学改革' },
+  { rawValue: '教材建设', dimension: '教材建设' },
+  { rawValue: '指导学生参与各类技能竞赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '指导学生参与创新创业比赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '指导学生参与综合素质比赛获奖', dimension: '职业技能竞赛' },
+  { rawValue: '纵向到账经费', dimension: '科研及社会服务' },
+  { rawValue: '纵向科研项目', dimension: '科研及社会服务' },
+  { rawValue: '横向到账经费', dimension: '科研及社会服务' },
+  { rawValue: '校企合作横向技术培训及技术服务项目', dimension: '科研及社会服务' },
+  { rawValue: '非学历培训', dimension: '科研及社会服务' },
+  { rawValue: '软件著作权', dimension: '科研及社会服务' },
+  { rawValue: '学术著作', dimension: '科研及社会服务' },
+  { rawValue: '技术转让', dimension: '科研及社会服务' },
+  { rawValue: '发表论文', dimension: '科研及社会服务' },
+  { rawValue: '教师荣誉称号', dimension: '其他规划' },
+  { rawValue: '部门教师承担社会职务', dimension: '其他规划' }
+]
+
+export async function seedDefaultMappings() {
+  const existing = await db.perfMappings.toArray()
+  const existingValues = new Set(existing.map(m => normalizeCategory(m.rawValue)))
+  let added = 0
+  for (const m of DEFAULT_MAPPINGS) {
+    if (!existingValues.has(normalizeCategory(m.rawValue))) {
+      await db.perfMappings.add(m)
+      added++
+    }
+  }
+  return added
 }
 
 export { DIMENSIONS }
