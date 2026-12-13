@@ -44,7 +44,7 @@ export { mask, unmask }
 // 预填充默认用户（首次启动时）
 const DEFAULT_USERS = [
   { username: 'admin',   password: 'admin123', realName: '系统管理员', role: ROLES.ADMIN.key,  code: 'A001' },
-  { username: 'leader',  password: 'leader',    realName: '郑延',       role: ROLES.LEADER.key, code: '10499' },
+  { username: 'leader',  password: 'leader',    realName: '郑延',       role: ROLES.LEADER.key, code: '12210' },
   { username: 'member',  password: 'member',    realName: '赵莉',       role: ROLES.MEMBER.key, code: '10431' }
 ]
 
@@ -82,6 +82,12 @@ export const useAuthStore = defineStore('auth', {
             code: u.code,
             createdAt: Date.now()
           })))
+        } else {
+          // 历史版本 leader 工号误写为 10499；仅校正仍未修改过的旧数据。
+          const leader = await db.users.where('username').equals('leader').first()
+          if (leader && leader.code === '10499') {
+            await db.users.update(leader.id, { code: '12210' })
+          }
         }
         this.initialized = true
       })()
@@ -139,11 +145,17 @@ export const useAuthStore = defineStore('auth', {
 
 // 审计日志（从 store 拆出，模块级单例）
 import { db as _db } from '@/db'
-let auditThrottle = 0
+let lastAuditAt = 0
 export async function logAudit(entry) {
   const now = Date.now()
-  if (now - auditThrottle < 30) return  // 防止循环风暴
-  auditThrottle = now
+  // 仅拦截同一事件循环内的完全重复调用，不能按 30ms 丢弃后续关键操作审计。
+  const fingerprint = `${entry.action}|${entry.actor}|${entry.targetType}|${entry.targetId}|${entry.detail || ''}`
+  if (lastAuditAt && now - lastAuditAt < 5) {
+    const last = globalThis.__lastAuditFingerprint
+    if (last === fingerprint) return
+  }
+  lastAuditAt = now
+  globalThis.__lastAuditFingerprint = fingerprint
   try {
     await _db.audit_logs.add({ ...entry, createdAt: now })
   } catch { /* schema 未就绪时静默 */ }

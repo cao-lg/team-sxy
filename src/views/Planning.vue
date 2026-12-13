@@ -172,8 +172,12 @@ function statusLabel(s) { return { draft: '待提交', pending: '审批中', app
 function statusTagType(s) { return { draft: 'info', pending: 'warning', approved: 'success', rejected: 'danger' }[s] || 'info' }
 
 const tableData = computed(() => {
+  const allowedIds = new Set(activeTeachers.value.map(t => t.id))
+  const activeNames = new Set(activeTeachers.value.map(t => t.name))
   const planMap = {}
   plans.value.forEach(p => {
+    // 非团队/孤儿规划不进入团队规划表。
+    if (p.teacherId != null ? !allowedIds.has(p.teacherId) : !activeNames.has(p.teacherName)) return
     const key = `${p.teacherId}_${p.dimension}`
     if (!planMap[key]) {
       planMap[key] = {
@@ -288,6 +292,11 @@ async function loadData() {
 }
 
 function handleEdit(row, year) {
+  const status = row[`status${year}`]
+  if (!['draft', 'rejected'].includes(status)) {
+    ElMessage.warning(status === 'pending' ? '该年度规划正在审批中，撤回后才能修改' : '该年度规划已审批通过，不能直接修改；如需变更请重新发起审批')
+    return
+  }
   const textField = `target${year}`
   editingCell.value = { key: row.key, year }
   editingValue.value = row[textField] || ''

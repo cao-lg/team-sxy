@@ -6,8 +6,10 @@ import { mask, unmask } from '../src/stores/auth.js';
 import {
   FIELD_ALIASES, CATEGORY_ALIASES, ITEM_NAME_ALIASES,
   isPassed, splitParticipants, normalizeCategory, matchDimension,
-  suggestDimension, DEFAULT_MAPPINGS, DIMENSION_KEYWORDS
+  suggestDimension, DEFAULT_MAPPINGS, DIMENSION_KEYWORDS,
+  buildBizKey, parseSchoolRow
 } from '../src/services/perfSync.js';
+import { getTaskDueStatus, calendarDayDiff, parseLocalDate } from '../src/services/taskSchedule.js';
 
 // ==================================================
 let pass = 0, fail = 0;
@@ -169,6 +171,47 @@ test('每个维度至少 5 个关键词', () => {
   Object.entries(DIMENSION_KEYWORDS).forEach(([dim, words]) => {
     ok(words.length >= 3, `${dim} 只有 ${words.length} 个关键词`);
   });
+});
+
+// ============ 任务到期预警 ============
+console.log('\n【taskSchedule · 本地日历天到期预警边界】');
+const NOW = new Date(2026, 11, 13, 10, 30); // 2026-12-13 本地时间
+test('昨天 → overdue', () => eq(getTaskDueStatus({ dueDate: '2026-12-12' }, NOW), 'overdue'));
+test('今天（到期日当天）→ warn', () => eq(getTaskDueStatus({ dueDate: '2026-12-13' }, NOW), 'warn'));
+test('+7 天 → warn', () => eq(getTaskDueStatus({ dueDate: '2026-12-20' }, NOW), 'warn'));
+test('+8 天 → 不预警', () => eq(getTaskDueStatus({ dueDate: '2026-12-21' }, NOW), ''));
+test('空日期 → 不预警', () => eq(getTaskDueStatus({ dueDate: '' }, NOW), ''));
+test('无 dueDate 字段 → 不预警', () => eq(getTaskDueStatus({}, NOW), ''));
+test('progress=100 已完成 → 不预警', () => eq(getTaskDueStatus({ dueDate: '2026-01-01', progress: 100 }, NOW), ''));
+test('status=done → 不预警', () => eq(getTaskDueStatus({ dueDate: '2026-01-01', status: 'done' }, NOW), ''));
+test('status=completed → 不预警', () => eq(getTaskDueStatus({ dueDate: '2026-01-01', status: 'completed' }, NOW), ''));
+test('progress=99 仍逾期 → overdue', () => eq(getTaskDueStatus({ dueDate: '2026-01-01', progress: 99 }, NOW), 'overdue'));
+test('日历天差异不受时刻影响', () => eq(calendarDayDiff('2026-12-14', new Date(2026, 11, 13, 23, 59)), 1));
+test('parseLocalDate 非法日期 → null', () => eq(parseLocalDate('not-a-date'), null));
+
+// ============ 业务键重建 ============
+console.log('\n【perfSync · bizKey 补填年度后重建】');
+test('缺年度 bizKey 以 - 占位', () => {
+  eq(buildBizKey({ teacherCode: '10431', teacherName: '赵莉', rawCategory: '实训基地建设', itemName: 'X' }), '10431|-|实训基地建设#X');
+});
+test('补填年度后业务键带真实年度', () => {
+  eq(buildBizKey({ teacherCode: '10431', teacherName: '赵莉', year: 2025, rawCategory: '实训基地建设', itemName: 'X' }), '10431|2025|实训基地建设#X');
+});
+test('已有来源编号时年度变化仅替换年度段', () => {
+  const key = '10431|2025|R001';
+  eq(buildBizKey({ teacherCode: '10431', teacherName: '赵莉', year: 2026, bizKey: key }), '10431|2026|R001');
+});
+test('parseSchoolRow 指定默认年度后 yearSource=assigned 且 bizKey 用真实年度', () => {
+  const rec = parseSchoolRow({ 工号: '10431', 姓名: '赵莉', 类别: '实训基地建设', 标题: 'X' }, {}, { defaultYear: 2025 });
+  eq(rec.year, 2025);
+  eq(rec.yearSource, 'assigned');
+  ok(rec.bizKey.startsWith('10431|2025|'));
+});
+test('parseSchoolRow 未指定年度时保持 missing 且不写当前年', () => {
+  const rec = parseSchoolRow({ 工号: '10431', 姓名: '赵莉', 类别: '实训基地建设', 标题: 'X' });
+  eq(rec.year, 0);
+  eq(rec.yearSource, 'missing');
+  ok(rec.bizKey.includes('|-|'));
 });
 
 // ============ 汇总 ============

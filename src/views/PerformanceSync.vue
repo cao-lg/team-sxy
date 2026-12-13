@@ -154,7 +154,7 @@
             </el-table-column>
             <el-table-column label="年度" width="80" align="center">
               <template #default="{ row }">
-                <el-input-number size="small" v-model="row.year" :min="2020" :max="2030" controls-position="right" @change="patchRow(row.id, { year: row.year })"/>
+                <el-input-number size="small" v-model="row.year" :min="2020" :max="2030" :placeholder="'必填'" controls-position="right" @change="patchRow(row.id, { year: row.year })"/>
               </template>
             </el-table-column>
             <el-table-column prop="rawCategory" label="原始类别" width="180" show-overflow-tooltip />
@@ -264,7 +264,7 @@ import { useDataStore } from '@/stores/data'
 import {
   createImportBatch, listBatches, listPendingRecords, countByDecision, updatePendingRecord,
   bulkSetDecision, commitConfirmed, seedDefaultMappings, loadMappings, normalizeCategory,
-  suggestDimension, DEFAULT_MAPPINGS
+  suggestDimension, DEFAULT_MAPPINGS, parseSchoolRows
 } from '@/services/perfSync'
 
 const dataStore = useDataStore()
@@ -387,9 +387,9 @@ function readRowsFromWorkbook(workbook) {
 async function handleFile(uploadFile) {
   const file = uploadFile?.raw
   if (!file) return
-  importing.value = true
+
+  let rows = []
   try {
-    let rows = []
     if (/\.json$/i.test(file.name)) {
       const text = await file.text()
       const data = JSON.parse(text)
@@ -401,23 +401,49 @@ async function handleFile(uploadFile) {
     }
     if (!rows.length) throw new Error('文件中没有可解析的数据行')
 
+    // 先预解析探测缺年度数量，绝不静默使用系统当前年。
     await refreshMappings()
-    const { batchId, parsed } = await createImportBatch(file.name, rows, mappingMap.value)
+    const probe = parseSchoolRows(rows, mappingMap.value)
+    let defaultYear = null
+    if (probe.skipped.missingYear > 0) {
+      const currentYear = new Date().getFullYear()
+      const { value } = await ElMessageBox.prompt(
+        `有 ${probe.skipped.missingYear} 行未识别到年度（原表无“年度”或可用日期）。请明确选择这些记录归入的考核年度；也可留空，导入后逐条补填。`,
+        '请选择无年度记录的归属年度',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消导入',
+          inputValue: String(currentYear - 1),
+          inputPattern: /^$|^20\d{2}$/,
+          inputErrorMessage: '请输入 4 位年度（如 2025），或留空稍后逐条补填'
+        }
+      )
+      defaultYear = String(value || '').trim() ? Number(value) : null
+    }
+
+    importing.value = true
+    const { batchId, parsed, teamFilter } = await createImportBatch(file.name, rows, mappingMap.value, { defaultYear })
     await refreshBatches()
 
-    let msg = `已创建批次 #${batchId}：接收 ${parsed.records.length} 条`
-    if (parsed.skipped.rejected) msg += `（驳回 ${parsed.skipped.rejected} 自动排除）`
+    let msg = `已创建批次 #${batchId}：团队成员接收 ${teamFilter.passed} 条`
+    if (teamFilter.skipped) msg += `（非团队跳过 ${teamFilter.skipped} 条）`
+    if (parsed.skipped.rejected) msg += `（学校驳回等排除 ${parsed.skipped.rejected} 条）`
     if (parsed.skipped.invalid) msg += `（无效 ${parsed.skipped.invalid} 无教师信息）`
-    if (parsed.skipped.missingYear) msg += `（${parsed.skipped.missingYear} 条无年份，已用当前年兜底）`
+    if (parsed.skipped.missingYear) {
+      msg += defaultYear
+        ? `（${parsed.skipped.missingYear} 条无年度，已按你的选择归入 ${defaultYear}）`
+        : `（${parsed.skipped.missingYear} 条仍缺年度，写入前必须补填）`
+    }
     const exact = parsed.records.filter(r => r.matchType === 'exact').length
     const pending = parsed.records.filter(r => !r.dimension).length
     msg += `，自动精确匹配 ${exact} 条，${pending} 条待确认`
-    ElMessage.success(msg)
+    ElMessage.success({ message: msg, duration: 8000 })
 
     currentBatchId.value = batchId
     await reloadPending()
     activeTab.value = 'confirm'
   } catch (error) {
+    if (error === 'cancel' || error === 'close') return
     ElMessage.error('导入失败：' + error.message)
   } finally { importing.value = false }
 }
@@ -427,7 +453,7 @@ async function handleSeedMappings() {
   try {
     const added = await seedDefaultMappings()
     await refreshMappings()
-    ElMessage.success(added ? `已写入 ${added} 条默认类别映射（含 Excel 实际出现的全部 25 种导出类别）` : '默认类别映射已全部存在，无需重复初始化')
+    ElMessage.success(added ? `已写入 ${added} 条默认类别映射（共 ${DEFAULT_MAPPINGS.length} 种学校导出类别）` : '默认类别映射已全部存在，无需重复初始化')
   } finally { seeding.value = false }
 }
 
@@ -527,6 +553,12 @@ async function batchReject() {
 async function handleCommit() {
   if (!counts.value.confirm) { ElMessage.warning('暂无已确认记录'); return }
 
+  const invalidRows = pendingRows.value.filter(r => r.decision === 'confirm' && (!r.year || !r.dimension))
+  if (invalidRows.length) {
+    ElMessage.warning(`有 ${invalidRows.length} 条已确认记录缺少年份或考核维度，请先补填；这些记录不会写入`)
+    return
+  }
+
   const teachers = dataStore.activeTeachers, plans = dataStore.plans
   const years = Array.from(new Set(pendingRows.value.filter(r => r.decision === 'confirm' && r.dimension).map(r => r.year || new Date().getFullYear())))
   const rows = []; let unmatched = 0
@@ -556,10 +588,18 @@ async function handleCommit() {
 
   committing.value = true
   try {
-    const result = await commitConfirmed(currentBatchId.value, { teachers: dataStore.teachers, plans: dataStore.plans })
+    const result = await commitConfirmed(currentBatchId.value, { teachers: dataStore.activeTeachers, plans: dataStore.plans })
     await dataStore.loadAssessments()
     await reloadPending()
-    ElMessage.success(`已写入 ${result.written} 条，影响 ${result.years?.length || 0} 个年度`)
+    const skipReasons = {}
+    for (const item of result.skipped || []) {
+      const reason = String(item.reason || '其他原因').replace(/（.*?）/g, '')
+      skipReasons[reason] = (skipReasons[reason] || 0) + 1
+    }
+    const skippedTip = Object.keys(skipReasons).length
+      ? '，跳过 ' + Object.entries(skipReasons).map(([reason, count]) => `${count} 条${reason}`).join('、')
+      : ''
+    ElMessage.success(`已写入 ${result.written} 条，影响 ${result.years?.length || 0} 个年度${skippedTip}`)
   } catch (error) { ElMessage.error('写入失败：' + error.message) }
   finally { committing.value = false }
 }

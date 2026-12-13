@@ -129,7 +129,9 @@ import {
 import * as XLSX from 'xlsx'
 import { useAppStore } from '@/stores/app'
 import { useDataStore } from '@/stores/data'
-import { db, DIMENSION_ALIASES } from '@/db'
+import { db, DIMENSION_ALIASES, DIMENSIONS, DEFAULT_WEIGHTS, isTeamTeacher } from '@/db'
+import { saveAssessment } from '@/services/assessment'
+import { buildAnnualScores } from '@/services/scoring'
 
 const appStore = useAppStore()
 const dataStore = useDataStore()
@@ -461,17 +463,40 @@ async function importTeamFormatExcel(workbook) {
     }
   }
 
-  // 全量写入数据库
-  await db.transaction('rw', db.teachers, db.taskBooks, db.plans, db.assessments, async () => {
-    await db.teachers.clear()
-    await db.taskBooks.clear()
-    await db.plans.clear()
-    await db.assessments.clear()
-    await db.teachers.bulkAdd(teachers)
-    await db.taskBooks.bulkAdd(taskBooks)
-    await db.plans.bulkAdd(plans)
-    await db.assessments.bulkAdd(assessments)
-  })
+  // 规划中的负责人即团队负责人，其余为普通成员，避免全量导入后 role 丢失。
+  const leaderNames = new Set(taskBooks.map(t => t.leader).filter(Boolean))
+  teachers.forEach(t => { t.role = leaderNames.has(t.name) ? 'leader' : 'member' })
+
+  // 统一按七维明细复算年度总评，不再信任导入表里的总分列。
+  const annualGroups = new Map()
+  for (const a of assessments) {
+    const key = `${a.teacherId}|${a.year}`
+    if (!annualGroups.has(key)) annualGroups.set(key, [])
+    annualGroups.get(key).push(a)
+  }
+  for (const group of annualGroups.values()) {
+    const annual = buildAnnualScores(group, 80, DEFAULT_WEIGHTS)
+    group.forEach(a => Object.assign(a, annual))
+  }
+
+  // 全量写入数据库（同时清理旧的绩效导入残留，避免孤儿记录）
+  await db.transaction('rw',
+    db.teachers, db.taskBooks, db.plans, db.assessments,
+    db.perfRecords, db.perfSyncLogs, db.importBatches, db.pendingRecords,
+    async () => {
+      await db.teachers.clear()
+      await db.taskBooks.clear()
+      await db.plans.clear()
+      await db.assessments.clear()
+      await db.perfRecords.clear()
+      await db.perfSyncLogs.clear()
+      await db.importBatches.clear()
+      await db.pendingRecords.clear()
+      await db.teachers.bulkAdd(teachers)
+      await db.taskBooks.bulkAdd(taskBooks)
+      await db.plans.bulkAdd(plans)
+      await db.assessments.bulkAdd(assessments)
+    })
 
   importResult.visible = true
   importResult.title = 'Excel 全量导入成功'
@@ -489,54 +514,72 @@ async function importSimpleFormatExcel(workbook) {
   }
 
   const existingTeachers = await db.teachers.toArray()
-  const teacherMap = {}
-  existingTeachers.forEach(t => { teacherMap[t.name] = t.id })
+  const createdTeachers = []
+  const skippedNames = new Set()
+  let saved = 0
+  let updated = 0
 
-  const records = []
   for (const row of rows) {
     const name = row['姓名'] || row['name'] || row.teacherName
     if (!name) continue
 
-    let teacherId = teacherMap[name]
-    if (!teacherId) {
-      teacherId = await db.teachers.add({
+    let teacher = existingTeachers.find(t => t.name === name)
+    if (!teacher) {
+      // 旧流程会为任意姓名静默建教师档案，污染团队数据；只允许固定团队/已入队成员。
+      if (!isTeamTeacher({ name })) { skippedNames.add(name); continue }
+      const id = await db.teachers.add({
         name,
         title: row['职称'] || row.title || '讲师',
-        department: row['部门'] || row.department || '数字商业学院'
+        department: row['部门'] || row.department || '数字商业学院',
+        role: 'member'
       })
-      teacherMap[name] = teacherId
+      teacher = { id, name }
+      existingTeachers.push(teacher)
+      createdTeachers.push(name)
     }
 
     const year = Number(row['年度'] || row['year'] || 2025)
-    const dimension = row['维度'] || row['dimension'] || '专业建设'
+    const rawDimension = row['维度'] || row['dimension'] || '专业建设'
+    const dimension = DIMENSION_ALIASES[rawDimension] || rawDimension
+    if (!DIMENSIONS.includes(dimension)) continue
     const expectedTarget = Number(row['预期目标'] || row['expectedTarget'] || 80)
     const actualAchievement = Number(row['实际完成绩效'] || row['actualAchievement'] || 70)
     const completionRate = Number(row['完成率'] || row['completionRate'] || Math.round(actualAchievement / expectedTarget * 100))
-    const selfScore = Number(row['个人自评分'] || row['selfScore'] || Math.round(actualAchievement * 0.7))
-    const teamScore = Number(row['团队贡献分'] || row['teamScore'] || Math.round(actualAchievement * 0.3))
-    const totalScore = Math.round(selfScore * 0.7 + teamScore * 0.3)
+    const teamContribScore = Number(row['团队贡献分'] || row.teamScore || 80)
 
-    records.push({
-      teacherId,
+    // 同一教师/年度/维度走更新，不再 bulkAdd 产生重复行；保存后按七维复算年度总评。
+    const existing = await db.assessments
+      .where('teacherId').equals(teacher.id)
+      .and(a => Number(a.year) === year && a.dimension === dimension)
+      .first()
+    await saveAssessment({
+      teacherId: teacher.id,
       teacherName: name,
       year,
       dimension,
       expectedTarget,
+      actualText: row['实际绩效描述'] || '',
       actualAchievement,
       completionRate,
-      selfScore,
-      teamScore,
-      totalScore
-    })
+      teamContribScore
+    }, existing?.id || null)
+    if (existing) updated++
+    else saved++
   }
 
-  if (records.length > 0) {
-    await db.assessments.bulkAdd(records)
+  if (saved + updated > 0) {
     importResult.visible = true
     importResult.title = 'Excel 导入成功'
     importResult.type = 'success'
-    importResult.desc = `成功导入 ${records.length} 条考核记录`
-    ElMessage.success(`成功导入 ${records.length} 条考核记录`)
+    const parts = [`新增 ${saved} 条、更新 ${updated} 条考核记录`]
+    if (createdTeachers.length) parts.push(`补建教师 ${createdTeachers.length} 人`)
+    if (skippedNames.size) parts.push(`跳过非团队教师：${[...skippedNames].slice(0, 5).join('、')}`)
+    importResult.desc = parts.join('；')
+    ElMessage.success(importResult.desc)
+  } else {
+    throw new Error(skippedNames.size
+      ? `未导入任何记录：${[...skippedNames].join('、')} 不属于团队成员`
+      : '没有可导入的有效记录')
   }
 }
 

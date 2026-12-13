@@ -82,11 +82,29 @@ export async function exportAllTables() {
 }
 
 export async function restoreAllTables(data) {
-  await db.transaction('rw', ...ALL_BACKUP_TABLES.map(n => db[n]), async () => {
-    for (const name of ALL_BACKUP_TABLES) {
-      if (!db[name]) continue
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('备份格式无效：顶层必须是表名到记录数组的对象')
+  }
+  if (!Array.isArray(data.users) || data.users.length === 0) {
+    throw new Error('已拒绝恢复：备份缺少 users 登录账号表，或 users 为空。为避免恢复后无法登录，原数据未做任何修改。')
+  }
+
+  // 先完整校验，再开事务；只清空并恢复备份中实际存在的表。
+  // 旧版本/部分备份没有的表保持原样，绝不能按空数组清空。
+  const tablesToRestore = []
+  for (const name of ALL_BACKUP_TABLES) {
+    if (!(name in data)) continue
+    if (!Array.isArray(data[name])) {
+      throw new Error(`备份格式无效：${name} 必须是数组，原数据未做修改`)
+    }
+    tablesToRestore.push(name)
+  }
+  if (!tablesToRestore.includes('users')) throw new Error('备份缺少 users 表，已取消恢复')
+
+  await db.transaction('rw', ...tablesToRestore.map(n => db[n]), async () => {
+    for (const name of tablesToRestore) {
       await db[name].clear()
-      if (data[name]?.length) await db[name].bulkPut(data[name])
+      if (data[name].length) await db[name].bulkPut(data[name])
     }
   })
 }
@@ -154,7 +172,9 @@ export const TEAM_SET = new Set(TEACHER_NAMES)
 /** 判断教师是否属于团队（name 或 code 匹配）
  *  所有页面的教师过滤统一走这个函数，禁止各处自己写一套
  */
-export function isTeamTeacher({ name, code }) {
+export function isTeamTeacher({ name, code, role } = {}) {
+  // 已通过成员审批获得正式角色的教师属于团队（支持动态入队）。
+  if (['member', 'leader'].includes(role)) return true
   if (name && TEAM_SET.has(name)) return true
   if (code && TEACHER_CODES.includes(String(code))) return true
   return false

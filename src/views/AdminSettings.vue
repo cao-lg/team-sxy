@@ -8,17 +8,17 @@
     <el-tabs v-model="tab">
       <!-- ===== 1. 评分权重 ===== -->
       <el-tab-pane label="考核评分权重" name="weights">
-        <div class="tip">七维度权重总和必须为 <b>100</b>，当前合计：<b :class="sum === 100 ? 'ok' : 'bad'">{{ sum }}</b></div>
+        <div class="tip">七维度权重总和必须为 <b>100</b>，当前合计：<b :class="sum === 100 ? 'ok' : 'bad'">{{ sum }}</b>。年度整体完成率按各维度完成率加权，个人绩效再按 80/60/40 分档；年度总评仍为个人绩效 70% + 团队贡献 30%。</div>
         <el-table :data="weightList" border size="small" style="max-width:720px">
           <el-table-column prop="name" label="考核维度" width="200" />
           <el-table-column label="权重（百分比）" width="400">
             <template #default="{ row }">
-              <el-slider v-model="row.value" :min="0" :max="100" :marks="{0:'0',50:'50',100:'100'}" show-stops />
+              <el-slider :model-value="row.value" @update:model-value="value => setWeight(row.name, value)" :min="0" :max="100" :marks="{0:'0',50:'50',100:'100'}" show-stops />
             </template>
           </el-table-column>
           <el-table-column label="数值" width="120">
             <template #default="{ row }">
-              <el-input-number v-model="row.value" :min="0" :max="100" :step="1" controls-position="right" />
+              <el-input-number :model-value="row.value" @update:model-value="value => setWeight(row.name, value)" :min="0" :max="100" :step="1" controls-position="right" />
             </template>
           </el-table-column>
         </el-table>
@@ -158,24 +158,33 @@ import { Check, Refresh, View, Hide, Delete, Download, RefreshRight, Plus, Lock 
 import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES, exportAllTables, restoreAllTables } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
+import { useDataStore } from '@/stores/data'
+import { repairAssessmentData } from '@/services/dataRepair'
 
 const auth = useAuthStore()
+const dataStore = useDataStore()
 const tab = ref('weights')
 
 /* —— 1. 权重 —— */
 const weights = reactive({})
 const weightList = computed(() => DIMENSIONS.map(name => ({ name, value: weights[name] ?? DEFAULT_WEIGHTS[name] })))
-const sum = computed(() => Object.values(weights).reduce((a, b) => a + (b || 0), 0))
+const sum = computed(() => weightList.value.reduce((total, item) => total + (Number(item.value) || 0), 0))
 
 async function loadWeights() {
   const rec = await db.settings.where('key').equals('scoring_weights').first()
-  Object.assign(weights, rec?.value || { ...DEFAULT_WEIGHTS })
+  Object.assign(weights, { ...DEFAULT_WEIGHTS, ...(rec?.value || {}) })
+}
+function setWeight(name, value) {
+  weights[name] = Number(value) || 0
 }
 async function saveWeights() {
   if (sum.value !== 100) return ElMessage.error('权重总和必须为 100')
   await db.settings.put({ key: 'scoring_weights', value: { ...weights } })
+  // 权重变更后立即按新权重重算存量年度总评，避免页面与明细不一致。
+  await repairAssessmentData()
+  await dataStore.loadAssessments()
   await logAudit({ action: 'SETTINGS_SAVE_WEIGHTS', actor: auth.user?.username, targetType: 'settings', targetId: 'scoring_weights' })
-  ElMessage.success('已保存')
+  ElMessage.success('已保存并重算年度总评')
 }
 function resetWeights() {
   Object.assign(weights, DEFAULT_WEIGHTS)

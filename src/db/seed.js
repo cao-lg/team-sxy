@@ -39,9 +39,10 @@ export async function ensureTeachersSynced() {
   const existingNames = new Set(existing.map(t => t.name))
   const teamNames = new Set(TEACHER_NAMES)
 
-  // 0) 清脏数据：删除不在 TEACHER_NAMES 里的教师（上次错误导入追加的 35 人）
+  // 0) 清脏数据：只删除不在固定名单、且没有任何成员角色的 Excel 误导入教师。
+  // 通过“入队审批”加入的新成员 role=member/leader，必须保留；离队 left 也保留档案。
   let removed = 0
-  const nonTeam = existing.filter(t => !teamNames.has(t.name))
+  const nonTeam = existing.filter(t => !teamNames.has(t.name) && !['member', 'leader', 'left'].includes(t.role))
   if (nonTeam.length > 0) {
     const nonTeamIds = nonTeam.map(t => t.id)
     await db.teachers.where('id').anyOf(nonTeamIds).delete()

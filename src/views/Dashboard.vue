@@ -113,11 +113,21 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import * as echarts from 'echarts'
 import { useDataStore } from '@/stores/data'
-import { DIMENSIONS } from '@/db'
+import { DIMENSIONS, DEFAULT_WEIGHTS, db } from '@/db'
 import { storeToRefs } from 'pinia'
+import { buildDashboardModel, annualScore } from '@/services/dashboardData'
 
 const dataStore = useDataStore()
 const { teachers, taskBooks, assessments } = storeToRefs(dataStore)
+const scoringWeights = ref({ ...DEFAULT_WEIGHTS })
+
+// 所有图表共用同一份“团队内 + 联合键去重”的数据视图。
+const dashboardModel = computed(() => buildDashboardModel({
+  teachers: teachers.value,
+  assessments: assessments.value,
+  weights: scoringWeights.value
+}))
+const scopedAssessments = computed(() => dashboardModel.value.rows)
 
 const radarChartRef = ref(null)
 const teacherRadarChartRef = ref(null)
@@ -133,10 +143,8 @@ let progressChart = null, teacherBarChart = null, barChart = null
 const selectedTeacher = ref('赵莉')
 const currentYear = ref(2025)
 
-// 只看在职教师（排除 role=left）
-const activeTeachers = computed(() =>
-  teachers.value.filter(t => t.role !== 'left')
-)
+// 只看在职教师（统一团队身份判断，含审批入队的新成员）
+const activeTeachers = computed(() => dashboardModel.value.activeTeachers)
 const activeTeachersCount = computed(() => activeTeachers.value.length)
 const leftTeachersCount = computed(() => teachers.value.filter(t => t.role === 'left').length)
 
@@ -144,8 +152,11 @@ const leftTeachersCount = computed(() => teachers.value.filter(t => t.role === '
 
 /** 取指定 year + teacher + dimension 的 assessment（找不到返回 null） */
 function findAssessment(year, teacherName, dimension) {
-  return assessments.value.find(
-    a => a.year === year && a.teacherName === teacherName && a.dimension === dimension
+  const teacher = activeTeachers.value.find(t => t.name === teacherName)
+  return scopedAssessments.value.find(
+    a => Number(a.year) === Number(year) &&
+      a.dimension === dimension &&
+      (teacher ? a.teacherId === teacher.id : a.teacherName === teacherName)
   ) || null
 }
 
@@ -168,7 +179,7 @@ function safeActual(a) {
 
 // —— 统计卡片数据 ——
 const currentYearAvg = computed(() => {
-  const ys = assessments.value.filter(a => a.year === currentYear.value)
+  const ys = scopedAssessments.value.filter(a => Number(a.year) === Number(currentYear.value))
   if (ys.length === 0) return '—'
   const avg = ys.reduce((s, a) => s + (a.completionRate ?? 0), 0) / ys.length
   return avg.toFixed(1)
@@ -176,7 +187,7 @@ const currentYearAvg = computed(() => {
 
 // —— 雷达图：团队七维平均完成率（量纲：%） ——
 const radarData = computed(() => {
-  const ys = assessments.value.filter(a => a.year === currentYear.value)
+  const ys = scopedAssessments.value.filter(a => Number(a.year) === Number(currentYear.value))
   if (ys.length === 0) return DIMENSIONS.map(() => 0)
   return DIMENSIONS.map(dim => {
     const ds = ys.filter(a => a.dimension === dim)
@@ -197,15 +208,16 @@ const teacherRadarData = computed(() => {
 // —— 三年发展趋势 ——
 const lineData = computed(() => {
   const result = []
+  const teacher = activeTeachers.value.find(t => t.name === selectedTeacher.value)
   for (const year of [2024, 2025, 2026]) {
-    const ys = assessments.value.filter(
-      a => a.year === year && a.teacherName === selectedTeacher.value
+    const ys = scopedAssessments.value.filter(
+      a => Number(a.year) === year &&
+        (teacher ? a.teacherId === teacher.id : a.teacherName === selectedTeacher.value)
     )
     if (ys.length === 0) { result.push(null); continue }
-    // 优先用 overallTotal（综合分），没有就用所有维度 totalScore 平均
-    const first = ys[0]
-    if (first.overallTotal != null && first.overallTotal > 0) {
-      result.push(Math.round(first.overallTotal * 10) / 10)
+    const annual = teacher ? annualScore(dashboardModel.value, teacher.id, year) : null
+    if (annual) {
+      result.push(annual.overallTotal)
     } else {
       const avg = ys.reduce((s, a) => s + (a.totalScore ?? 0), 0) / ys.length
       result.push(Math.round(avg * 10) / 10)
@@ -216,7 +228,7 @@ const lineData = computed(() => {
 
 // —— 考核完成状态分布（用 completionRate 阈值划分） ——
 const progressData = computed(() => {
-  const ys = assessments.value.filter(a => a.year === currentYear.value)
+  const ys = scopedAssessments.value.filter(a => Number(a.year) === Number(currentYear.value))
   const total = ys.length
   if (total === 0) return { completed: 0, inProgress: 0, notStarted: 0, total: 0 }
   const completed = ys.filter(a => safeRate(a) >= 90).length
@@ -227,26 +239,15 @@ const progressData = computed(() => {
 
 // —— 总评排名（用 overallTotal，seed 里按 personalPerfScore*0.7 + teamContribScore*0.3 算） ——
 const barData = computed(() => {
-  const ys = assessments.value.filter(a => a.year === currentYear.value)
-  if (ys.length === 0) return []
+  const yearRows = scopedAssessments.value.filter(a => Number(a.year) === Number(currentYear.value))
+  if (yearRows.length === 0) return []
 
-  // 按教师聚合，取每位教师的综合分（优先 overallTotal，否则算所有维度 totalScore 平均）
-  const teacherMap = {}
-  for (const a of ys) {
-    if (!teacherMap[a.teacherName]) {
-      teacherMap[a.teacherName] = { totals: [], dimScores: [] }
-    }
-    if (a.overallTotal != null && a.overallTotal > 0) {
-      teacherMap[a.teacherName].totals.push(a.overallTotal)
-    }
-    teacherMap[a.teacherName].dimScores.push(a.totalScore ?? 0)
+  const result = []
+  for (const teacher of activeTeachers.value) {
+    const annual = annualScore(dashboardModel.value, teacher.id, currentYear.value)
+    if (!annual) continue
+    result.push({ name: teacher.name, score: annual.overallTotal })
   }
-  const result = Object.entries(teacherMap).map(([name, d]) => ({
-    name,
-    score: d.totals.length > 0
-      ? Math.round((d.totals.reduce((s, v) => s + v, 0) / d.totals.length) * 10) / 10
-      : Math.round((d.dimScores.reduce((s, v) => s + v, 0) / d.dimScores.length) * 10) / 10
-  }))
   result.sort((a, b) => b.score - a.score)
   return result.slice(0, 10)
 })
@@ -518,6 +519,8 @@ function updateYearCharts() {
 }
 
 onMounted(async () => {
+  const setting = await db.settings.where('key').equals('scoring_weights').first()
+  scoringWeights.value = { ...DEFAULT_WEIGHTS, ...(setting?.value || {}) }
   await dataStore.loadAll()
   // 等 teacher select 填充后选第一个在职教师
   if (activeTeachers.value.length > 0 && !activeTeachers.value.find(t => t.name === selectedTeacher.value)) {

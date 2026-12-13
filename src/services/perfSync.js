@@ -6,8 +6,9 @@
  *   管理员进入「待确认数据」页面 → 可改维度/改分数/改教师 → 逐条或批量确认/驳回
  *   确认后 → 写入 perfRecords → 按年度聚合 → 更新 assessments
  */
-import { db, DIMENSIONS, isTeamTeacher } from '@/db'
+import { db, DIMENSIONS, isTeamTeacher, DEFAULT_WEIGHTS } from '@/db'
 import { syncTeachersFromExcel } from '@/db/seed'
+import { calcCompletionRate, round1, buildAnnualScores, toFiniteNumber } from './scoring'
 
 /* ---------------- 字段适配 ---------------- */
 
@@ -115,7 +116,7 @@ const KEYWORD_INDEX = Object.entries(DIMENSION_KEYWORDS)
   .flatMap(([dimension, words]) => words.map(word => ({ word, dimension })))
   .sort((a, b) => b.word.length - a.word.length)
 
-/* 25 条默认类别映射种子（学校 Excel 实际出现的类别全覆盖） */
+/* 默认类别映射种子（学校 Excel 实际出现的类别全覆盖） */
 export const DEFAULT_MAPPINGS = [
   { rawValue: '实训基地建设', dimension: '专业建设' },
   { rawValue: '精品资源共享课程建设', dimension: '课程与教学改革' },
@@ -148,8 +149,12 @@ export function normalizeCategory(value) {
 
 export function matchDimension(input, mapping = {}) {
   const raw = normalizeCategory(input.rawCategory)
+  const defaultHit = raw ? DEFAULT_MAPPINGS.find(m => normalizeCategory(m.rawValue) === raw) : null
   if (raw && mapping[raw]) {
     return { dimension: mapping[raw], matchType: 'exact' }
+  }
+  if (defaultHit) {
+    return { dimension: defaultHit.dimension, matchType: 'exact', source: 'default' }
   }
   const text = [input.rawCategory, input.itemName, input.description].join(' ')
   for (const item of KEYWORD_INDEX) {
@@ -208,7 +213,17 @@ export function suggestDimension(input) {
 
 /* ---------------- 行解析 ---------------- */
 
-export function parseSchoolRow(row, mapping = {}) {
+export function buildBizKey({ teacherCode, teacherName, year, sourceRecordId, recordId, rawCategory, itemName, bizKey }) {
+  let identity = sourceRecordId || recordId
+  if (!identity && bizKey) {
+    const parts = String(bizKey).split('|')
+    if (parts.length >= 3) identity = parts.slice(2).join('|')
+  }
+  if (!identity) identity = `${rawCategory}#${itemName}`
+  return [teacherCode || teacherName, year || '-', identity].join('|')
+}
+
+export function parseSchoolRow(row, mapping = {}, options = {}) {
   const teacherCode = pickValue(row, FIELD_ALIASES.teacherCode)
   const teacherName = pickValue(row, FIELD_ALIASES.teacherName)
   if (!teacherCode && !teacherName) return null
@@ -224,6 +239,11 @@ export function parseSchoolRow(row, mapping = {}) {
     }
   }
 
+  const hasSourceYear = !!year
+  const fallbackYear = Number(options.defaultYear) || null
+  if (!year && fallbackYear) year = fallbackYear
+  const yearSource = hasSourceYear ? 'source' : (year ? 'assigned' : 'missing')
+
   const status = pickValue(row, FIELD_ALIASES.status)
   const rawCategory = pickValue(row, CATEGORY_ALIASES)
   const itemName = pickValue(row, ITEM_NAME_ALIASES) || rawCategory || '未命名项目'
@@ -234,11 +254,13 @@ export function parseSchoolRow(row, mapping = {}) {
   const recordId = pickValue(row, FIELD_ALIASES.recordId)
   const department = pickValue(row, FIELD_ALIASES.department)
 
-  const bizKey = [teacherCode || teacherName, year || '-', recordId || `${rawCategory}#${itemName}`].join('|')
+  const bizKey = buildBizKey({ teacherCode, teacherName, year, sourceRecordId: recordId, rawCategory, itemName })
   const matched = matchDimension({ rawCategory, itemName, description }, mapping)
 
   return {
     bizKey,
+    sourceRecordId: recordId,
+    yearSource,
     teacherCode,
     teacherName,
     year,
@@ -257,13 +279,14 @@ export function parseSchoolRow(row, mapping = {}) {
   }
 }
 
-export function parseSchoolRows(rows, mapping = {}) {
+export function parseSchoolRows(rows, mapping = {}, options = {}) {
   const records = []
   const skipped = { rejected: 0, invalid: 0, missingYear: 0 }
+  const fallbackYear = Number(options.defaultYear) || null
   for (const row of rows) {
-    const record = parseSchoolRow(row, mapping)
+    const record = parseSchoolRow(row, mapping, { defaultYear: fallbackYear })
     if (!record) { skipped.invalid++; continue }
-    if (!record.year) { skipped.missingYear++; record.year = new Date().getFullYear() }
+    if (record.yearSource !== 'source') skipped.missingYear++
     if (!isPassed(record.auditStatus)) { skipped.rejected++; continue }
     records.push(record)
   }
@@ -272,16 +295,24 @@ export function parseSchoolRows(rows, mapping = {}) {
 
 /* ---------------- 管理员确认工作流 ---------------- */
 
-export async function createImportBatch(fileName, rows, mapping = {}) {
-  const parsed = parseSchoolRows(rows, mapping)
+export async function createImportBatch(fileName, rows, mapping = {}, options = {}) {
+  const parsed = parseSchoolRows(rows, mapping, options)
 
   // 1) 先给现有团队成员补 code 字段（不追加非团队教师）
   const syncResult = await syncTeachersFromExcel(
     parsed.records.map(r => ({ teacherName: r.teacherName, teacherCode: r.teacherCode }))
   )
 
-  // 2) 团队过滤：用统一 isTeamTeacher（单一真源 = TEACHER_NAMES + TEACHER_CODES）
-  const teamRecords = parsed.records.filter(r => isTeamTeacher({ name: r.teacherName, code: r.teacherCode }))
+  // 2) 团队过滤：以数据库中的正式教师身份为准（含审批入队的新成员），
+  //    同时兼容固定名单；不能仅凭 Excel 中出现姓名就扩大团队。
+  const teamTeachers = await db.teachers.toArray()
+  const teamRecords = parsed.records.filter(r => {
+    const teacher = teamTeachers.find(t =>
+      (r.teacherCode && t.code && String(t.code) === String(r.teacherCode)) ||
+      (r.teacherName && t.name === r.teacherName)
+    )
+    return teacher ? isTeamTeacher(teacher) : isTeamTeacher({ name: r.teacherName, code: r.teacherCode })
+  })
   const nonTeamSkipped = parsed.records.length - teamRecords.length
 
   const batch = {
@@ -323,7 +354,12 @@ export async function countByDecision(batchId) {
 }
 
 export async function updatePendingRecord(id, patch) {
-  await db.pendingRecords.update(id, patch)
+  const current = await db.pendingRecords.get(id)
+  if (!current) throw new Error('待确认记录不存在，可能已被其他标签页删除')
+  const next = { ...current, ...patch }
+  // 年度、教师或来源编号变化后必须重建业务键，否则补填年度仍会保留“-”年度。
+  const bizKey = buildBizKey(next)
+  await db.pendingRecords.update(id, { ...patch, bizKey })
 }
 
 export async function bulkSetDecision(batchId, decision, recordIds = null) {
@@ -343,12 +379,24 @@ export async function commitConfirmed(batchId, { teachers, plans }) {
     .and(r => r.decision === 'confirm')
     .toArray()
 
-  if (!confirmed.length) return { written: 0 }
+  if (!confirmed.length) return { written: 0, skipped: [] }
 
+  const skipped = []
   const deduped = []
   const seen = new Set()
   for (const rec of confirmed) {
-    if (!rec.dimension) continue
+    if (!rec.year) {
+      skipped.push({ id: rec.id, reason: '缺少年份，请先在待确认列表补填' })
+      continue
+    }
+    if (!rec.dimension) {
+      skipped.push({ id: rec.id, reason: '未选择考核维度' })
+      continue
+    }
+    if (!findTeacher(teachers || [], rec)) {
+      skipped.push({ id: rec.id, reason: `未匹配到团队教师（${rec.teacherName || rec.teacherCode}）` })
+      continue
+    }
     if (seen.has(rec.bizKey)) continue
     seen.add(rec.bizKey)
     deduped.push({
@@ -371,27 +419,44 @@ export async function commitConfirmed(batchId, { teachers, plans }) {
     })
   }
 
-  const years = Array.from(new Set(deduped.map(r => r.year)))
+  const years = Array.from(new Set(deduped.map(r => r.year).filter(Boolean)))
+
+  // 幂等写入：bizKey 是业务唯一键。重复提交同一批次时更新原记录并重新激活，
+  // 不能再次 bulkAdd，也不能停用其他年度/其他批次的 active 绩效。
   await db.transaction('rw', db.perfRecords, db.perfSyncLogs, async () => {
-    await db.perfRecords.where('active').equals(1).modify(r => { r.active = false })
-    if (deduped.length) await db.perfRecords.bulkAdd(deduped)
+    const keys = deduped.map(r => r.bizKey)
+    const existing = await db.perfRecords.where('bizKey').anyOf(keys).toArray()
+    const existingByKey = new Map(existing.map(r => [r.bizKey, r]))
+    for (const record of deduped) {
+      const old = existingByKey.get(record.bizKey)
+      if (old?.id) await db.perfRecords.update(old.id, { ...record, active: true })
+      else await db.perfRecords.add(record)
+    }
     for (const year of years) {
-      await db.perfSyncLogs.add({ year, syncedAt: new Date().toISOString(), count: deduped.filter(r => r.year === year).length, batchId })
+      await db.perfSyncLogs.add({
+        year, syncedAt: new Date().toISOString(),
+        count: deduped.filter(r => r.year === year).length, batchId
+      })
     }
   })
 
-  const fullRecords = await db.perfRecords.where('active').equals(1).toArray()
+  // 只重算本次涉及年度；读取 active 时不能用 where('active').equals(1)，
+  // 因为 IndexedDB 有效索引不包含 boolean，true/false 都无法这样命中。
+  const allRecords = await db.perfRecords.toArray()
+  const activeRecords = allRecords.filter(r => r.active !== false)
+  const weightSetting = await db.settings.where('key').equals('scoring_weights').first()
+  const weights = { ...DEFAULT_WEIGHTS, ...(weightSetting?.value || {}) }
   const aggregations = {}
   for (const year of years) {
-    const result = aggregateRecords(fullRecords.filter(r => r.year === year), { teachers, plans, year })
-    aggregations[year] = await writeToAssessments(result.rows)
+    const result = aggregateRecords(activeRecords.filter(r => r.year === year), { teachers, plans, year })
+    aggregations[year] = await writeToAssessments(result.rows, { plans, year, weights })
   }
 
   const counts = await countByDecision(batchId)
   const allDone = counts.pending === 0
   await db.importBatches.update(batchId, { status: allDone ? 'confirmed' : 'partial', committedAt: new Date().toISOString() })
 
-  return { written: deduped.length, years, aggregations }
+  return { written: deduped.length, years, aggregations, skipped }
 }
 
 /** 兼容旧流程：跳过管理员确认直接同步 */
@@ -453,40 +518,100 @@ export function aggregateRecords(records, { teachers, plans, year }) {
 
   const rows = Array.from(buckets.values()).map(bucket => {
     const plan = plans.find(p => p.teacherId === bucket.teacherId && p.year === year && p.dimension === bucket.dimension)
-    const expectedTarget = plan?.expectedTarget || 0
-    const score = Math.round(bucket.score * 10) / 10
-    const completionRate = expectedTarget > 0 ? Math.min(100, Math.round((score / expectedTarget) * 100)) : 0
-    return { ...bucket, score, expectedTarget, completionRate }
+    const hasPlan = !!plan
+    const expectedTarget = hasPlan ? toFiniteNumber(plan.expectedTarget) : 0
+    const score = round1(bucket.score)
+    const completionRate = calcCompletionRate(score, expectedTarget)
+    return { ...bucket, score, expectedTarget, hasPlan, completionRate }
   }).sort((a, b) => a.teacherName.localeCompare(b.teacherName))
 
   return { rows, unmatched, pending }
 }
 
-export async function writeToAssessments(rows) {
+export async function writeToAssessments(rows, { plans = [], year = null, weights = DEFAULT_WEIGHTS } = {}) {
   const existing = await db.assessments.toArray()
   const index = new Map()
-  existing.forEach(item => { index.set(`${item.teacherId}|${item.year}|${item.dimension}`, item) })
+  const duplicateIds = []
+
+  // 同一教师/年/维度若历史上产生重复行，只保留最早的一条，避免看板重复加权。
+  for (const item of existing) {
+    const key = `${item.teacherId}|${item.year}|${item.dimension}`
+    if (index.has(key)) {
+      duplicateIds.push(item.id)
+    } else {
+      index.set(key, { ...item })
+    }
+  }
 
   let added = 0, updated = 0
+  const affectedGroups = new Set()
+
   await db.transaction('rw', db.assessments, async () => {
     for (const row of rows) {
       const key = `${row.teacherId}|${row.year}|${row.dimension}`
-      const actualText = row.items.slice(0, 3).join('；')
       const old = index.get(key)
-      const expectedTarget = old?.expectedTarget || row.expectedTarget
-      const completionRate = expectedTarget > 0 ? Math.min(100, Math.round((row.score / expectedTarget) * 100)) : 0
+      const plan = plans.find(p => p.teacherId === row.teacherId && p.year === row.year && p.dimension === row.dimension)
+      // 最新规划优先；没有规划时保留手工考核中已填写的目标，而不是直接清零。
+      const expectedTarget = plan
+        ? toFiniteNumber(plan.expectedTarget)
+        : toFiniteNumber(old?.expectedTarget ?? row.expectedTarget)
+      const actual = round1(toFiniteNumber(row.score))
       const record = {
-        teacherId: row.teacherId, teacherName: row.teacherName, year: row.year, dimension: row.dimension,
-        expectedTarget, actualAchievement: row.score, completionRate, actualText,
-        totalScore: row.score,
-        selfScore: Math.round(row.score * 0.7 * 10) / 10,
-        teamScore: Math.round(row.score * 0.3 * 10) / 10
+        ...(old || {}),
+        teacherId: row.teacherId,
+        teacherName: row.teacherName || old?.teacherName,
+        year: row.year,
+        dimension: row.dimension,
+        expectedTarget,
+        actualAchievement: actual,
+        completionRate: calcCompletionRate(actual, expectedTarget),
+        actualText: row.items?.slice(0, 3).join('；') || old?.actualText || '',
+        totalScore: actual,
+        selfScore: round1(actual * 0.7),
+        teamScore: round1(actual * 0.3)
       }
-      if (old) { await db.assessments.update(old.id, record); updated++ }
-      else { await db.assessments.add(record); added++ }
+      if (!old) added++
+      else updated++
+      index.set(key, record)
+      affectedGroups.add(`${row.teacherId}|${row.year}`)
     }
+
+    // 年度总评必须基于该教师该年全部七个维度，而不是只基于本次导入的维度。
+    for (const groupKey of affectedGroups) {
+      const [teacherIdRaw, yearRaw] = groupKey.split('|')
+      const teacherId = Number(teacherIdRaw)
+      const groupYear = Number(yearRaw)
+      const group = [...index.values()].filter(r => r.teacherId === teacherId && Number(r.year) === groupYear)
+      if (!group.length) continue
+
+      const oldTeam = group
+        .map(r => r.teamContribScore)
+        .find(v => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)))
+      const teamContribScore = oldTeam === undefined ? 80 : toFiniteNumber(oldTeam, 80)
+
+      for (const record of group) {
+        const plan = plans.find(p => p.teacherId === teacherId && p.year === groupYear && p.dimension === record.dimension)
+        if (plan) {
+          record.expectedTarget = toFiniteNumber(plan.expectedTarget)
+          record.completionRate = calcCompletionRate(record.actualAchievement, record.expectedTarget)
+        }
+      }
+
+      const annual = buildAnnualScores(group, teamContribScore, weights)
+      for (const record of group) {
+        Object.assign(record, annual)
+        if (record.id) await db.assessments.put(record)
+        else {
+          const id = await db.assessments.add(record)
+          record.id = id
+        }
+      }
+    }
+
+    if (duplicateIds.length) await db.assessments.bulkDelete(duplicateIds)
   })
-  return { added, updated }
+
+  return { added, updated, duplicatesRemoved: duplicateIds.length, year }
 }
 
 export function summarize(records) {

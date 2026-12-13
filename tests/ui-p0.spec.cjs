@@ -157,6 +157,13 @@ async function doLogin(page, username, password) {
       !url.includes('/admin-settings') && url.includes('/dashboard'),
       `URL=${url}`);
 
+  // 后续页面（学校绩效对接、操作日志）为管理员专属，重新以 admin 登录
+  await page.goto(BASE + '/#/login', { waitUntil: 'networkidle2' });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload({ waitUntil: 'networkidle2' });
+  await delay(800);
+  await doLogin(page, 'admin', 'admin123');
+
   // ========= DB =========
   await page.goto(BASE + '/#/dashboard', { waitUntil: 'networkidle2' });
   await delay(2500);
@@ -167,6 +174,12 @@ async function doLogin(page, username, password) {
   // ========= TB =========
   await page.goto(BASE + '/#/task-book', { waitUntil: 'networkidle2' });
   await delay(1200);
+  // 到期日期选择器在“新增任务”弹窗内，先打开弹窗再检查
+  await page.evaluate(() => {
+    const btn = Array.from(document.querySelectorAll('button, .el-button')).find(b => b.textContent.includes('新增'))
+    if (btn) btn.click()
+  });
+  await delay(600);
   const tbInfo = await page.evaluate(() => ({
     bodyTextSample: document.body.innerText.slice(0, 300),
     hasDatePicker: !!document.querySelector('input[type="date"], .el-date-editor, [class*="date"]'),

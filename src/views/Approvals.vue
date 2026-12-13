@@ -68,13 +68,19 @@ import { Check, Close } from '@element-plus/icons-vue'
 import { db } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
+import { decideApproval } from '@/services/approval'
 
 const auth = useAuthStore()
 const tab = ref('pending')
 const filterType = ref('')
 const all = ref([])
 
-const pending = computed(() => all.value.filter(a => a.status === 'pending'))
+const pending = computed(() => all.value.filter(a => {
+  if (a.status !== 'pending') return false
+  if (auth.isAdmin) return a.node === 'admin'
+  if (auth.isLeader) return a.node === 'leader'
+  return false
+}))
 const pendingCount = computed(() => pending.value.length)
 const filteredAll = computed(() => filterType.value
   ? all.value.filter(a => a.type === filterType.value)
@@ -114,77 +120,20 @@ async function decide(row, action) {
   } catch { return }
 
   const now = Date.now()
-  const isFinal = row.node === 'admin' || (auth.isAdmin && row.node === 'admin')
-  const nextNode = auth.isAdmin ? null : (row.node === 'leader' ? 'admin' : null)
-
-  const finalStatus = action === 'reject' ? 'rejected' : (isFinal ? 'approved' : 'pending')
-  await db.approvals.update(row.id, {
-    status: finalStatus,
-    node: nextNode || (action === 'approve' && !isFinal ? 'admin' : row.node),
-    decidedAt: now,
-    deciderId: auth.user?.id,
-    deciderName: auth.user?.realName || auth.user?.username,
-    comment
-  })
-
-  // 通过后执行实际业务（入队/离队/规划审核）
-  if (action === 'approve' && isFinal) {
-    await doApprovedSideEffect(row)
-  }
-
-  await logAudit({
-    action: `APPROVAL_${action.toUpperCase()}`,
-    actor: auth.user?.username,
-    targetType: 'approval',
-    targetId: row.id,
-    detail: `${typeLabel(row.type)} · ${row.targetName || ''}`
-  })
-
-  ElMessage.success(finalStatus === 'approved' ? '已通过' : (nextNode ? '进入下一审批节点' : '已通过'))
-  await load()
-}
-
-async function doApprovedSideEffect(row) {
-  switch (row.type) {
-    case 'MEMBER_LEAVE': {
-      // 将教师 role 改为 'left'，不再显示在正常列表
-      // targetId 存 teacher.id 主键（seed 未填 code，避免 where('code') 查不到）
-      const teacher = await db.teachers.get(row.targetId)
-      if (teacher) {
-        await db.teachers.update(teacher.id, { role: 'left', leftAt: Date.now() })
-        await db.members_change_logs.add({
-          teacherId: teacher.id, changeType: 'leave',
-          from: teacher.role || 'active', to: 'left',
-          operator: auth.user?.username, createdAt: Date.now()
-        })
-      }
-      break
-    }
-    case 'MEMBER_JOIN': {
-      const teacher = await db.teachers.get(row.targetId)
-      if (teacher) {
-        const prevRole = teacher.role
-        const newRole = row.data?.targetRole || 'member'
-        await db.teachers.update(teacher.id, { role: newRole })
-        await db.members_change_logs.add({
-          teacherId: teacher.id, changeType: 'join',
-          from: prevRole || 'out', to: newRole,
-          operator: auth.user?.username, createdAt: Date.now()
-        })
-      }
-      break
-    }
-    case 'PLAN_REVIEW': {
-      const plan = await db.plans.get(row.targetId)
-      if (plan) {
-        await db.plans.update(plan.id, {
-          status: 'approved',
-          reviewedBy: auth.user?.realName,
-          reviewedAt: Date.now()
-        })
-      }
-      break
-    }
+  try {
+    const result = await decideApproval(row.id, action, auth.user, comment)
+    await logAudit({
+      action: `APPROVAL_${action.toUpperCase()}`,
+      actor: auth.user?.username,
+      targetType: 'approval',
+      targetId: row.id,
+      detail: `${typeLabel(row.type)} · ${row.targetName || ''}`
+    })
+    ElMessage.success(action === 'reject' ? '已驳回，规划状态已同步' : (result.isFinal ? '已通过' : '已通过，进入下一审批节点'))
+    await load()
+  } catch (error) {
+    ElMessage.error(error.message || '审批处理失败，数据已回滚')
+    await load()
   }
 }
 

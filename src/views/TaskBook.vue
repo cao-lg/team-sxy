@@ -14,8 +14,8 @@
       <el-table-column type="index" label="序号" width="70" align="center" />
       <el-table-column prop="taskName" label="建设任务名" min-width="160">
         <template #default="{ row }">
-          <span v-if="row.dueDate && getDueStatus(row.dueDate) === 'overdue'" class="danger-dot">●</span>
-          <span v-else-if="row.dueDate && getDueStatus(row.dueDate) === 'warn'" class="warn-dot">●</span>
+          <span v-if="getDueStatus(row) === 'overdue'" class="danger-dot">●</span>
+          <span v-else-if="getDueStatus(row) === 'warn'" class="warn-dot">●</span>
           {{ row.taskName }}
         </template>
       </el-table-column>
@@ -94,6 +94,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
+import { getTaskDueStatus } from '@/services/taskSchedule'
 import { db } from '@/db'
 import { useDataStore } from '@/stores/data'
 import { storeToRefs } from 'pinia'
@@ -128,22 +129,16 @@ function fmt(d) {
   if (!d) return ''
   return String(d).slice(0, 10)
 }
-function getDueStatus(dueDate) {
-  if (!dueDate) return ''
-  const d = new Date(fmt(dueDate)).getTime()
-  const now = Date.now()
-  const diff = (d - now) / (1000 * 60 * 60 * 24)  // 天数
-  if (diff < 0) return 'overdue'
-  if (diff <= 7) return 'warn'
-  return ''
+function getDueStatus(task) {
+  return getTaskDueStatus(task)
 }
 function getProgressColor(p) {
   if (p >= 80) return '#10b981'
   if (p >= 40) return '#f59e0b'
   return '#ef4444'
 }
-const overdueTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t.dueDate) === 'overdue'))
-const warnTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t.dueDate) === 'warn'))
+const overdueTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t) === 'overdue'))
+const warnTasks = computed(() => taskBooks.value.filter(t => getDueStatus(t) === 'warn'))
 
 const rules = {
   taskName: [{ required: true, message: '请输入建设任务名称', trigger: 'blur' }],

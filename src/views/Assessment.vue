@@ -229,12 +229,15 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, Search, Refresh, Download, Printer } from '@element-plus/icons-vue'
 import * as XLSX from 'xlsx'
-import { db, DIMENSIONS } from '@/db'
+import { db, DIMENSIONS, DEFAULT_WEIGHTS, isTeamTeacher } from '@/db'
 import { useDataStore } from '@/stores/data'
 import { storeToRefs } from 'pinia'
+import { saveAssessment } from '@/services/assessment'
+import { buildAnnualScores, calcCompletionRate, calcPersonalPerfScore, calcOverallTotal, toFiniteNumber } from '@/services/scoring'
 
 const dataStore = useDataStore()
 const { assessments, teachers } = storeToRefs(dataStore)
+const scoringWeights = ref({ ...DEFAULT_WEIGHTS })
 
 const loading = ref(false)
 const filterYear = ref(2025)
@@ -248,7 +251,11 @@ const viewMode = ref('summary')
 const dialogTitle = computed(() => isEdit.value ? '修改考核记录' : '新增考核记录')
 
 const tableData = computed(() => {
-  let data = assessments.value.filter(a => a.year === filterYear.value)
+  const allowedIds = new Set(teachers.value.filter(t => isTeamTeacher(t) && t.role !== 'left' && t.role !== 'out').map(t => t.id))
+  let data = assessments.value.filter(a =>
+    Number(a.year) === Number(filterYear.value) &&
+    (a.teacherId != null ? allowedIds.has(a.teacherId) : teachers.value.some(t => t.name === a.teacherName && allowedIds.has(t.id)))
+  )
   if (filterTeacher.value) {
     data = data.filter(a => a.teacherName === filterTeacher.value)
   }
@@ -256,35 +263,41 @@ const tableData = computed(() => {
 })
 
 const summaryData = computed(() => {
-  const yearAssess = assessments.value.filter(a => a.year === filterYear.value)
+  const allowedIds = new Set(teachers.value.filter(t => isTeamTeacher(t) && t.role !== 'left' && t.role !== 'out').map(t => t.id))
+  const yearAssess = assessments.value.filter(a =>
+    Number(a.year) === Number(filterYear.value) &&
+    (a.teacherId != null ? allowedIds.has(a.teacherId) : teachers.value.some(t => t.name === a.teacherName && allowedIds.has(t.id)))
+  )
   const teacherMap = {}
   yearAssess.forEach(a => {
     if (!teacherMap[a.teacherId]) {
       teacherMap[a.teacherId] = {
         teacherId: a.teacherId,
         teacherName: a.teacherName,
-        overallTotal: a.overallTotal || 0,
-        personalPerfScore: a.personalPerfScore || 0,
-        teamContribScore: a.teamContribScore || 0,
-        dimScores: {}
+        overallTotal: 0,
+        personalPerfScore: 0,
+        teamContribScore: toFiniteNumber(a.teamContribScore),
+        dimScores: {},
+        rows: []
       }
     }
     teacherMap[a.teacherId].dimScores[a.dimension] = a.actualAchievement
-    if (a.overallTotal) {
-      teacherMap[a.teacherId].overallTotal = a.overallTotal
-    }
-    if (a.personalPerfScore) {
-      teacherMap[a.teacherId].personalPerfScore = a.personalPerfScore
-    }
-    if (a.teamContribScore) {
-      teacherMap[a.teacherId].teamContribScore = a.teamContribScore
-    }
+    teacherMap[a.teacherId].rows.push(a)
   })
-  let result = Object.values(teacherMap)
+  let result = Object.values(teacherMap).map(item => {
+    // 汇总页实时复算，避免同一年七行旧总评不一致或合法 0 分被 || 忽略。
+    const uniqueRows = []
+    const seen = new Set()
+    for (const row of item.rows) {
+      if (!seen.has(row.dimension)) { seen.add(row.dimension); uniqueRows.push(row) }
+    }
+    const annual = buildAnnualScores(uniqueRows, item.teamContribScore, scoringWeights.value)
+    return { ...item, ...annual }
+  })
   if (filterTeacher.value) {
     result = result.filter(r => r.teacherName === filterTeacher.value)
   }
-  result.sort((a, b) => (b.overallTotal || 0) - (a.overallTotal || 0))
+  result.sort((a, b) => b.overallTotal - a.overallTotal)
   return result
 })
 
@@ -330,6 +343,8 @@ function getScoreColor(score) {
 async function loadData() {
   loading.value = true
   try {
+    const weightSetting = await db.settings.where('key').equals('scoring_weights').first()
+    scoringWeights.value = { ...DEFAULT_WEIGHTS, ...(weightSetting?.value || {}) }
     await dataStore.loadAssessments()
     await dataStore.loadTeachers()
   } finally {
@@ -346,29 +361,17 @@ function handleTeacherChange(teacherId) {
 
 const overallCompletionRate = computed(() => {
   if (!form.teacherId || !form.year) return 0
-  const teacherAssess = assessments.value.filter(
-    a => a.teacherId === form.teacherId && a.year === form.year
+  // 当前表单值替换同教师/年/维度旧行，其他维度只计一次；新增也不重复累加。
+  const otherDimensions = assessments.value.filter(a =>
+    a.teacherId === form.teacherId &&
+    a.year === form.year &&
+    a.dimension !== form.dimension
   )
-  let totalExpected = form.expectedTarget
-  let totalActual = form.actualAchievement
-  teacherAssess.forEach(a => {
-    if (!form.dimension || a.dimension !== form.dimension) {
-      totalExpected += a.expectedTarget || 0
-      totalActual += a.actualAchievement || 0
-    } else if (isEdit.value && a.dimension === form.dimension) {
-      totalExpected += 0
-      totalActual += 0
-    }
-  })
-  if (!isEdit.value && form.dimension) {
-    totalExpected = form.expectedTarget
-    totalActual = form.actualAchievement
-    teacherAssess.forEach(a => {
-      totalExpected += a.expectedTarget || 0
-      totalActual += a.actualAchievement || 0
-    })
-  }
-  return totalExpected > 0 ? Math.round((totalActual / totalExpected) * 100) : 0
+  const rows = [
+    ...otherDimensions,
+    { expectedTarget: form.expectedTarget, actualAchievement: form.actualAchievement }
+  ]
+  return buildAnnualScores(rows, form.teamContribScore, scoringWeights.value).overallCompletionRate
 })
 
 function calcPersonalPerf(rate) {
@@ -384,9 +387,7 @@ function viewDetail(row) {
 }
 
 function recalculate() {
-  if (form.expectedTarget > 0) {
-    form.completionRate = Math.round((form.actualAchievement / form.expectedTarget) * 100)
-  }
+  form.completionRate = calcCompletionRate(form.actualAchievement, form.expectedTarget, { cap: false })
   updateAnnualSummary()
 }
 
@@ -396,12 +397,12 @@ function recalculateFromRate() {
 }
 
 function updateAnnualSummary() {
-  form.personalPerfScore = calcPersonalPerf(overallCompletionRate.value)
+  form.personalPerfScore = calcPersonalPerfScore(overallCompletionRate.value)
   updateOverallTotal()
 }
 
 function updateOverallTotal() {
-  form.overallTotal = Math.round((form.personalPerfScore * 0.7 + form.teamContribScore * 0.3) * 10) / 10
+  form.overallTotal = calcOverallTotal(form.personalPerfScore, form.teamContribScore)
 }
 
 function handleAdd() {
@@ -424,9 +425,9 @@ function handleEdit(row) {
     actualText: row.actualText || '',
     actualAchievement: row.actualAchievement,
     completionRate: row.completionRate,
-    personalPerfScore: row.personalPerfScore || 100,
-    teamContribScore: row.teamContribScore || 80,
-    overallTotal: row.overallTotal || 0
+    personalPerfScore: toFiniteNumber(row.personalPerfScore, 0),
+    teamContribScore: toFiniteNumber(row.teamContribScore, 0),
+    overallTotal: toFiniteNumber(row.overallTotal, 0)
   })
   dialogVisible.value = true
 }
@@ -456,29 +457,8 @@ async function handleSubmit() {
     if (!valid) return
     try {
       updateAnnualSummary()
-      const saveData = {
-        teacherId: form.teacherId,
-        teacherName: form.teacherName,
-        year: form.year,
-        dimension: form.dimension,
-        expectedTarget: form.expectedTarget,
-        actualText: form.actualText,
-        actualAchievement: form.actualAchievement,
-        completionRate: form.completionRate,
-        selfScore: Math.round(form.actualAchievement * 0.7 * 10) / 10,
-        teamScore: Math.round(form.actualAchievement * 0.3 * 10) / 10,
-        totalScore: form.actualAchievement,
-        personalPerfScore: form.personalPerfScore,
-        teamContribScore: form.teamContribScore,
-        overallTotal: form.overallTotal
-      }
-      if (isEdit.value) {
-        await db.assessments.update(editId.value, saveData)
-        ElMessage.success('修改成功')
-      } else {
-        await db.assessments.add(saveData)
-        ElMessage.success('新增成功')
-      }
+      await saveAssessment({ ...form }, editId.value)
+      ElMessage.success(isEdit.value ? '修改成功，年度总评已同步' : '新增成功，年度总评已同步')
       dialogVisible.value = false
       await dataStore.loadAssessments()
     } catch (error) {
@@ -495,24 +475,27 @@ function handleReset() {
 /* —— 导出 Excel 验收台账（标准格式） —— */
 function exportExcel() {
   const year = filterYear.value
-  // Sheet1：汇总表
-  const summary = summaryData.value.map(r => ({
-    '教师姓名': r.teacherName,
-    ...Object.fromEntries(DIMENSIONS.map(d => [d, r.dimScores[d] ?? '-'])),
-    '个人绩效分': r.personalPerfScore ?? '',
-    '团队贡献分': r.teamContribScore ?? '',
-    '年度总评分': r.overallTotal ?? ''
-  }))
-  // 在最前面插入合并表头
-  const ws1 = XLSX.utils.json_to_sheet(summary, { header: ['教师姓名', ...DIMENSIONS, '个人绩效分', '团队贡献分', '年度总评分'] })
-  ws1['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },  // 第一行合并标题
-    { s: { r: 1, c: 1 }, e: { r: 1, c: 7 } }    // 七维度合并
-  ]
-  XLSX.utils.sheet_add_aoa(ws1, [
+  // 标准三行表头：标题 / 分组 / 真实字段名。数据从第 4 行开始，避免合并覆盖维度列名。
+  const headers = ['教师姓名', ...DIMENSIONS, '个人绩效分(70%)', '团队贡献分(30%)', '年度总评分']
+  const aoa = [
     [`国家级职业教育教师创新团队成员考核验收台账（${year}年度）`],
-    ['', ...['七维度考核得分'], '个人绩效分(70%)', '团队贡献分(30%)', '年度总评分']
-  ], { origin: 'A1' })
+    ['基本信息', '七维度实际得分', '', '', '', '', '', '', '年度综合评定'],
+    headers,
+    ...summaryData.value.map(r => headers.map(h => {
+      if (h === '教师姓名') return r.teacherName
+      if (h === '个人绩效分(70%)') return r.personalPerfScore ?? ''
+      if (h === '团队贡献分(30%)') return r.teamContribScore ?? ''
+      if (h === '年度总评分') return r.overallTotal ?? ''
+      return r.dimScores?.[h] ?? '-'
+    }))
+  ]
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa)
+  ws1['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 0 } },
+    { s: { r: 1, c: 1 }, e: { r: 1, c: 7 } },
+    { s: { r: 1, c: 8 }, e: { r: 1, c: 10 } }
+  ]
   ws1['!cols'] = [
     { wch: 10 },
     ...DIMENSIONS.map(() => ({ wch: 14 })),
