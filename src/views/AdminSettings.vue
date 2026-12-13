@@ -106,7 +106,43 @@
         </el-table>
       </el-tab-pane>
 
-      <!-- ===== 4. 用户管理 ===== -->
+      <!-- ===== 4. 云端同步 ===== -->
+      <el-tab-pane label="云端同步" name="cloud">
+        <el-alert type="info" :closable="false" show-icon class="backup-tip">
+          多台电脑共享同一份数据：本地仍使用浏览器 IndexedDB（离线可编辑），联网后自动增量同步到 Cloudflare D1。<br>
+          部署同一套 Pages 后，所有设备填写相同令牌即可协作；首次连接会以云端数据为准合并，不会删除本机独有记录。
+        </el-alert>
+        <el-form label-width="140px" style="max-width:680px">
+          <el-form-item label="启用云端同步">
+            <el-switch v-model="cloud.enabled" />
+          </el-form-item>
+          <el-form-item label="服务地址">
+            <el-input v-model="cloud.url" placeholder="https://team-sxy.pages.dev（留空 = 当前访问站点）" />
+          </el-form-item>
+          <el-form-item label="同步令牌">
+            <el-input v-model="cloud.token" show-password placeholder="与 Cloudflare 环境变量 SYNC_TOKEN 保持一致" />
+          </el-form-item>
+          <el-form-item label="当前状态">
+            <div class="cloud-status">
+              <el-tag :type="cloudTagType" size="small">{{ cloudStatusText }}</el-tag>
+              <span>游标 {{ syncState.cursor }} · 上次同步 {{ syncState.lastSyncAt ? fmt(syncState.lastSyncAt) : '—' }}</span>
+            </div>
+            <div v-if="syncState.lastError" class="cloud-error">{{ syncState.lastError }}</div>
+            <div v-else-if="syncState.lastMessage" class="cloud-ok">{{ syncState.lastMessage }}</div>
+          </el-form-item>
+          <div class="btn-row">
+            <el-button type="primary" :icon="Check" @click="saveCloud">保存并连接</el-button>
+            <el-button :icon="Refresh" :loading="syncState.syncing" @click="syncNowManual">立即同步</el-button>
+            <el-button :icon="Connection" @click="testCloud">测试连接</el-button>
+            <el-button type="danger" plain :icon="Delete" @click="disconnectCloud">断开并清除配置</el-button>
+          </div>
+        </el-form>
+        <div class="tip" style="margin-top:16px">
+          令牌只保存在本机浏览器 localStorage，不会写入数据库或备份文件。断开仅清除本机配置，云端数据需在 Cloudflare 控制台删除。
+        </div>
+      </el-tab-pane>
+
+      <!-- ===== 5. 用户管理 ===== -->
       <el-tab-pane v-if="auth.isAdmin" label="用户管理" name="users">
         <el-button type="primary" :icon="Plus" @click="openUserDialog = true">新建用户</el-button>
         <el-table :data="users" border size="small" style="margin-top:12px">
@@ -154,12 +190,13 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Check, Refresh, View, Hide, Delete, Download, RefreshRight, Plus, Lock } from '@element-plus/icons-vue'
+import { Check, Refresh, View, Hide, Delete, Download, RefreshRight, Plus, Lock, Connection } from '@element-plus/icons-vue'
 import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES, exportAllTables, restoreAllTables, saveSetting } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
 import { useDataStore } from '@/stores/data'
 import { repairAssessmentData } from '@/services/dataRepair'
+import cloudSync, { syncState, loadConfig, saveConfig, clearConfig, testConnection } from '@/services/cloudSync'
 
 const auth = useAuthStore()
 const dataStore = useDataStore()
@@ -303,10 +340,69 @@ async function removeUser(row) {
   await loadUsers()
 }
 
+/* —— 5. 云端同步 —— */
+const cloud = reactive({ enabled: false, url: '', token: '' })
+
+const cloudStatusText = computed(() => {
+  if (!syncState.configured) return '未配置'
+  if (!syncState.enabled) return '已关闭'
+  if (syncState.lastError) return '同步异常'
+  if (syncState.syncing) return '同步中'
+  return syncState.lastSyncAt ? '已连接' : '连接中'
+})
+const cloudTagType = computed(() => {
+  if (!syncState.configured) return 'info'
+  if (syncState.lastError) return 'danger'
+  if (syncState.enabled && syncState.lastSyncAt) return 'success'
+  return 'warning'
+})
+
+function loadCloud() {
+  const cfg = loadConfig()
+  cloud.enabled = !!cfg.enabled
+  cloud.url = cfg.url || ''
+  cloud.token = cfg.token || ''
+}
+
+function persistCloud() {
+  return saveConfig({ enabled: cloud.enabled, url: cloud.url.trim(), token: cloud.token.trim() })
+}
+
+function saveCloud() {
+  persistCloud()
+  cloudSync.reload()
+  logAudit({ action: 'SETTINGS_SAVE_CLOUD', actor: auth.user?.username, targetType: 'settings', targetId: 'cloud_sync' })
+  ElMessage.success(cloud.enabled ? '已保存并开始同步' : '已保存，云端同步已关闭')
+}
+
+async function syncNowManual() {
+  persistCloud()
+  cloudSync.reload()
+  const result = await cloudSync.syncNow()
+  if (result?.synced) ElMessage.success('同步完成')
+  else if (result?.skipped === 'unconfigured') ElMessage.warning('请先填写服务地址与同步令牌')
+  else if (result?.skipped === 'disabled') ElMessage.warning('请先开启云端同步')
+  else ElMessage.error(result?.error || syncState.lastError || '同步失败')
+}
+
+async function testCloud() {
+  persistCloud()
+  const result = await testConnection()
+  if (result.ok) ElMessage.success(`连接成功（云端 seq ${result.seq}，变更 ${result.changes} 条）`)
+  else ElMessage.error(result.error || '连接失败')
+}
+
+function disconnectCloud() {
+  clearConfig()
+  Object.assign(cloud, { enabled: false, url: '', token: '' })
+  ElMessage.info('已清除本机云端配置（云端数据未删除）')
+}
+
 onMounted(async () => {
   await loadWeights()
   await loadSync()
   await loadBackup()
+  loadCloud()
   if (auth.isAdmin) await loadUsers()
 })
 onUnmounted(() => { if (autoTimer) clearInterval(autoTimer) })
@@ -323,5 +419,8 @@ onUnmounted(() => { if (autoTimer) clearInterval(autoTimer) })
 .btn-row { margin-top: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .token-hint { margin-top: 6px; color: #9ca3af; font-size: 12px; line-height: 1.6; }
 .save-state { margin-left: 10px; font-size: 12px; color: #15803d; }
+.cloud-status { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4b5563; }
+.cloud-error { margin-top: 4px; font-size: 12px; color: #b91c1c; }
+.cloud-ok { margin-top: 4px; font-size: 12px; color: #15803d; }
 .backup-tip { margin-bottom: 14px; }
 </style>

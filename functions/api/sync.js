@@ -1,0 +1,149 @@
+/**
+ * Cloudflare Pages Function: /api/sync
+ * 绑定 D1（变量名 DB）后即可工作。
+ *
+ * 协议：
+ *   GET  /api/sync?bootstrap=1        全量快照（不含已删除行）
+ *   GET  /api/sync?cursor=N           增量：seq > N 的全部变更（含删除墓碑）
+ *   POST /api/sync { cursor, ops, seed }
+ *        ops: [{ table, key, deleted, data }]
+ *        返回 { seq, changes } —— 其他端自 cursor 之后的变更
+ *        seed=true 时使用 INSERT OR IGNORE，先到先得，不覆盖已有键。
+ *
+ * 鉴权：请求头 x-sync-token 必须等于环境变量 SYNC_TOKEN。
+ */
+
+const ALLOWED_TABLES = new Set([
+  'users', 'teachers', 'taskBooks', 'plans', 'assessments',
+  'perfRecords', 'perfMappings', 'perfSyncLogs', 'importBatches',
+  'pendingRecords', 'approvals', 'members_change_logs', 'settings', 'audit_logs'
+])
+
+const MAX_OPS = 500
+
+function json(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store'
+    }
+  })
+}
+
+function tokenOk(request, env) {
+  const expected = String(env.SYNC_TOKEN || '')
+  if (!expected) return false
+  const got = String(request.headers.get('x-sync-token') || '')
+  if (got.length !== expected.length) return false
+  let diff = 0
+  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ expected.charCodeAt(i)
+  return diff === 0
+}
+
+async function currentSeq(env) {
+  const row = await env.DB.prepare('SELECT value FROM meta WHERE key = ?').bind('seq').first()
+  return Number(row?.value || 0)
+}
+
+function toChange(row) {
+  let data = null
+  if (row.data) {
+    try { data = JSON.parse(row.data) } catch { data = null }
+  }
+  return {
+    table: row.table_name,
+    key: row.record_key,
+    deleted: Number(row.deleted) ? 1 : 0,
+    data,
+    seq: Number(row.seq),
+    updatedAt: Number(row.updated_at)
+  }
+}
+
+function validOp(op) {
+  return !!op
+    && ALLOWED_TABLES.has(op.table)
+    && typeof op.key === 'string'
+    && op.key.length > 0
+    && op.key.length <= 512
+}
+
+export async function onRequestGet({ request, env }) {
+  if (!tokenOk(request, env)) return json({ error: 'unauthorized' }, 401)
+
+  const url = new URL(request.url)
+  const bootstrap = url.searchParams.get('bootstrap') === '1'
+  const cursor = Math.max(0, Number(url.searchParams.get('cursor') || 0) || 0)
+
+  const sql = bootstrap
+    ? 'SELECT table_name, record_key, data, deleted, seq, updated_at FROM records WHERE deleted = 0 ORDER BY seq LIMIT 5000'
+    : 'SELECT table_name, record_key, data, deleted, seq, updated_at FROM records WHERE seq > ? ORDER BY seq LIMIT 5000'
+
+  const stmt = bootstrap ? env.DB.prepare(sql) : env.DB.prepare(sql).bind(cursor)
+  const { results } = await stmt.all()
+
+  return json({ seq: await currentSeq(env), changes: (results || []).map(toChange) })
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!tokenOk(request, env)) return json({ error: 'unauthorized' }, 401)
+
+  const body = await request.json().catch(() => null)
+  if (!body || !Array.isArray(body.ops)) return json({ error: 'bad_request' }, 400)
+
+  const cursor = Math.max(0, Number(body.cursor || 0) || 0)
+  const seed = body.seed === true
+  const ops = body.ops.filter(validOp).slice(0, MAX_OPS)
+
+  if (ops.length) {
+    // UPDATE + SELECT 放在同一 batch 中，拿到本批次占用的 seq 区间。
+    const allocated = await env.DB.batch([
+      env.DB.prepare("UPDATE meta SET value = value + ? WHERE key = 'seq'").bind(ops.length),
+      env.DB.prepare("SELECT value FROM meta WHERE key = 'seq'")
+    ])
+    const end = Number(allocated[1]?.results?.[0]?.value || 0)
+    const start = end - ops.length + 1
+    const now = Date.now()
+
+    const stmts = ops.map((op, index) => {
+      const data = op.deleted ? null : JSON.stringify(op.data ?? {})
+      const seq = start + index
+      if (seed) {
+        return env.DB
+          .prepare('INSERT INTO records (table_name, record_key, data, deleted, seq, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(table_name, record_key) DO NOTHING')
+          .bind(op.table, op.key, data, op.deleted ? 1 : 0, seq, now)
+      }
+      return env.DB
+        .prepare('INSERT INTO records (table_name, record_key, data, deleted, seq, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(table_name, record_key) DO UPDATE SET data = excluded.data, deleted = excluded.deleted, seq = excluded.seq, updated_at = excluded.updated_at')
+        .bind(op.table, op.key, data, op.deleted ? 1 : 0, seq, now)
+    })
+    await env.DB.batch(stmts)
+  }
+
+  const seq = await currentSeq(env)
+  if (seed) return json({ seq, changes: [] })
+
+  const echoed = new Set(ops.map(op => `${op.table}\u0000${op.key}`))
+  const { results } = await env.DB
+    .prepare('SELECT table_name, record_key, data, deleted, seq, updated_at FROM records WHERE seq > ? ORDER BY seq LIMIT 5000')
+    .bind(cursor)
+    .all()
+
+  const changes = (results || [])
+    .map(toChange)
+    .filter(change => !echoed.has(`${change.table}\u0000${change.key}`))
+
+  return json({ seq, changes })
+}
+
+export async function onRequestOptions() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'content-type,x-sync-token',
+      'access-control-allow-methods': 'GET,POST,OPTIONS'
+    }
+  })
+}

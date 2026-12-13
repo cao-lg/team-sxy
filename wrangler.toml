@@ -1,0 +1,15 @@
+# Cloudflare Pages 配置（同一平台托管前端 + /api/sync + D1）
+# 部署：npx wrangler pages deploy dist
+# 首次使用请依次执行：
+#   1) npx wrangler login
+#   2) npx wrangler d1 create team_sxy        # 把输出的 database_id 填到下面
+#   3) npx wrangler d1 execute team_sxy --remote --file=schema.sql
+#   4) npx wrangler pages secret put SYNC_TOKEN --project-name team-sxy
+name = "team-sxy"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "team_sxy"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
