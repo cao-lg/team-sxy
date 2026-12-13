@@ -65,7 +65,7 @@
   <span><b>构建环境</b>：Node 24.1.0 · Vite 5.4 · Vue 3.4 · Dexie 4</span>
   <span><b>浏览器</b>：Chromium 155.0.8059.39（headless）</span>
   <span><b>测试工具</b>：vite-node + fake-indexeddb · Puppeteer-core · xlsx</span>
-  <span><b>运行方式</b>：本地 IndexedDB；可选 Cloudflare D1 多端同步（代码就绪，未部署）</span>
+  <span><b>运行方式</b>：本地 IndexedDB + 已部署 Cloudflare D1 多端同步（team-sxy.pages.dev）</span>
 </div>
 
 <div class="kpi-row">
@@ -197,11 +197,11 @@
     <tr class="pass-bg"><td>备份 / 恢复</td><td>14 表一致、坏包拒收</td><td>731 条逐表一致</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="warn-bg"><td>跨浏览器</td><td>Edge/Safari/Firefox</td><td>未测</td><td><span class="tag-warn">⚠️ 建议补</span></td></tr>
     <tr class="warn-bg"><td>性能 Vitals</td><td>Lighthouse</td><td>未测</td><td><span class="tag-warn">⚠️ 建议补</span></td></tr>
-    <tr class="warn-bg"><td>云端同步部署</td><td>Pages + D1 联通</td><td>代码与 schema 就绪，缺 Cloudflare 账号/令牌，未部署</td><td><span class="tag-warn">⚠️ 待授权</span></td></tr>
+    <tr class="pass-bg"><td>云端同步部署</td><td>Pages + D1 联通</td><td>已部署 team-sxy.pages.dev；D1 team_sxy 建表、令牌鉴权、写入/引导/墓碑实测通过</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="warn-bg"><td>默认账号改密</td><td>生产强度密码</td><td>未改（开发环境）</td><td><span class="tag-warn">⚠️ 上线前必做</span></td></tr>
   </table>
   <p style="margin:10px 0 0;font-size:11.5px;color:#6b7280">
-    结论：已执行的 240 项自动化断言全部通过，本轮修复的 14 个缺陷均有回归覆盖；跨浏览器、性能与云端部署类项目标记为未执行，不能视为“全面测试完成”。
+    结论：已执行的 240 项自动化断言全部通过，本轮修复的 14 个缺陷均有回归覆盖；云端同步已部署并完成读写实测；跨浏览器、性能类项目仍标记为未执行，不能视为“全面测试完成”。
   </p>
 </div>
 
