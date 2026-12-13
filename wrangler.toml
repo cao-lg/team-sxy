@@ -5,6 +5,8 @@
 #   2) npx wrangler d1 create team_sxy        # 把输出的 database_id 填到下面
 #   3) npx wrangler d1 execute team_sxy --remote --file=schema.sql
 #   4) npx wrangler pages secret put SYNC_TOKEN --project-name team-sxy
+#      若令牌没有 Pages 写权限，可改把口令写入 D1：
+#      npx wrangler d1 execute team_sxy --remote --command "INSERT INTO meta (key,value) VALUES ('auth_token','<令牌>') ON CONFLICT(key) DO UPDATE SET value=excluded.value"
 name = "team-sxy"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-01-01"

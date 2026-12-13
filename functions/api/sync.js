@@ -31,8 +31,19 @@ function json(body, status = 200) {
   })
 }
 
-function tokenOk(request, env) {
-  const expected = String(env.SYNC_TOKEN || '')
+/**
+ * 同步口令：优先读 Pages 环境变量 SYNC_TOKEN；
+ * 没有配置环境变量时回退到 D1 meta.auth_token，便于只用 D1 权限部署。
+ */
+async function expectedToken(env) {
+  const fromEnv = String(env.SYNC_TOKEN || '')
+  if (fromEnv) return fromEnv
+  const row = await env.DB.prepare("SELECT value FROM meta WHERE key = 'auth_token'").first()
+  return row ? String(row.value || '') : ''
+}
+
+async function tokenOk(request, env) {
+  const expected = await expectedToken(env)
   if (!expected) return false
   const got = String(request.headers.get('x-sync-token') || '')
   if (got.length !== expected.length) return false
@@ -70,7 +81,7 @@ function validOp(op) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!tokenOk(request, env)) return json({ error: 'unauthorized' }, 401)
+  if (!(await tokenOk(request, env))) return json({ error: 'unauthorized' }, 401)
 
   const url = new URL(request.url)
   const bootstrap = url.searchParams.get('bootstrap') === '1'
@@ -87,7 +98,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!tokenOk(request, env)) return json({ error: 'unauthorized' }, 401)
+  if (!(await tokenOk(request, env))) return json({ error: 'unauthorized' }, 401)
 
   const body = await request.json().catch(() => null)
   if (!body || !Array.isArray(body.ops)) return json({ error: 'bad_request' }, 400)

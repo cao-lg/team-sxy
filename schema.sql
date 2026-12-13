@@ -19,3 +19,8 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 
 INSERT OR IGNORE INTO meta (key, value) VALUES ('seq', 0);
+
+-- 可选：没有 Pages 环境变量写权限时，同步口令可存于 meta.auth_token
+-- INSERT INTO meta (key, value) VALUES ('auth_token', '<令牌>')
+--   ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+
