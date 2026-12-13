@@ -155,7 +155,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Check, Refresh, View, Hide, Delete, Download, RefreshRight, Plus, Lock } from '@element-plus/icons-vue'
-import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES, exportAllTables, restoreAllTables } from '@/db'
+import { db, DEFAULT_WEIGHTS, DIMENSIONS, ROLES, exportAllTables, restoreAllTables, saveSetting } from '@/db'
 import { useAuthStore } from '@/stores/auth'
 import { logAudit } from '@/stores/auth'
 import { useDataStore } from '@/stores/data'
@@ -179,7 +179,7 @@ function setWeight(name, value) {
 }
 async function saveWeights() {
   if (sum.value !== 100) return ElMessage.error('权重总和必须为 100')
-  await db.settings.put({ key: 'scoring_weights', value: { ...weights } })
+  await saveSetting('scoring_weights', { ...weights })
   // 权重变更后立即按新权重重算存量年度总评，避免页面与明细不一致。
   await repairAssessmentData()
   await dataStore.loadAssessments()
@@ -207,11 +207,11 @@ async function loadSync() {
   tokenInput.value = tokenRec?.value?.masked ? '••••••••' : ''
 }
 async function saveSync() {
-  await db.settings.put({ key: 'perf_sync_config', value: { mode: syncMode.value, api: { ...api } } })
+  await saveSetting('perf_sync_config', { mode: syncMode.value, api: { ...api } })
   if (tokenInput.value && tokenInput.value !== '••••••••') {
     // 简易 mask + 真生产请换 crypto-js AES-GCM
     const cipher = btoa(tokenInput.value)
-    await db.settings.put({ key: 'api_token', value: { cipher, masked: true, savedAt: Date.now() } })
+    await saveSetting('api_token', { cipher, masked: true, savedAt: Date.now() })
     tokenInput.value = '••••••••'
     tokenVisible.value = false
   }
@@ -269,7 +269,7 @@ function scheduleAuto() {
   }
 }
 watch([autoBackup, backupInterval], async () => {
-  await db.settings.put({ key: 'auto_backup', value: { enabled: autoBackup.value, intervalMinutes: backupInterval.value } })
+  await saveSetting('auto_backup', { enabled: autoBackup.value, intervalMinutes: backupInterval.value })
   scheduleAuto()
 })
 

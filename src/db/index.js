@@ -81,6 +81,13 @@ export async function exportAllTables() {
   return out
 }
 
+/** 设置项按 key upsert：settings.key 是唯一索引，直接 put 缺主键会在第二次保存时报 ConstraintError。 */
+export async function saveSetting(key, value) {
+  const existing = await db.settings.where('key').equals(key).first()
+  if (existing?.id != null) return db.settings.update(existing.id, { key, value })
+  return db.settings.add({ key, value })
+}
+
 export async function restoreAllTables(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new Error('备份格式无效：顶层必须是表名到记录数组的对象')
