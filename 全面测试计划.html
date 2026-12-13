@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教师团队发展管理系统 · 深度测试计划 V4</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #172033;
+    --muted: #5f6b7d;
+    --rule: #dfe6ef;
+    --accent: #1d4ed8;
+    --accent-2: #0f766e;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --warning: #92400e;
+    --warning-bg: #fffbeb;
+    --success: #166534;
+    --success-bg: #f0fdf4;
+    --code-bg: #eef2ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+    font-size: 14px; line-height: 1.72;
+  }
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 28px 72px; }
+  header.cover {
+    background: linear-gradient(135deg, #172554 0%, #1d4ed8 62%, #0f766e 130%);
+    color: #fff; border-radius: 18px; padding: 42px 46px; margin-bottom: 22px;
+    box-shadow: 0 18px 45px rgba(29,78,216,.18);
+  }
+  header.cover .eyebrow { font-size: 12px; letter-spacing: .18em; opacity: .78; }
+  header.cover h1 { margin: 8px 0 8px; font-size: 34px; line-height: 1.3; letter-spacing: .02em; }
+  header.cover .subtitle { font-size: 16px; opacity: .9; margin: 0; }
+  .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+  .meta-item { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 10px 14px; }
+  .meta-item span { display: block; font-size: 11px; opacity: .7; }
+  .meta-item b { display: block; font-size: 13px; margin-top: 2px; }
+  nav.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; margin-bottom: 22px; }
+  nav.toc strong { color: var(--accent); }
+  nav.toc a { color: var(--muted); text-decoration: none; margin-right: 16px; white-space: nowrap; font-size: 13px; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  section.chapter { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 26px 30px; margin: 20px 0; box-shadow: 0 4px 16px rgba(23,32,51,.035); }
+  h2 { font-size: 23px; line-height: 1.4; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 2px solid var(--accent); color: var(--accent); }
+  h3 { font-size: 17px; margin: 26px 0 10px; color: var(--ink); }
+  h4 { font-size: 14px; margin: 18px 0 8px; color: var(--accent-2); }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { background: var(--code-bg); color: #3730a3; border-radius: 4px; padding: 1px 5px; font-family: Consolas, "SFMono-Regular", monospace; font-size: .9em; overflow-wrap: anywhere; }
+  pre { background: #0f172a; color: #dbeafe; padding: 16px 18px; border-radius: 10px; overflow: auto; font-size: 12.5px; line-height: 1.65; }
+  pre code { background: none; color: inherit; padding: 0; }
+  .callout { border-left: 4px solid var(--accent); background: #eff6ff; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .callout.danger { border-color: var(--danger); background: var(--danger-bg); }
+  .callout.warning { border-color: #d97706; background: var(--warning-bg); }
+  .callout.success { border-color: var(--success); background: var(--success-bg); }
+  .callout b { display: block; margin-bottom: 3px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .stat b { display: block; color: var(--accent); font-size: 22px; line-height: 1.25; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .table-wrap { overflow-x: auto; overflow-y: auto; max-height: 680px; border: 1px solid var(--rule); border-radius: 9px; margin: 10px 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.6; }
+  thead { position: sticky; top: 0; z-index: 2; }
+  th { background: #eaf0f8; color: #263449; text-align: left; font-weight: 700; padding: 9px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid #e8edf3; vertical-align: top; }
+  tbody tr:nth-child(even) { background: #fbfcfe; }
+  tbody tr:hover { background: #f3f7ff; }
+  td.id { font-family: Consolas, monospace; color: #526077; white-space: nowrap; font-size: 11.5px; }
+  td.pri { white-space: nowrap; }
+  .badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 10.5px; font-weight: 700; line-height: 1.7; }
+  .p0 { background: #fee2e2; color: #991b1b; }
+  .p1 { background: #fef3c7; color: #92400e; }
+  .p2 { background: #dbeafe; color: #1e40af; }
+  .p3 { background: #f1f5f9; color: #475569; }
+  .status { display: inline-block; border: 1px solid var(--rule); border-radius: 4px; padding: 0 6px; color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+  .risk-high { color: var(--danger); font-weight: 700; }
+  .risk-mid { color: var(--warning); font-weight: 700; }
+  .ok { color: var(--success); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .flow { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .flow .node { flex: 1 1 150px; background: var(--surface-2); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+  .flow .node b { display: block; color: var(--accent); margin-bottom: 3px; }
+  .flow .arrow { align-self: center; color: var(--muted); font-weight: 700; }
+  .formula { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px 14px; margin: 8px 0; font-family: Consolas, monospace; font-size: 12.5px; overflow-x: auto; }
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li:before { content: "□"; color: var(--accent); font-weight: 700; margin-right: 8px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .toc-columns { columns: 2; column-gap: 32px; }
+  @media (max-width: 900px) {
+    .page { padding: 16px; }
+    header.cover { padding: 28px 24px; }
+    header.cover h1 { font-size: 26px; }
+    .meta-grid, .grid-3 { grid-template-columns: 1fr 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+    section.chapter { padding: 20px 16px; }
+    .toc-columns { columns: 1; }
+  }
+  @media (max-width: 600px) { .meta-grid, .grid-3 { grid-template-columns: 1fr; } }
+  @media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: #fff; font-size: 10px; }
+    .page { max-width: none; padding: 0; }
+    header.cover { box-shadow: none; border-radius: 0; padding: 24px; }
+    nav.toc { display: none; }
+    section.chapter { box-shadow: none; border: 0; border-radius: 0; padding: 0; margin: 0 0 16px; break-before: page; }
+    section.chapter:first-of-type { break-before: auto; }
+    h2 { font-size: 17px; }
+    h3 { font-size: 13px; break-after: avoid; }
+    .table-wrap { max-height: none; overflow: visible; border-radius: 0; }
+    thead { position: static; }
+    table { font-size: 8.5px; }
+    th, td { padding: 4px 5px; }
+    tr { break-inside: avoid; }
+    .callout, .stat, .flow .node { break-inside: avoid; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="eyebrow">DATA FLOW · CALCULATION · DEEP REGRESSION</div>
+  <h1>全面测试计划 · V4 深度数据版</h1>
+  <p class="subtitle">国家级职业教育教师创新团队成员考核系统｜数据流转、计算口径、状态副作用与恢复能力</p>
+  <div class="meta-grid">
+    <div class="meta-item"><span>编制日期</span><b>2026-12-13</b></div>
+    <div class="meta-item"><span>代码基线</span><b>6bd124d</b></div>
+    <div class="meta-item"><span>技术架构</span><b>Vue 3 + Dexie / IndexedDB</b></div>
+    <div class="meta-item"><span>文档性质</span><b>待执行测试计划，非通过报告</b></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <strong>快速导航：</strong>
+  <div class="toc-columns" style="margin-top:8px">
+    <a href="#s1">1. 测试目标与原则</a>
+    <a href="#s2">2. 数据模型与真源</a>
+    <a href="#s3">3. 黄金测试数据集</a>
+    <a href="#s4">4. 计算公式与边界</a>
+    <a href="#s5">5. 团队与迁移用例</a>
+    <a href="#s6">6. Excel / 导入用例</a>
+    <a href="#s7">7. 聚合与考核用例</a>
+    <a href="#s8">8. 看板计算用例</a>
+    <a href="#s9">9. 规划审批与成员用例</a>
+    <a href="#s10">10. 任务 / 设置 / 审计</a>
+    <a href="#s11">11. 备份恢复用例</a>
+    <a href="#s12">12. 权限 / 并发 / 性能</a>
+    <a href="#s13">13. 静态审查风险清单</a>
+    <a href="#s14">14. 执行、对账与门禁</a>
+  </div>
+</nav>
+
+<!-- 1 -->
+<section class="chapter" id="s1">
+  <h2>1. 测试目标与原则</h2>
+
+  <div class="grid-3">
+    <div class="stat"><b>可复算</b><span>每个分数都给出输入、公式、舍入规则和精确预期值</span></div>
+    <div class="stat"><b>可对账</b><span>Excel 行数、pending、perf、assessment、看板之间可逐级核对</span></div>
+    <div class="stat"><b>可恢复</b><span>任何破坏性测试前先备份，测试后验证备份能完整恢复登录与业务数据</span></div>
+  </div>
+
+  <h3>1.1 本计划回答的核心问题</h3>
+  <ol>
+    <li><b>人是否正确：</b>教师档案、规划筛选、考核筛选、看板下拉、Excel 导入是否使用同一团队口径。</li>
+    <li><b>数是否正确：</b>原始绩效分是否被正确解析、归类、去重、聚合，并写入正确的教师、年度、维度。</li>
+    <li><b>分是否正确：</b>完成率、个人绩效阶梯分、团队贡献分、年度总评、雷达图、排名是否使用同一口径。</li>
+    <li><b>状态是否一致：</b>规划提交、撤回、两级审批、驳回、成员入离队是否同时更新审批单和业务表。</li>
+    <li><b>数据是否可恢复：</b>一键导出、自动备份、恢复、跨浏览器迁移是否覆盖全部关键表，尤其是 users。</li>
+    <li><b>异常是否安全：</b>重复导入、跨年度导入、缺目标、非法数值、部分备份、并发审批时是否产生脏数据或静默丢失。</li>
+  </ol>
+
+  <h3>1.2 优先级定义</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>级别</th><th>定义</th><th>典型场景</th><th>发布要求</th></tr></thead>
+      <tbody>
+        <tr><td class="pri"><span class="badge p0">P0</span></td><td>导致无法登录、数据丢失、错写教师/年度、核心分数错误、备份不可恢复</td><td>重复导入失败、跨年度数据失效、总评不更新、恢复后 users 丢失</td><td>必须 100% 执行并关闭</td></tr>
+        <tr><td class="pri"><span class="badge p1">P1</span></td><td>核心流程可用但结果明显不合理，或有明确绕过/脏数据</td><td>审批驳回后状态卡住、已审规划可改、导出缺表头、看板含离队数据</td><td>上线前关闭或书面接受</td></tr>
+        <tr><td class="pri"><span class="badge p2">P2</span></td><td>特定边界、易用性、展示一致性问题</td><td>到期日当天、空状态、时间戳格式、部分提示不精确</td><td>排期修复</td></tr>
+        <tr><td class="pri"><span class="badge p3">P3</span></td><td>兼容性、体验、文案与性能优化建议</td><td>窄屏布局、浏览器差异、大包加载速度</td><td>按版本计划处理</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout danger">
+    <b>测试数据隔离要求</b>
+    系统数据库名固定为 <code>TeamDatabase</code>。自动化优先使用全新 Chromium 用户目录；手工测试使用独立浏览器配置或测试账号。禁止在唯一真实 IndexedDB 上直接执行“清库、重复导入、恢复部分备份、并发审批”等破坏性用例。开始前记录 14 张业务表行数并导出一份完整 JSON。
+  </div>
+
+  <h3>1.3 三层测试分工</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>层级</th><th>对象</th><th>主要断言</th><th>建议工具 / 现有资产</th></tr></thead>
+      <tbody>
+        <tr><td>L1 纯函数</td><td>字段别名、状态过滤、年度解析、维度匹配、完成率与阶梯分</td><td>输入 → 输出精确相等；不依赖 Dexie</td><td>Vitest 或现有 <code>tests/logic.spec.mjs</code> + vite-node</td></tr>
+        <tr><td>L2 数据集成</td><td>createImportBatch、commitConfirmed、writeToAssessments、restoreAllTables、审批副作用</td><td>表行数、主键、外键、字段值、事务回滚、跨表一致性</td><td>Fake IndexedDB / Chromium 页面内动态 import + Dexie</td></tr>
+        <tr><td>L3 端到端</td><td>登录、上传、确认、考核页、看板、审批、备份、导出</td><td>操作成功 + 页面文本/图表 option + 下载文件 + DB 二次读取</td><td>Puppeteer / 现有 <code>tests/*.cjs</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="chapter" id="s2">
+  <h2>2. 数据模型、流转与唯一真源</h2>
+
+  <h3>2.1 核心数据流</h3>
+  <div class="flow">
+    <div class="node"><b>学校 Excel</b>全院绩效行、工号、姓名、状态、日期、类别、分数</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>解析 / 过滤</b>字段适配、状态过滤、年度推断、维度匹配、团队过滤</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>批次与待确认</b>importBatches + pendingRecords，管理员改维度/分数/决定</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>perfRecords</b>确认后的原始绩效，active 标记，bizKey 去重</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>assessments</b>按教师 + 年度 + 维度聚合，关联 plans.expectedTarget</div>
+    <div class="arrow">→</div>
+    <div class="node"><b>页面消费</b>考核汇总/明细、Dashboard 雷达/趋势/分布/排名、Excel 台账</div>
+  </div>
+
+  <h3>2.2 关键表关系与对账键</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>表</th><th>关键字段</th><th>关系 / 唯一键</th><th>测试关注点</th></tr></thead>
+      <tbody>
+        <tr><td><code>teachers</code></td><td>id、name、code、role</td><td>id 是 plans / assessments / approvals.targetId 的主要关联键</td><td>清理非团队时不得误删现有成员；code 只能辅助匹配，不能制造重复教师</td></tr>
+        <tr><td><code>plans</code></td><td>teacherId、year、dimension、expectedTarget、status</td><td>业务期望键：teacherId + year + dimension</td><td>目标分是完成率分母；状态影响提交、审批和可编辑性</td></tr>
+        <tr><td><code>assessments</code></td><td>teacherId、year、dimension、actualAchievement、completionRate、overallTotal</td><td>业务期望键同上；Dexie 未建联合唯一索引</td><td>重复行、孤儿 teacherId、年度总评字段不一致是重点</td></tr>
+        <tr><td><code>importBatches</code></td><td>totalCount、acceptedCount、rejectedCount、invalidCount、nonTeamSkipped、status</td><td>一次上传一行</td><td>批次统计必须与 pendingRecords 实际行数和 decision 分布对账</td></tr>
+        <tr><td><code>pendingRecords</code></td><td>batchId、bizKey、decision、dimension、score</td><td>batchId → importBatches.id</td><td>确认前可改；confirm / reject / skip 数量之和必须等于批次接收数</td></tr>
+        <tr><td><code>perfRecords</code></td><td>bizKey、teacherCode、year、dimension、score、active</td><td><code>&amp;bizKey</code> 全表唯一，包括 inactive 历史行</td><td>重复导入、active 切换、跨批次去重和唯一约束冲突</td></tr>
+        <tr><td><code>approvals</code></td><td>type、node、status、targetId、deciderId、comment</td><td>targetId 多态：plan.id 或 teacher.id</td><td>审批状态与业务副作用必须同时成功；两级节点不能覆盖历史</td></tr>
+        <tr><td><code>members_change_logs</code></td><td>teacherId、changeType、from、to</td><td>teacherId → teachers.id</td><td>只有最终通过才写日志；from/to 必须是变更前后真实角色</td></tr>
+        <tr><td><code>users</code></td><td>username、code、role、password</td><td>username 查询；code 有唯一索引</td><td>恢复后仍可登录；users 不在备份外</td></tr>
+        <tr><td><code>settings</code></td><td>key、value</td><td>key 唯一：scoring_weights、auto_backup 等</td><td>权重是否真正参与计算；自动备份配置能否恢复</td></tr>
+        <tr><td><code>audit_logs</code></td><td>action、actor、targetId、createdAt</td><td>只追加</td><td>关键动作可追踪；30ms 节流是否导致连续操作丢日志</td></tr>
+        <tr><td><code>backups</code></td><td>createdAt、size、data</td><td>保存完整业务表快照</td><td>backups 表自身不在 14 表导出范围内；恢复时是否保留备份历史需明确</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.3 团队人员口径</h3>
+  <p>当前代码以 <code>TEACHER_NAMES</code> 的 20 人为硬编码团队名单，<code>TEACHER_CODES</code> 提供其中 16 人的教工号；<code>isTeamTeacher({name, code})</code> 同时接受姓名或工号命中。</p>
+  <div class="callout warning">
+    <b>必须验证的口径冲突</b>
+    “团队名单常量”与“成员审批动态入队/离队”可能冲突：新成员若不在常量中，下次启动 <code>ensureTeachersSynced()</code> 可能将其删除；离队成员若仍在常量中，又可能被 Teachers 档案查询重新显示。测试不能只看页面下拉人数，还要验证重启、审批、备份恢复后的最终状态。
+  </div>
+
+  <h3>2.4 全局对账不变量</h3>
+  <ol>
+    <li><b>批次行数：</b><code>totalCount = acceptedCount + rejectedCount + invalidCount</code>。其中当前实现的 rejectedCount 包含“学校驳回 + 非团队过滤”，missingYear 只是补当前年度，不算无效行。</li>
+    <li><b>待确认决定：</b><code>pending + confirm + reject + skip = acceptedCount</code>；已确认写入数不得超过 confirm 数。</li>
+    <li><b>绩效聚合：</b>无手工改动、无重复记录时，同一 <code>teacherId + year + dimension</code> 的 <code>Σ perfRecords.score</code> 应等于对应 <code>assessments.actualAchievement</code>。</li>
+    <li><b>维度拆分：</b><code>selfScore + teamScore ≈ actualAchievement</code>，允许至多 0.1 的舍入误差。</li>
+    <li><b>年度汇总：</b>同一教师同一年 7 个维度应只有一致的 personalPerfScore、teamContribScore、overallTotal；汇总页不得因遍历顺序得到不同结果。</li>
+    <li><b>看板一致：</b>在相同年度、教师范围和重复数据处理规则下，看板均值、分布、排名必须能由 assessments 明细重新计算得到。</li>
+    <li><b>备份一致：</b>恢复后 14 张表的主键与内容应与备份文件逐表一致，users 可登录，settings 与 approvals 不丢失。</li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section class="chapter" id="s3">
+  <h2>3. 黄金测试数据集（Golden Dataset）</h2>
+  <p>以下数据只写入独立测试库。Id 为示例，自动化应先读取实际 id，再用 id 建立关联，不能假设自增 id 永远为 1、2。</p>
+
+  <h3>3.1 教师与规划</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>对象</th><th>name</th><th>code</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td>赵莉</td><td>10431</td><td>团队成员，code 与 name 均可匹配</td></tr>
+        <tr><td>T2</td><td>刘电威</td><td>空</td><td>团队成员，仅能按 name 匹配；2025 年无 D2 规划目标</td></tr>
+        <tr><td>OUT</td><td>林佳林</td><td>12070</td><td>Excel 中存在，但不属于团队，必须被过滤</td></tr>
+        <tr><td>CODE-CONFLICT</td><td>赵莉（或错名）</td><td>10432</td><td>验证 code 优先于 name 时是否会错配左锋</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><b>T1 的 2025 年规划：</b>七个维度 expectedTarget 均为 10，总目标 70。D1～D7 依次为专业建设、课程与教学改革、教材建设、职业技能竞赛、科研及社会服务、个人培训、其他规划。</p>
+  <p><b>T1 的 2025 年初始考核：</b>七个维度 actualAchievement 均为 8、completionRate 均为 80；每条记录 personalPerfScore=100、teamContribScore=80、overallTotal=94。其他教师、其他年度 assessments 暂清空，以保证看板预期唯一。</p>
+  <p><b>T2：</b>2025 年 D2 不建 plan，用于验证 expectedTarget=0；无初始 assessment。</p>
+
+  <h3>3.2 Excel 黄金批次 B-GOLD</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>行</th><th>工号</th><th>姓名</th><th>年度/日期</th><th>状态</th><th>类别 / 项目</th><th>分数</th><th>预期</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>10431</td><td>赵莉</td><td>2025</td><td>学校通过</td><td>实训基地建设</td><td>6.5</td><td>接收；D1；专业建设</td></tr>
+        <tr><td>R2</td><td>10431</td><td>赵莉</td><td>2025</td><td>空</td><td>专业群建设项目</td><td>5.5</td><td>接收；D1；与 R1 聚合为 12</td></tr>
+        <tr><td>R3</td><td>空</td><td>刘电威</td><td>2025</td><td>学校通过</td><td>课程思政</td><td>8</td><td>接收；D2；按姓名匹配 T2</td></tr>
+        <tr><td>R4</td><td>12070</td><td>林佳林</td><td>2025</td><td>学校通过</td><td>发表论文</td><td>99</td><td>解析成功，但非团队被过滤</td></tr>
+        <tr><td>R5</td><td>10431</td><td>赵莉</td><td>2025</td><td>学校驳回</td><td>教材建设</td><td>100</td><td>解析阶段排除</td></tr>
+        <tr><td>R6</td><td>空</td><td>空</td><td>2025</td><td>学校通过</td><td>任意</td><td>1</td><td>invalid，缺少教师标识</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.3 B-GOLD 精确对账预期</h3>
+  <div class="formula">
+    totalCount=6<br>
+    parsed.records=4（R1、R2、R3、R4）；parse rejected=1（R5）；invalid=1（R6）<br>
+    teamRecords=3；nonTeamSkipped=1（R4）<br>
+    acceptedCount=3；rejectedCount=2（R4 + R5）；invalidCount=1<br>
+    恒等式：6 = 3 + 2 + 1；pendingRecords 初始 pending=3
+  </div>
+
+  <h3>3.4 全部确认后的精确结果</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>对象</th><th>字段</th><th>预期值</th><th>计算依据</th></tr></thead>
+      <tbody>
+        <tr><td>T1 / 2025 / D1</td><td>actualAchievement / totalScore</td><td><b>12</b></td><td>6.5 + 5.5，四舍五入至 1 位小数</td></tr>
+        <tr><td>T1 / 2025 / D1</td><td>expectedTarget</td><td><b>10</b></td><td>优先保留旧 assessment 的目标；新建时取 plan</td></tr>
+        <tr><td>T1 / 2025 / D1</td><td>completionRate</td><td><b>100</b></td><td>min(100, round(12/10×100))，原始率 120% 被封顶</td></tr>
+        <tr><td>T1 / 2025 / D1</td><td>selfScore / teamScore</td><td><b>8.4 / 3.6</b></td><td>12×70% / 12×30%</td></tr>
+        <tr><td>T1 / 2025 / D2～D7</td><td>actualAchievement / completionRate</td><td><b>8 / 80</b></td><td>本批次没有这些维度的绩效，不应被改动</td></tr>
+        <tr><td>T1 / 2025 / 全部 7 行</td><td>personalPerfScore / teamContribScore / overallTotal</td><td>取决于旧值与实现；当前写入函数不主动重算</td><td>这是专项断言：不得把“未重算”误判为“年度总评已自动更新”</td></tr>
+        <tr><td>T2 / 2025 / D2</td><td>actualAchievement / expectedTarget / completionRate</td><td><b>8 / 0 / 0</b></td><td>无规划目标时分母为 0，当前实现完成率归 0</td></tr>
+        <tr><td>T2 / 2025 / D2</td><td>selfScore / teamScore</td><td><b>5.6 / 2.4</b></td><td>8×70% / 8×30%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="chapter" id="s4">
+  <h2>4. 计算公式、舍入与边界（评审基准）</h2>
+
+  <h3>4.1 绩效聚合与完成率</h3>
+  <div class="formula">
+    bucket.score = Σ record.score（同 teacherId + year + dimension，仅 active 且有 dimension）<br>
+    score = round1(bucket.score)<br>
+    expectedTarget = plan.expectedTarget（新考核）或 oldAssessment.expectedTarget（更新考核）<br>
+    completionRate = expectedTarget &gt; 0<br>
+    &nbsp;&nbsp;? min(100, round(score / expectedTarget × 100))<br>
+    &nbsp;&nbsp;: 0<br>
+    selfScore = round1(score × 0.7)<br>
+    teamScore = round1(score × 0.3)<br>
+    totalScore = score
+  </div>
+  <p class="small">round1 表示四舍五入到 1 位小数；完成率为整数。导入聚合的完成率会封顶 100，但手工考核弹窗的 recalculate 不封顶，两者必须分别测试。</p>
+
+  <h3>4.2 年度整体完成率与个人绩效阶梯</h3>
+  <div class="formula">
+    overallCompletionRate = round(Σ actualAchievement / Σ expectedTarget × 100)，目标合计为 0 时返回 0<br><br>
+    personalPerfScore =<br>
+    &nbsp;&nbsp;100&nbsp; if rate ≥ 80<br>
+    &nbsp;&nbsp;80&nbsp;&nbsp; if 60 ≤ rate &lt; 80<br>
+    &nbsp;&nbsp;60&nbsp;&nbsp; if 40 ≤ rate &lt; 60<br>
+    &nbsp;&nbsp;0&nbsp;&nbsp;&nbsp; if rate &lt; 40<br><br>
+    overallTotal = round1(personalPerfScore × 0.7 + teamContribScore × 0.3)
+  </div>
+
+  <h3>4.3 必测精确边界</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>输入：总目标 / 总实际</th><th>整体率（四舍五入后）</th><th>个人绩效分</th><th>团队贡献分</th><th>年度总评</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>1000 / 800</td><td>80</td><td>100</td><td>80</td><td>94</td><td>80% 包含在 100 分档</td></tr>
+        <tr><td>1000 / 799</td><td>80</td><td>100</td><td>80</td><td>94</td><td><b>先四舍五入到 80</b>，因此 79.9% 也进入 100 分档，需确认是否符合业务预期</td></tr>
+        <tr><td>1000 / 794</td><td>79</td><td>80</td><td>90</td><td>83</td><td>低于 80 进入 80 分档</td></tr>
+        <tr><td>1000 / 600</td><td>60</td><td>80</td><td>80</td><td>80</td><td>60% 包含在 80 分档</td></tr>
+        <tr><td>1000 / 599</td><td>60</td><td>80</td><td>80</td><td>80</td><td>59.9% 四舍五入为 60，仍进入 80 分档</td></tr>
+        <tr><td>1000 / 594</td><td>59</td><td>60</td><td>80</td><td>66</td><td>低于 60 进入 60 分档</td></tr>
+        <tr><td>1000 / 400</td><td>40</td><td>60</td><td>80</td><td>66</td><td>40% 包含在 60 分档</td></tr>
+        <tr><td>1000 / 399</td><td>40</td><td>60</td><td>80</td><td>66</td><td>39.9% 四舍五入为 40，仍进入 60 分档</td></tr>
+        <tr><td>1000 / 394</td><td>39</td><td>0</td><td>80</td><td>24</td><td>低于 40 为 0 分；总评不为 0，因为团队贡献仍占 30%</td></tr>
+        <tr><td>0 / 任意</td><td>0</td><td>0</td><td>0</td><td>0</td><td>分母为 0 的保护分支</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warning">
+    <b>权重设置的口径待确认</b>
+    AdminSettings 可保存“七维度权重总和=100”，但当前年度总评公式固定为个人绩效 70% + 团队贡献 30%，未读取 <code>scoring_weights</code>；七维度权重也未参与 assessment 或 Dashboard 汇总。必须验证“保存权重”是否应影响计算。如果业务要求权重生效，则当前实现应视为 P0/P1 缺陷，而不是测试预期。
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="chapter" id="s5">
+  <h2>5. 团队口径、初始化与数据迁移用例</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作 / 输入</th><th>精确预期与断言</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">TEAM-01</td><td class="pri"><span class="badge p0">P0</span></td><td>全新浏览器启动，等待 seed 完成</td><td>teachers=20；taskBooks=7；plans=420；assessments=280；users=3；perfMappings 与 <code>DEFAULT_MAPPINGS</code> 实际条数一致（当前源码为 23 条，旧文案“25 条”需校正）</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-02</td><td class="pri"><span class="badge p1">P1</span></td><td>检查 20 人姓名、code 映射及重复性</td><td>name 无重复；非空 code 无重复；16 人有 code，刘电威、王建林、徐庆佳、林良彬为空；赵莉=10431、郑延=12210、陈萌梦=11839</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-03</td><td class="pri"><span class="badge p0">P0</span></td><td>构造 55 名教师：20 名团队 + 35 名 Excel 其他教师，重新加载并执行 ensureTeachersSynced</td><td>删除 35 名非团队；teachers 回到 20；控制台/日志记录 removed 数量；不得清空 plans、assessments、users、approvals</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-04</td><td class="pri"><span class="badge p0">P0</span></td><td>迁移前记录 20 名团队教师 id 及关联 plans；迁移后对比</td><td>团队教师 id 保持不变；plans.teacherId / assessments.teacherId 不成为孤儿；仅补 code，不重复新增同名教师</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-05</td><td class="pri"><span class="badge p0">P0</span></td><td>在非团队教师名下保留 plan / assessment，再执行清理并打开 Planning、Assessment、Dashboard</td><td>期望：孤儿业务数据被明确隔离、清理或标记，不出现在团队统计中。当前风险：只删 teachers，不删关联记录，而部分页面直接遍历全部 plans/assessments</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-06</td><td class="pri"><span class="badge p1">P1</span></td><td>教师 A 审批离队后，检查 activeTeachers、档案页、规划筛选、看板下拉；刷新并重启浏览器</td><td>业务选择器不再出现 A；档案页可查历史及 left 状态；刷新后状态仍为 left；不得因 TEACHER_NAMES 常量又被当成在职</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-07</td><td class="pri"><span class="badge p0">P0</span></td><td>Excel 行 name=赵莉、code=10432（左锋工号）</td><td>系统必须给出身份冲突提示或按明确优先级处理，不得静默把赵莉的分数写到左锋名下；记录 unmatched/conflict</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-08</td><td class="pri"><span class="badge p1">P1</span></td><td>通过入队审批新增一名不在 TEACHER_NAMES 的教师，再刷新</td><td>若业务允许动态新成员，重启后不得被清理；若团队名单固定，则入队入口不应允许名单外人员，并明确提示</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-09</td><td class="pri"><span class="badge p1">P1</span></td><td>检查 Planning、Assessment、PerformanceSync、Dashboard、Teachers 的教师数据源</td><td>统一使用 activeTeachers/isTeamTeacher；不得某个页面仍直接使用 dataStore.teachers 或全量 assessments 造成口径漂移</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">TEAM-10</td><td class="pri"><span class="badge p2">P2</span></td><td>清空 teachers 但保留 plans/assessments 后重启</td><td>不得通过重新 seed 新 id 制造两套孤儿关联；应提示数据异常或执行引用修复</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="chapter" id="s6">
+  <h2>6. Excel 解析、映射、批次与确认用例</h2>
+
+  <h3>6.1 行解析与字段兼容</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>输入</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">PARSE-01</td><td class="pri"><span class="badge p0">P0</span></td><td>表头使用“工号 / 教工号 / JGH”“姓名 / XM”“分数 / FS”“状态 / ZT”</td><td>别名及去空格、大小写归一化后均能取值；同一行多别名时按 FIELD_ALIASES 优先级取第一个非空值</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-02</td><td class="pri"><span class="badge p0">P0</span></td><td>仅有姓名；仅有工号；两者都有</td><td>前两种可解析；两者都有时保留两个字段；都没有时 invalid=1</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-03</td><td class="pri"><span class="badge p1">P1</span></td><td>年度=2025、2025年度、2024-11-30、学年“2024-2025”</td><td>均提取第一个 <code>20\d{2}</code>；“2024-2025”按当前规则取 2024，需确认学年口径是否应取 2025</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-04</td><td class="pri"><span class="badge p1">P1</span></td><td>无年度，但结项日期/立项日期为 2024-11-30</td><td>从日期字段推断 2024；不得错误使用导入日期 2026</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-05</td><td class="pri"><span class="badge p0">P0</span></td><td>无年度且无任何日期</td><td>当前实现补系统当前年度并计 missingYear；页面必须提示“补默认年度”的行数，不能让用户误以为学校原始年度完整</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-06</td><td class="pri"><span class="badge p0">P0</span></td><td>状态分别为学校通过、已审核、空、学校驳回、退回修改、撤销、作废、不通过、删除</td><td>通过类与空状态保留；驳回/退回/撤销/作废/不通过/删除排除；rejectedCount 与排除行数一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-07</td><td class="pri"><span class="badge p1">P1</span></td><td>状态为“待批”“审核中”“学校审核中”</td><td>当前正则不命中驳回词，会当作通过；必须由业务确认“未终审”是否允许写入。若不允许，应只接收明确通过状态</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-08</td><td class="pri"><span class="badge p1">P1</span></td><td>分数=2、0.16、"3.5分"、"1,200"、空、"abc"、-2</td><td>依次得到 2、0.16、3.5、1200、0、0、-2；非法文本归 0 必须在待确认界面可见，负数应按业务规则决定拒绝还是允许冲减</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-09</td><td class="pri"><span class="badge p1">P1</span></td><td>类别=“教材建设”“指导学生参与各类技能竞赛获奖”“横向到账经费”</td><td>精确映射分别为教材建设、职业技能竞赛、科研及社会服务；matchType=exact</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-10</td><td class="pri"><span class="badge p1">P1</span></td><td>未知类别，但项目名含“规划教材”“技能大赛”“横向课题”“实训基地”“教师进修”</td><td>按最长关键词优先命中对应维度，matchType=keyword；suggestDimension 的理由与实际命中词一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-11</td><td class="pri"><span class="badge p0">P0</span></td><td>类别和项目名均无法识别</td><td>dimension 为空、进入待确认；不得静默归入“其他规划”；未选维度的记录不能写入 assessments</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-12</td><td class="pri"><span class="badge p2">P2</span></td><td>参与教师=“张三、张三,李四，王五;赵六”</td><td>分隔、trim、去重；空值返回 []；长度超过 20 的片段按当前规则过滤</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-13</td><td class="pri"><span class="badge p0">P0</span></td><td>两行教师、年度、类别、项目名完全相同，但实际是两个不同项目且无业务 ID</td><td>当前 bizKey 会相同；必须验证是否被错误去重。若学校存在同名项目，应增加行指纹/业务 ID/金额日期等区分字段，不能直接丢分</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">PARSE-14</td><td class="pri"><span class="badge p1">P1</span></td><td>项目名、描述含 emoji、HTML、script、超长文本、公式开头字符</td><td>页面按文本展示，不执行 HTML/脚本；不撑破表格；导出 Excel 时对 = + - @ 开头文本做公式注入防护评估</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>6.2 团队过滤、批次与确认</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作 / 输入</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">IMP-01</td><td class="pri"><span class="badge p0">P0</span></td><td>上传 B-GOLD 六行，不确认，直接查 importBatches / pendingRecords</td><td>严格符合 §3.3：6/3/2/1；pending=3；R4、R5、R6 不进入 pending；批次状态 pending</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-02</td><td class="pri"><span class="badge p0">P0</span></td><td>上传真实商学院 202 行 Excel</td><td>逐行列出接收、学校驳回、缺教师、非团队、缺年度数量；团队只保留 20 人内记录；不得把其他学院/商学院教师追加进 teachers</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-03</td><td class="pri"><span class="badge p0">P0</span></td><td>非团队教师与团队教师同名，或工号属于团队但姓名不同</td><td>身份冲突必须可见并阻止静默错配；匹配优先级和冲突策略与 TEAM-07 一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-04</td><td class="pri"><span class="badge p1">P1</span></td><td>导入一名 code 为空的团队成员记录，姓名完全一致</td><td>可按 name 匹配；若导入同时提供工号，只给该教师补 code，不新增教师</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-05</td><td class="pri"><span class="badge p1">P1</span></td><td>确认前修改某条 pending 的 dimension、score、teacherName/teacherCode</td><td>修改持久化；提交按修改后的维度、分数、教师聚合；原始 rawCategory/itemName 保留可追溯</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-06</td><td class="pri"><span class="badge p1">P1</span></td><td>批量 confirm、reject、skip；再按 decision 筛选</td><td>每条 decision 正确；countByDecision 与列表一致；批量操作只影响当前批次/选中记录，不错改其他批次</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-07</td><td class="pri"><span class="badge p0">P0</span></td><td>只确认 R1，R2 保持 pending，R3 驳回，然后 commitConfirmed</td><td>perfRecords 只写 R1；T1 D1 actual=6.5；R2 之后仍可确认并累加到 12；R3 不写 T2</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-08</td><td class="pri"><span class="badge p0">P0</span></td><td>确认一条 dimension 为空的记录</td><td>应阻止提交并提示补维度；当前实现会静默 continue，需验证 written 数与 UI 反馈，不能显示成功但漏写</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-09</td><td class="pri"><span class="badge p0">P0</span></td><td>同一批次连续点击“确认写入”两次</td><td>第二次不得重复加分或触发唯一约束错误；按钮应有 loading/幂等键；批次状态和日志只记录一次有效提交</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-10</td><td class="pri"><span class="badge p0">P0</span></td><td>同一文件上传为批次 A、B，分别确认；或批次 A 提交后再次提交 A</td><td>期望按 bizKey 幂等更新而非崩溃/重复。当前 <code>&amp;bizKey</code> 包含 inactive 行，重复 bulkAdd 很可能 ConstraintError，需实测并记录</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-11</td><td class="pri"><span class="badge p0">P0</span></td><td>批次 A 含 2024、2025 两个年度；确认后再提交仅 2025 的批次 B</td><td>每个年度只使用本年度有效全量数据；B 不得让 2024 active 失效；不得保留已删除/已驳回记录的旧分数</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">IMP-12</td><td class="pri"><span class="badge p1">P1</span></td><td>上传过程中刷新页面；确认写入中途模拟 IndexedDB 异常</td><td>批次与 pending 要么完整创建要么可重试；perfRecords、syncLogs、assessments 不应半成功；失败后可安全重试</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="chapter" id="s7">
+  <h2>7. 绩效聚合、assessment 写入与年度总评用例</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作 / 输入</th><th>精确预期 / 风险断言</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">AGG-01</td><td class="pri"><span class="badge p0">P0</span></td><td>确认 B-GOLD 中 T1 的 R1+R2</td><td>只生成/更新一个 T1+2025+D1 bucket，score=12、count=2、items 包含两个项目名；不得产生两条 D1 assessment</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-02</td><td class="pri"><span class="badge p0">P0</span></td><td>T1 有 plan expected=10，无旧 assessment；首次写入 score=12</td><td>expectedTarget=10；completionRate=100；actual/total=12；self=8.4；team=3.6</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-03</td><td class="pri"><span class="badge p0">P0</span></td><td>T2 无 plan、无旧 assessment，score=8</td><td>expectedTarget=0；completionRate=0；不得出现 NaN、Infinity、null 或 80% 等猜测值；UI 应提示“未设目标”</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-04</td><td class="pri"><span class="badge p0">P0</span></td><td>旧 assessment expected=10，plan 已改为 20；再次导入 score=12</td><td>明确到底以 plan 还是旧 assessment 为分母。当前实现优先旧值 10，因此 rate=100；若业务期望跟随 plan，应判缺陷并统一来源</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-05</td><td class="pri"><span class="badge p1">P1</span></td><td>score=12、expected=10；score=9、expected=10；score=0</td><td>导入率分别封顶 100、90、0；round 行为与 §4.1 一致；不得出现 120%</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-06</td><td class="pri"><span class="badge p0">P0</span></td><td>导入前记录 T1 七维 assessment；导入只含 D1</td><td>D1 更新，D2～D7 保持不变；但这只是“局部更新”预期。若本次 Excel 是全年全量快照，则 D2～D7 的旧分数应清零或标记失效，两种业务模式必须明确</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-07</td><td class="pri"><span class="badge p0">P0</span></td><td>同一教师 D2 原 actual=8，新全量 Excel 不再包含 D2；提交新批次</td><td>不得继续显示旧 8 分当作本年度新绩效；应按“全量替换”或“增量合并”的明确策略处理并留审计。当前只更新有 bucket 的维度，存在旧分残留风险</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-08</td><td class="pri"><span class="badge p0">P0</span></td><td>先提交 2024 数据，再提交仅 2025 的新批次；检查 active 与 2024 assessment</td><td>2024 perfRecords 不得因 2025 批次被错误停用；若被停用，2024 assessment 也应同步重算或明确归档。当前实现会将所有 active 记录置 false，且只重算当前年度</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-09</td><td class="pri"><span class="badge p0">P0</span></td><td>导入后立即检查 personalPerfScore、teamContribScore、overallTotal 和考核汇总页</td><td>若业务要求自动总评，应按所有维度最新 actual/expected 重算并同步该教师该年全部行；当前 writeToAssessments 不写这三个字段，新行可能为空、旧行保留旧总评</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-10</td><td class="pri"><span class="badge p1">P1</span></td><td>同一教师同一年同一维度存在两条 assessment（手工新增 + 导入）</td><td>期望按联合键更新而非再新增；当前无联合唯一约束，writeToAssessments 的 Map 可能只保留最后一个旧记录，另一条仍参与页面/看板</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-11</td><td class="pri"><span class="badge p1">P1</span></td><td>findTeacher 先按 code 匹配，再按 name；构造 code 失效但 name 正确、code 正确但 name 错误两类数据</td><td>匹配结果、冲突提示与 TEAM-07 一致；不得因教师改过姓名而重复建档；教师 id 必须来自真实团队记录</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-12</td><td class="pri"><span class="badge p1">P1</span></td><td>构造 unmatched、pending（无 dimension）记录并提交</td><td>返回结果必须包含 unmatched/pending 数量及原因，UI 不得只显示“写入成功”；这些记录不能进入聚合</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">AGG-13</td><td class="pri"><span class="badge p2">P2</span></td><td>同一维度有 5 个项目，检查 actualText</td><td>只拼接前 3 个 itemName，以“；”分隔；分数仍为全部项目之和，不能因描述截断而漏加后 2 项</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-01</td><td class="pri"><span class="badge p0">P0</span></td><td>按 §4.3 逐组构造总目标/总实际，在编辑一条已有考核时触发重算</td><td>整体率、personalPerfScore、overallTotal 与表中精确值一致；重点验证 80/60/40 边界及四舍五入到整数后再分档</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-02</td><td class="pri"><span class="badge p0">P0</span></td><td>编辑 T1 的 D1：预期 10、实际 12，其他六维各 8；团队贡献 80</td><td>整体率=round((12+48)/70×100)=86；personal=100；overall=94；同维度旧值不能再被重复加入</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-03</td><td class="pri"><span class="badge p0">P0</span></td><td>新增 T1 的另一条 D1（同教师/年/维度），输入预期 10、实际 10，观察年度整体完成率</td><td>期望只计算一次 D1，且阻止重复联合键。当前新增模式可能先加表单值，再累加包括同维度在内的全部已有记录，造成重复计算</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-04</td><td class="pri"><span class="badge p0">P0</span></td><td>编辑一条 personalPerfScore=0、teamContribScore=0、overallTotal=0 的记录，不修改直接保存</td><td>0 是合法值，不得被 <code>|| 默认值</code> 替换。当前 handleEdit 会把 personal 0 改为 100、team 0 改为 80，需实测</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-05</td><td class="pri"><span class="badge p1">P1</span></td><td>实际得分 12、目标 10；手工完成率输入 120%；再改为 150%</td><td>actual=12 时 recalculate 得 120（手工不封顶）；由 rate 反算 actual 时分别为 12、15；保存值与界面一致，并确认是否应限制到 100/200</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-06</td><td class="pri"><span class="badge p1">P1</span></td><td>切换教师、年度、维度后直接点确定；切换后只观察“整体完成率”</td><td>切换后立即按新教师/年/维度重算，不能沿用旧教师的 personal/overall；提交时也必须以最终表单重新计算</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-07</td><td class="pri"><span class="badge p0">P0</span></td><td>同一教师 7 条 assessment 的 overallTotal 分别为 90、91、92，打开汇总页</td><td>期望年度总评唯一且明确；当前 summaryData 按遍历顺序采用最后一个 truthy 值，可能显示 92。应发现“同一年度总评不一致”并提示修复</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-08</td><td class="pri"><span class="badge p1">P1</span></td><td>某条 personalPerfScore=0、teamContribScore=0、overallTotal=0，其他行非 0</td><td>汇总不得用 <code>||</code> 忽略合法 0；应明确采用年度主记录/聚合规则，而不是“最后一个非零值”</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-09</td><td class="pri"><span class="badge p1">P1</span></td><td>修改一个维度的 teamContribScore 并保存，再查其他六维</td><td>年度团队贡献分应同步到该年所有相关行及汇总；若只更新当前行，需定义“维度级团队贡献”与“年度团队贡献”的区别</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SCORE-10</td><td class="pri"><span class="badge p1">P1</span></td><td>AdminSettings 修改七维权重并保存为另一组合法值，再计算总评/导出</td><td>验证权重是否应影响公式。若要求生效，当前固定 70/30 与未读取 scoring_weights 即为缺陷；若权重仅用于展示，应在页面明确说明</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="chapter" id="s8">
+  <h2>8. Dashboard 看板计算与联动用例</h2>
+  <p>以下以 §3 的黄金数据、只保留 T1/T2 的 2025 assessments 为前提。若保留其他教师或其他年度数据，必须先重新计算预期，不能照搬数字。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>检查项 / 操作</th><th>预期值或精确断言</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">DASH-01</td><td class="pri"><span class="badge p1">P1</span></td><td>统计卡片“在职教师数”</td><td>初始 20；1 人离队后 19，并显示“另 1 人已离队”；不得把非团队脏教师或已离队者计入</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-02</td><td class="pri"><span class="badge p0">P0</span></td><td>2025 年度考核平均完成率卡片</td><td>导入 B-GOLD 后共 8 条：T1 为 100 + 6×80=580，T2 D2=0；平均 580/8=<b>72.5%</b>。重复 assessment 行不得无说明地改变分母</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-03</td><td class="pri"><span class="badge p0">P0</span></td><td>团队七维雷达</td><td>D1=100；D2=(80+0)/2=40；D3～D7=80；即 <b>[100,40,80,80,80,80,80]</b>。无记录维度按 0 还是跳过必须有统一说明</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-04</td><td class="pri"><span class="badge p0">P0</span></td><td>个人雷达选择赵莉</td><td><b>[100,80,80,80,80,80,80]</b>；切换刘电威后 D2=0，其余维度无数据，不能把其他教师数据带入</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-05</td><td class="pri"><span class="badge p1">P1</span></td><td>构造 completionRate=102、109、120、-5</td><td>雷达 max 应覆盖正值上限（当前动态 max 至少为最大值+5，且最低 100）；109 不被截平；120 按当前 safeRate 上限 110 处理需确认是否合理；负值不得导致多边形异常</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-06</td><td class="pri"><span class="badge p0">P0</span></td><td>赵莉三年总评趋势，2024/2026 无数据</td><td>2025 取年度总评 94；无数据年份为 null/断点并显示“暂无数据”，不得画成 0 或用 2025 补齐。若同一年多行总评不同，按 SCORE-07 先解决一致性</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-07</td><td class="pri"><span class="badge p0">P0</span></td><td>考核完成状态分布</td><td>≥90%：1 条（100）；60～89%：6 条（80）；&lt;60%：1 条（0）；总计 8。图例和中心百分比按已定义口径计算，不能称为“任务书进度”</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-08</td><td class="pri"><span class="badge p0">P0</span></td><td>年度总评排名</td><td>T1 所有 overall=94 时排名 94；T2 无 overall，回退维度 actual 平均=8；排序 T1&gt;T2，分数单位为“分”，不是完成率</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-09</td><td class="pri"><span class="badge p1">P1</span></td><td>超过 10 名教师有总评，检查排名</td><td>只显示前 10，排序按降序；同分排序稳定；筛选年度后不得保留上一年教师或分数</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-10</td><td class="pri"><span class="badge p1">P1</span></td><td>赵莉各维度完成率柱状图</td><td>与 DASH-04 同为百分比；100% 基准线存在；tooltip 的 actualScore/expectedScore 与 DB 一致；颜色阈值 ≥90 绿、60～89 黄、&lt;60 红</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-11</td><td class="pri"><span class="badge p1">P1</span></td><td>切换年度下拉、教师下拉</td><td>同一年度的统计卡、团队雷达、个人雷达、柱状图、分布、排名同步刷新；教师切换只影响个人图，不得误改年度；快速连续切换无旧数据闪回</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-12</td><td class="pri"><span class="badge p0">P0</span></td><td>保留非团队/孤儿 assessments 后查看团队均值与排名</td><td>看板必须先限定团队教师及有效关联，再聚合；当前雷达、均值、排名直接遍历 assessments，可能显示已清理教师的数据</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-13</td><td class="pri"><span class="badge p1">P1</span></td><td>同一教师/年/维度插入重复 assessment 或年度总评不一致</td><td>看板不得因重复行使均值、人数、排名被重复加权；应按统一去重/年度主记录规则计算，并与考核汇总页一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-14</td><td class="pri"><span class="badge p2">P2</span></td><td>该年无任何 assessment；教师全部离队；目标为 0</td><td>显示空状态/0 人/“未设目标”，不得出现 NaN、Infinity、图表残留上一年数据或浏览器控制台异常</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">DASH-15</td><td class="pri"><span class="badge p3">P3</span></td><td>缩放窗口、切换侧边栏、离开并返回页面</td><td>图表 resize 正常，无宽度 0、重叠、内存泄漏；组件卸载后实例 dispose，无重复初始化警告</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="chapter" id="s9">
+  <h2>9. 规划状态机、审批副作用与成员档案用例</h2>
+
+  <h3>9.1 规划提交 / 撤回 / 审批</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作</th><th>数据库与页面预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">FLOW-01</td><td class="pri"><span class="badge p0">P0</span></td><td>member 提交赵莉 2025 年 D1 规划</td><td>plan.status=pending、submittedAt 有值；新增 1 条 PLAN_REVIEW，node=leader、status=pending、targetId=plan.id、applicantId=教师 id；审计 PLAN_SUBMIT</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-02</td><td class="pri"><span class="badge p0">P0</span></td><td>同一行 2024/2025/2026 均为 draft，一次提交</td><td>生成 3 条独立审批，不能只更新行状态而漏建年度审批；成功提示的年度数量与 DB 一致；审计 detail 含 3 个年度</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-03</td><td class="pri"><span class="badge p1">P1</span></td><td>状态为 pending / approved 的年度再次提交；rejected 年度重新提交</td><td>只有 draft/rejected 可提交；pending/approved 不重复生成审批；rejected 可重新提交且生成新审批，旧审批保留历史</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-04</td><td class="pri"><span class="badge p1">P1</span></td><td>分别由 member、leader、admin 发起提交</td><td>member→leader；leader→admin；admin→admin 的节点规则符合设计；不能出现 leader 提交后仍停在自己节点或普通教师直接送 admin</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-05</td><td class="pri"><span class="badge p0">P0</span></td><td>pending 状态由申请人撤回</td><td>plan.status=draft；对应 pending 审批变为 rejected/撤回语义，comment=申请人主动撤回，decidedAt/deciderId/deciderName 完整；审计 PLAN_RECALL；不能留下 pending 审批角标</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-06</td><td class="pri"><span class="badge p1">P1</span></td><td>同一年度存在多条历史 pending 审批，执行撤回</td><td>所有目标 plan.id 的有效 pending 审批均被关闭；已 approved/rejected 历史不被修改；撤回数量提示与实际一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-07</td><td class="pri"><span class="badge p0">P0</span></td><td>leader 对 node=leader 的 PLAN_REVIEW 点通过</td><td>审批进入 admin 节点，不是最终 approved；plan 仍 pending；node=admin；页面提示进入下一节点；不得提前写 reviewedBy/reviewedAt 为最终通过</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-08</td><td class="pri"><span class="badge p0">P0</span></td><td>admin 对 node=admin 的 PLAN_REVIEW 点通过</td><td>approval.status=approved；plan.status=approved；reviewedBy/reviewedAt 完整；审计 APPROVAL_APPROVE；只执行一次副作用</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-09</td><td class="pri"><span class="badge p0">P0</span></td><td>leader 或 admin 驳回规划审批</td><td>approval=rejected、comment/decidedAt/decider 完整；plan 应同步为 rejected 并记录驳回原因。当前最终通过副作用只处理 approve，驳回后 plan 可能仍 pending，需实测</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-10</td><td class="pri"><span class="badge p1">P1</span></td><td>驳回后教师在 Planning 页面查看并重新提交</td><td>驳回原因可见；重新提交后 plan=pending、新审批生成；旧 rejected 审批不被覆盖；无需通过“撤回”这种非预期操作解锁</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-11</td><td class="pri"><span class="badge p0">P0</span></td><td>approved / pending 状态下点击规划目标文本并修改 targetText</td><td>按业务规则应禁止直接编辑，或修改后自动回到 draft 并重新审批；当前 handleSaveEdit 不检查状态，存在已审内容被直接篡改风险</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-12</td><td class="pri"><span class="badge p1">P1</span></td><td>目标文本为空、expectedTarget 为空/0 时提交审批</td><td>按业务校验拦截或明确允许；不能提交后因缺分母导致考核完成率为 0 且无提示；通过后目标分仍保持正确类型</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-13</td><td class="pri"><span class="badge p1">P1</span></td><td>leader 填写“同意”，admin 再填写“同意并通过”，查询审批详情</td><td>两级审批人、时间、意见均应保留。当前同一条 approval 在 admin 终审时覆盖 deciderId/deciderName/comment，需确认是否有独立 history 表/字段</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-14</td><td class="pri"><span class="badge p0">P0</span></td><td>leader 直接打开 node=admin 的审批并点击通过；member 直接访问审批 URL</td><td>leader 不应越权执行 admin 终审；member 应被路由和操作校验拦截。当前 decide 的 isFinal 只看 row.node，未充分校验当前角色与节点</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>9.2 成员变更与审计</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">FLOW-15</td><td class="pri"><span class="badge p0">P0</span></td><td>发起 MEMBER_LEAVE，leader/admin 按节点通过</td><td>最终通过后 teacher.role=left、leftAt 有值；members_change_logs 新增 changeType=leave、from=变更前真实角色、to=left、operator/createdAt；审批未终审前不得改角色</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-16</td><td class="pri"><span class="badge p0">P0</span></td><td>对 left/out 教师发起 MEMBER_JOIN，目标角色 member/leader</td><td>teacher.role=data.targetRole；日志 from=原角色（无则 out）、to=目标角色；不能把已更新后的角色同时写入 from/to</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-17</td><td class="pri"><span class="badge p1">P1</span></td><td>审批驳回、申请人撤回、重复点击通过、同一审批单被两个标签页同时处理</td><td>驳回/撤回不执行副作用；重复/并发通过不能重复写成员日志或二次改角色；必要时使用 status 条件更新和事务</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-18</td><td class="pri"><span class="badge p1">P1</span></td><td>连续快速执行登录、提交、审批、备份恢复等 10 个审计动作（间隔 &lt;30ms）</td><td>每个关键动作均有独立审计记录。当前 logAudit 的 30ms 全局节流可能丢弃后续日志，需确认是否符合审计要求</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-19</td><td class="pri"><span class="badge p0">P0</span></td><td>member 登录后切换教师筛选、直接读取其他教师规划/考核/绩效；调用写操作入口</td><td>若业务规定普通教师只看本人，则前后端（当前仅前端）都必须做数据范围校验；若允许查看全员，则明确“只读”范围并验证不能越权修改</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">FLOW-20</td><td class="pri"><span class="badge p1">P1</span></td><td>教师不存在、targetId 失效、写 members_change_logs 失败时审批通过</td><td>不得出现审批 approved 但业务未执行且无提示；应事务回滚或标记“副作用失败”并允许补偿，审计记录失败原因</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="chapter" id="s10">
+  <h2>10. 任务书、权重设置、用户与审计用例</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>输入 / 操作</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">CFG-01</td><td class="pri"><span class="badge p1">P1</span></td><td>以当前日期为基准构造 dueDate：昨天、今天、+3 天、+7 天、+8 天、空</td><td>昨天=overdue；+3/+7=warn；+8 无警告；空不预警。今天 00:00 在当前 diff&lt;0 规则下会算逾期，需确认“到期日当天”是否应全天不逾期</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-02</td><td class="pri"><span class="badge p1">P1</span></td><td>progress=100 且 dueDate 已过期；progress=100 且 3 天内到期</td><td>已完成任务是否仍预警需明确；若不再预警，overdueTasks、warnTasks、Header 角标都应排除 100%/已完成状态</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-03</td><td class="pri"><span class="badge p2">P2</span></td><td>检查 Header 任务预警数与 TaskBook 页面清单</td><td>两处使用同一日期和完成状态口径；Header 的 diffDays&lt;=7 会包含所有历史逾期，数量应等于逾期+7 天内到期之和</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-04</td><td class="pri"><span class="badge p1">P1</span></td><td>修改任务 progress；检查 Dashboard 是否有对应“任务书进度”</td><td>任务进度目前为手工 0～100，不从 plans/perf 自动汇总；若看板要展示任务进度，应明确映射，不得再用 assessments 完成率冒充任务书进度</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-05</td><td class="pri"><span class="badge p1">P1</span></td><td>权重总和分别为 99、100、101，点击保存；刷新</td><td>非 100 阻止保存；100 写入 settings.scoring_weights 并产生审计；刷新后值不变；resetWeights 只改表单，是否需再保存应明确</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-06</td><td class="pri"><span class="badge p1">P1</span></td><td>制造只含部分维度的历史 scoring_weights，再打开设置</td><td>weightList 的默认回退与 sum 必须使用同一完整对象，不能出现列表显示默认值但合计漏掉未存储维度，导致永远无法保存</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-07</td><td class="pri"><span class="badge p0">P0</span></td><td>检查默认 admin/leader/member 的 code 与教师身份映射</td><td>admin=A001；leader 郑延当前 code=10499，但 TEACHER_CODES 中郑延=12210；member 赵莉=10431。需确认 10499 是否错误，避免按 code 关联到错误教师</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-08</td><td class="pri"><span class="badge p0">P0</span></td><td>新增用户、重置密码、用新密码登录；恢复含旧 users 的备份后再登录</td><td>密码经 UTF-8 + XOR 往返；中文/ emoji 不出错；重置后新密码生效；恢复后以备份中的 users 为准；会话与当前用户 id 的处理不造成越权或空用户</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">CFG-09</td><td class="pri"><span class="badge p2">P2</span></td><td>审计日志按时间、操作人、动作筛选并翻页/导出（若已有）</td><td>排序、筛选、分页总数正确；createdAt 为同一时间格式；恢复备份后审计内容与备份一致，新恢复动作是否追加审计需明确</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="chapter" id="s11">
+  <h2>11. 备份、导入、恢复与跨浏览器迁移用例</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BAK-01</td><td class="pri"><span class="badge p0">P0</span></td><td>有数据时执行“一键备份导出”，检查 JSON 顶层表和每张表行数</td><td>必须包含 ALL_BACKUP_TABLES 的 14 个键：users、teachers、taskBooks、plans、assessments、perfRecords、perfMappings、perfSyncLogs、importBatches、pendingRecords、approvals、members_change_logs、settings、audit_logs；每表行数与导出前一致</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-02</td><td class="pri"><span class="badge p0">P0</span></td><td>检查下载文件名及同一秒连续导出</td><td>文件名含业务名和完整时间戳 YYYYMMDD-HHMMSS；合法字符；不覆盖既有文件；若加序号/毫秒应稳定；JSON 内另有 exportedAt/版本信息更佳</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-03</td><td class="pri"><span class="badge p0">P0</span></td><td>清空浏览器 IndexedDB / 使用全新浏览器，导入 BAK-01 的 JSON</td><td>14 表恢复；admin/admin123 可登录；20 名教师、420 plans、280 assessments、审批、pending、settings、审计均与源库一致；恢复后再导出 diff 为空（除导出时间元数据）</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-04</td><td class="pri"><span class="badge p0">P0</span></td><td>恢复后检查当前 sessionStorage 中的用户；刷新、退出再登录</td><td>不得出现“已登录但 users 中无此 id/角色已变”的悬空会话；恢复前后角色权限以恢复后的 users 为准；必要时强制重新登录</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-05</td><td class="pri"><span class="badge p0">P0</span></td><td>构造只含 teachers 或缺少 users/plans 的部分 JSON 并执行导入</td><td>导入前显示将清空/覆盖的表并二次确认；缺表应拒绝或按明确策略保留，不能把缺失表 clear 成空。当前 restoreAllTables 会先 clear 所有 14 表，缺 users 时可能导致无法登录</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-06</td><td class="pri"><span class="badge p0">P0</span></td><td>导入非法 JSON、数组而非对象、字段类型错误、超大文件</td><td>在清库前完成结构校验；失败后原库完全不变并给出可读错误；不得出现“提示导入成功但数据为空”</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-07</td><td class="pri"><span class="badge p0">P0</span></td><td>恢复过程中模拟事务失败/中途刷新</td><td>14 表恢复应在一个事务内原子回滚；刷新后仍是恢复前数据或完整恢复后数据，不能一半新一半旧</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-08</td><td class="pri"><span class="badge p1">P1</span></td><td>AdminSettings 立即备份，修改教师/规划后从该备份恢复</td><td>backups 中快照行数、createdAt、size 正确；恢复后业务数据回到快照；恢复动作写审计；UI 刷新显示恢复后的数据</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-09</td><td class="pri"><span class="badge p1">P1</span></td><td>开启自动备份，设置短间隔，切换标签页可见性并等待多个周期</td><td>仅在配置允许且页面 visible 时按 intervalMinutes 执行；重复计时器不叠加；刷新后配置恢复；backups 列表与实际一致；超容量有提示</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-10</td><td class="pri"><span class="badge p1">P1</span></td><td>恢复一份备份后查看 backups 表和备份列表</td><td>明确“备份历史自身不纳入 14 表导出/恢复”的产品语义；当前 restore 不清 backups，因此现有历史保留，但跨浏览器迁移不会带走历史快照</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-11</td><td class="pri"><span class="badge p1">P1</span></td><td>备份包含中文、emoji、特殊字符、日期时间和 blob/附件字段（若有）</td><td>JSON UTF-8 无损；Date/number 类型按当前存储格式恢复；若存在 File/Blob，需验证序列化策略，不能静默变成 {}</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">BAK-12</td><td class="pri"><span class="badge p2">P2</span></td><td>删除一条备份、取消恢复确认、重复恢复同一备份</td><td>取消不改变数据；删除需二次确认；重复恢复幂等，不产生重复主键；恢复后审计不被重复清空到无法追踪（按设计验证）</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="chapter" id="s12">
+  <h2>12. 导出、权限、并发、性能与兼容用例</h2>
+
+  <h3>12.1 考核 Excel / 打印</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">EXP-01</td><td class="pri"><span class="badge p0">P0</span></td><td>导出 2025 年度台账，用 XLSX 重新读取两个 Sheet 的全部单元格</td><td>存在“年度汇总表”“考核明细表”；汇总表包含教师姓名、七个维度列名、个人绩效分、团队贡献分、年度总评分；不得因合并标题覆盖导致七维列名丢失</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">EXP-02</td><td class="pri"><span class="badge p0">P0</span></td><td>将导出值与 summaryData / tableData 逐单元格对比</td><td>七维导出的是 actualAchievement（维度实际得分），完成率只在明细；年度总评与页面一致；“-”和空值规则统一；筛选教师/年度后只导出筛选结果</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">EXP-03</td><td class="pri"><span class="badge p1">P1</span></td><td>检查标题、合并单元格、列宽、文件名日期</td><td>标题年度正确；表头层级可读；文件名含年度和日期；跨时区时日期不会因 toISOString 比本地日期早一天；长文本不破坏文件</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">EXP-04</td><td class="pri"><span class="badge p2">P2</span></td><td>打印 / 另存 PDF，检查汇总与明细、横向宽度、分页</td><td>筛选条件与当前视图一致；七列不被裁切；固定操作列和按钮不打印；分页表头可识别</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>12.2 权限与会话</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>操作</th><th>预期</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">SEC-01</td><td class="pri"><span class="badge p0">P0</span></td><td>admin/leader/member 分别登录，遍历菜单并直接输入隐藏路由 URL</td><td>菜单可见性与路由守卫一致；member 不能进入用户管理、数据管理、审批管理等受限页；刷新后守卫仍生效</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SEC-02</td><td class="pri"><span class="badge p0">P0</span></td><td>修改 sessionStorage 中 role=admin、userId 后刷新；伪造过期/损坏密文</td><td>不能仅凭前端缓存提权；损坏会话安全退出。说明：纯前端无法真正防止本地改库，若有多用户安全要求必须增加后端鉴权</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SEC-03</td><td class="pri"><span class="badge p1">P1</span></td><td>登录错误密码、不存在用户、连续失败、退出后后退</td><td>错误提示清晰且不泄露密码；退出后受保护页面不可继续操作；后退不能恢复已退出会话；审计记录登录/退出</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">SEC-04</td><td class="pri"><span class="badge p2">P2</span></td><td>检查 sessionStorage、IndexedDB、日志和导出文件中的密码/token</td><td>密码不得明文；当前 XOR 仅防明文，不属于安全加密；token 不明文展示，不在 URL 中出现；导出是否应排除敏感凭证需明确</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>12.3 并发、容量与兼容</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:105px">用例 ID</th><th style="width:65px">优先级</th><th>负载 / 操作</th><th>预期与测量指标</th><th style="width:70px">结果</th></tr></thead>
+      <tbody>
+        <tr><td class="id">NFR-01</td><td class="pri"><span class="badge p0">P0</span></td><td>两个标签页同时提交同一规划、审批同一单、确认同一批次</td><td>不能生成重复有效审批、重复加分或重复成员日志；以事务/条件更新保证最终状态一致，并给后操作者明确提示</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-02</td><td class="pri"><span class="badge p1">P1</span></td><td>双击保存/提交/删除/恢复按钮；慢 IO 下重复点击</td><td>按钮 loading 或幂等保护；不产生重复 assessment、重复用户、重复任务书或重复审批</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-03</td><td class="pri"><span class="badge p1">P1</span></td><td>真实 202 行 Excel；再造 5,000 / 20,000 行 pending</td><td>解析、团队过滤、批量确认可完成；长任务有进度；UI 不永久卡死；记录耗时、内存、失败行；建议设定可接受阈值（如 202 行 &lt;3 秒）</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-04</td><td class="pri"><span class="badge p1">P1</span></td><td>20 教师 × 7 维 × 3 年 plans；10,000 assessments；100,000 audit_logs</td><td>筛选、汇总、看板、导出仍可用；表格分页/虚拟滚动或明确慢查询；无全表重复扫描导致的明显卡顿</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-05</td><td class="pri"><span class="badge p0">P0</span></td><td>持续写入直至接近 IndexedDB 配额；导入超大备份/附件</td><td>捕获 QuotaExceededError，提示先导出/清理；不能静默丢数据或让数据库处于半写入状态</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-06</td><td class="pri"><span class="badge p1">P1</span></td><td>Chrome / Edge / Firefox / Safari 当前稳定版；1920、1440、1366 宽度</td><td>IndexedDB、XLSX、下载、日期控件、ECharts、打印均正常；表格横向滚动可用；无遮挡主要按钮</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-07</td><td class="pri"><span class="badge p2">P2</span></td><td>刷新、关闭重开、断网后操作（纯本地）</td><td>已提交 IndexedDB 数据不丢；刷新后列表重新加载；无依赖云端的功能误报成功；部署更新后 Dexie 升级不破坏数据</td><td><span class="status">待执行</span></td></tr>
+        <tr><td class="id">NFR-08</td><td class="pri"><span class="badge p1">P1</span></td><td>收集所有页面 console error、unhandled rejection、Vue warning</td><td>核心流程无 error；图表实例、Dexie 事务、重复 key、Vue prop 类型问题均纳入缺陷；warning 逐项评估</td><td><span class="status">待执行</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="chapter" id="s13">
+  <h2>13. 静态审查高风险清单（待测，不预先判定通过）</h2>
+  <p>以下来自 2026-12-13 对 <code>6bd124d</code> 的代码审查。它们是测试优先攻击点；是否构成缺陷取决于“全量快照/增量合并”“是否自动总评”等业务确认，不能只凭代码阅读直接宣布测试失败。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:55px">编号</th><th style="width:70px">风险</th><th>代码证据 / 现象</th><th>影响</th><th>对应用例</th></tr></thead>
+      <tbody>
+        <tr><td>R01</td><td class="risk-high">高</td><td><code>commitConfirmed</code> 将所有年度 active perfRecords 置 false，却只聚合本次涉及年度</td><td>跨年度数据失效，旧年度考核可能停留旧分或与 active 原始记录不一致</td><td>AGG-08、IMP-11</td></tr>
+        <tr><td>R02</td><td class="risk-high">高</td><td><code>&amp;bizKey</code> 全表唯一，inactive 行不删除；重复导入同 bizKey 可能 bulkAdd 冲突</td><td>重复导入/重试失败，甚至事务部分完成</td><td>IMP-09、IMP-10、AGG-10</td></tr>
+        <tr><td>R03</td><td class="risk-high">高</td><td><code>writeToAssessments</code> 只更新有绩效 bucket 的维度，不清零缺失维度</td><td>全量 Excel 模式下旧分残留，完成率虚高</td><td>AGG-06、AGG-07</td></tr>
+        <tr><td>R04</td><td class="risk-high">高</td><td>绩效写入不重算 personalPerfScore / teamContribScore / overallTotal</td><td>考核汇总、趋势、排名不反映最新绩效；新导入记录可能没有总评</td><td>AGG-09、SCORE-09、DASH-06、DASH-08</td></tr>
+        <tr><td>R05</td><td class="risk-high">高</td><td>旧 assessment.expectedTarget 优先于最新 plan.expectedTarget</td><td>教师调整规划目标后，绩效完成率仍按旧分母计算</td><td>AGG-04</td></tr>
+        <tr><td>R06</td><td class="risk-high">高</td><td>新增考核时 overallCompletionRate 可能把表单值与包含同维度的全部已有行重复累加</td><td>年度整体率、个人阶梯分和总评错误</td><td>SCORE-03</td></tr>
+        <tr><td>R07</td><td class="risk-high">高</td><td>summaryData 按遍历顺序取最后一个 truthy 年度总评；保存时只更新当前行总评</td><td>同一年七行总评不一致，汇总值不确定；0 分还会被忽略</td><td>SCORE-07、SCORE-08、SCORE-09</td></tr>
+        <tr><td>R08</td><td class="risk-high">高</td><td>清理非团队 teachers 不清理 plans/assessments；Dashboard/Planning/Assessment 部分逻辑直接遍历全量业务记录</td><td>已删除/非团队/孤儿数据仍可能出现在统计和列表</td><td>TEAM-05、TEAM-09、DASH-12</td></tr>
+        <tr><td>R09</td><td class="risk-high">高</td><td>plan 驳回时未见同步更新 plan.status；已 approved 的 targetText 仍可编辑</td><td>流程卡死或已审内容被无审批修改</td><td>FLOW-09、FLOW-11</td></tr>
+        <tr><td>R10</td><td class="risk-high">高</td><td>审批节点权限校验不完整，且终审覆盖同一审批单的 decider/comment</td><td>可能越权终审；两级审批历史丢失</td><td>FLOW-13、FLOW-14、SEC-01</td></tr>
+        <tr><td>R11</td><td class="risk-high">高</td><td><code>restoreAllTables</code> 先 clear 全部 14 表，再按 data 中存在的表恢复；缺表不报错</td><td>部分备份/缺 users 的 JSON 会清空关键数据并导致无法登录</td><td>BAK-05、BAK-06、BAK-07</td></tr>
+        <tr><td>R12</td><td class="risk-mid">中高</td><td>scoring_weights 可保存，但年度总评固定 70/30，七维权重未参与计算</td><td>管理员误以为权重生效；考核口径与设置不一致</td><td>SCORE-10、CFG-05</td></tr>
+        <tr><td>R13</td><td class="risk-mid">中高</td><td>教师/年/维度只有普通索引，没有联合唯一约束</td><td>手工新增、导入、并发可能产生重复行，进而重复计分和加权</td><td>AGG-10、SCORE-03、DASH-13</td></tr>
+        <tr><td>R14</td><td class="risk-mid">中高</td><td>bizKey 在无 recordId 时由“类别#项目名”组成</td><td>同名不同项目可能被错误去重，造成分数丢失</td><td>PARSE-13</td></tr>
+        <tr><td>R15</td><td class="risk-mid">中</td><td>“待批/审核中”等非驳回状态会被 isPassed 当作通过；缺年度静默补当前年</td><td>未终审或年度不明数据进入考核</td><td>PARSE-05、PARSE-07</td></tr>
+        <tr><td>R16</td><td class="risk-mid">中</td><td>团队名单常量与动态入队/离队、leader 默认 code=10499 与正式 code=12210 不一致</td><td>重启后成员状态被迁移逻辑覆盖，或用户与教师身份错配</td><td>TEAM-06、TEAM-08、CFG-07</td></tr>
+        <tr><td>R17</td><td class="risk-mid">中</td><td>logAudit 有 30ms 全局节流；审批与业务副作用不在同一事务</td><td>连续操作审计缺失；审批成功但成员/规划更新失败时无法自动回滚</td><td>FLOW-18、FLOW-20</td></tr>
+        <tr><td>R18</td><td class="risk-mid">中</td><td>任务到期按日期零点和当前时间比较，且未排除 progress=100；Header 包含所有历史逾期</td><td>到期当天即显示逾期，已完成任务仍预警</td><td>CFG-01、CFG-02、CFG-03</td></tr>
+        <tr><td>R19</td><td class="risk-mid">中</td><td>考核导出先写表头再插入两行 A1 数据并合并单元格</td><td>七维列名可能被标题行覆盖，导出台账不完整</td><td>EXP-01、EXP-02</td></tr>
+        <tr><td>R20</td><td class="risk-mid">中</td><td>DEFAULT_MAPPINGS 当前实际为 23 条，旧测试/文案写 25 条</td><td>测试覆盖数量和验收口径不一致</td><td>TEAM-01、PARSE-09</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="chapter" id="s14">
+  <h2>14. 执行顺序、缺陷记录与发布门禁</h2>
+
+  <h3>14.1 推荐执行顺序</h3>
+  <ol>
+    <li><b>冻结基线：</b>记录 commit、浏览器版本、14 表行数；执行 build；导出完整备份。</li>
+    <li><b>L1 纯函数：</b>PARSE-01～14、AGG-05、SCORE-01、SCORE-05，先快速锁定解析和公式。</li>
+    <li><b>L2 黄金集成：</b>TEAM-01～04 → IMP-01 → IMP-07 → AGG-01～05 → SCORE-02 → DASH-02～08。</li>
+    <li><b>破坏性与幂等：</b>IMP-09～12、AGG-06～10、BAK-05～07、NFR-01，每项前重新初始化或恢复黄金快照。</li>
+    <li><b>审批流：</b>FLOW-01～20，逐节点查 approval 与 plan/teacher/log，不只点按钮看提示。</li>
+    <li><b>真实 Excel：</b>使用商学院 202 行文件执行 IMP-02，保存分批统计、未匹配清单和导入前后 assessments diff。</li>
+    <li><b>备份闭环：</b>BAK-01～03 在全新浏览器恢复并二次导出；BAK-04～07 单独执行异常分支。</li>
+    <li><b>页面与导出：</b>DASH 全组、EXP 全组、SEC 全组、NFR 全组。</li>
+  </ol>
+
+  <h3>14.2 每条缺陷必须附带的证据</h3>
+  <div class="grid-2">
+    <div class="stat">
+      <b style="font-size:15px">复现信息</b>
+      <span>用例 ID、commit、浏览器、独立测试库、前置快照、精确操作步骤、输入 Excel/JSON（脱敏）</span>
+    </div>
+    <div class="stat">
+      <b style="font-size:15px">数据证据</b>
+      <span>相关表 before/after 行；teacherId/year/dimension；实际值与复算公式；console error；截图或下载文件</span>
+    </div>
+  </div>
+
+  <h3>14.3 测试结果记录表（执行时填写）</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>执行轮次</th><th>日期 / 执行人</th><th>commit</th><th>通过</th><th>失败</th><th>阻塞</th><th>未执行</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>第一轮：静态审查 + 计划</td><td>2026-12-13 / AI 辅助梳理</td><td>6bd124d</td><td>—</td><td>—</td><td>—</td><td>全部用例待执行</td><td>不作为上线通过依据</td></tr>
+        <tr><td>第二轮：黄金数据集成</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>第三轮：全量回归 + 真实 Excel</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>第四轮：修复后回归 + 发布验收</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>14.4 发布门禁</h3>
+  <ul class="checklist">
+    <li><code>npm run build</code> 成功，无新增编译错误；chunk 体积 warning 已评估。</li>
+    <li>P0 用例执行率 100%，无未关闭的 P0；P1 缺陷全部关闭或有负责人书面接受的风险说明。</li>
+    <li>黄金批次满足 6=3+2+1，T1 D1=12/100%/8.4/3.6，T2 D2=8/0%/5.6/2.4。</li>
+    <li>重复导入、跨年度导入、全量快照缺失维度三类场景有明确结论，不存在静默丢分或旧分残留。</li>
+    <li>同教师同年七维年度总评唯一且可复算；Dashboard 数值能由 assessment 明细独立重算。</li>
+    <li>规划驳回、撤回、两级通过、成员入离队均完成“审批单 + 业务表 + 日志”三方对账。</li>
+    <li>全新浏览器恢复备份后 14 表 diff 为零，users 可登录；部分备份/坏 JSON 不会清空原库。</li>
+    <li>真实 202 行 Excel 的接收、驳回、非团队、缺年度、未匹配数量均有清单，写入前后分数可追溯。</li>
+    <li>核心流程无 console error；并发双击不产生重复数据；容量达到约定目标。</li>
+  </ul>
+
+  <div class="callout success">
+    <b>建议的验收顺序</b>
+    先确认两个业务规则：① Excel 是“全年全量快照”还是“增量补充”；② 绩效写入后是否立即重算年度总评。这两个规则决定 R01～R07 的预期结果。规则确认后，再将本计划中的“当前实现 / 业务期望”两列固化为自动化断言，避免测试在“旧分该不该保留、总评该不该更新”上来回反复。
+  </div>
+
+  <p class="small" style="margin-top:24px">— 文档结束 · 本计划基于源码静态梳理，所有“预期”均需在独立测试库实际执行后标记结果 —</p>
+</section>
+
+</div>
+</body>
+</html>

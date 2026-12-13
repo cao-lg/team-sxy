@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>系统测试执行报告 · 国家级职业教育教师创新团队成员考核系统</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  body {
+    margin: 0 auto; padding: 22mm 18mm; max-width: 210mm;
+    font-family: "Microsoft YaHei", "PingFang SC", "SimSun", serif;
+    font-size: 12.5px; line-height: 1.75; color: #1a1a1a; background: #fff;
+  }
+  h1 { text-align: center; font-size: 22px; font-weight: 700; margin: 0 0 4px; color: #1e3a8a; letter-spacing: 2px; }
+  h2 { font-size: 15px; font-weight: 700; color: #1e3a8a; border-left: 5px solid #1e3a8a; padding-left: 10px; margin: 22px 0 10px; }
+  h3 { font-size: 13px; font-weight: 700; color: #374151; margin: 14px 0 6px; }
+  .subtitle { text-align: center; color: #6b7280; font-size: 11.5px; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 16px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: #6b7280; background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .kpi-num { font-size: 26px; font-weight: 700; }
+  .kpi-num.ok { color: #15803d; }
+  .kpi-num.warn { color: #a16207; }
+  .kpi-num.bad { color: #b91c1c; }
+  .kpi-num.blue { color: #1e3a8a; }
+  .kpi-label { font-size: 11px; color: #6b7280; margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11.5px; }
+  th { background: #f3f4f6; color: #374151; font-weight: 600; text-align: left; padding: 6px 8px; border: 1px solid #e5e7eb; font-size: 11px; }
+  td { padding: 6px 8px; border: 1px solid #e5e7eb; vertical-align: top; }
+  td.pass-bg { background: #f0fdf4; }
+  td.fail-bg { background: #fef2f2; }
+  tr.pass-bg td { background: #f0fdf4; }
+  tr.fail-bg td { background: #fef2f2; }
+  tr.warn-bg td { background: #fefce8; }
+
+  .case-id { font-family: monospace; color: #6b7280; font-size: 10.5px; }
+  .tag-pass { display: inline-block; background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; }
+  .tag-fail { display: inline-block; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; }
+  .tag-warn { display: inline-block; background: #fef9c3; color: #a16207; border: 1px solid #fde047; border-radius: 8px; padding: 1px 8px; font-size: 10.5px; font-weight: 600; }
+
+  .code-block { background: #1e293b; color: #e2e8f0; font-family: "JetBrains Mono", Menlo, Consolas, monospace; padding: 10px 14px; border-radius: 6px; font-size: 11px; white-space: pre-wrap; overflow-x: auto; margin: 6px 0; }
+
+  .section { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+  .gap-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 11.5px; }
+  .good-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 11.5px; }
+  .warn-box { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 11.5px; }
+
+  .bar { height: 18px; border-radius: 9px; background: #f3f4f6; overflow: hidden; display: flex; }
+  .bar > div { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 600; }
+  .bar-pass { background: #15803d; }
+
+  .footnote { margin-top: 20px; font-size: 11px; color: #6b7280; border-top: 1px dashed #d1d5db; padding-top: 10px; line-height: 1.6; }
+
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+
+<h1>测试执行报告</h1>
+<div class="subtitle">国家级职业教育教师创新团队成员考核系统 · commit c85c7ad + 1245acf · 2026-12-13</div>
+
+<div class="meta">
+  <span><b>测试日期</b>：2026-12-13</span>
+  <span><b>构建环境</b>：Node 24.1.0 · Vite 5.4 · Vue 3.4 · Dexie 4</span>
+  <span><b>浏览器</b>：Chromium 155.0.8059.39（headless）</span>
+  <span><b>测试工具</b>：vite-node + fake-indexeddb · Puppeteer-core · xlsx</span>
+  <span><b>运行方式</b>：纯前端 IndexedDB，无后端</span>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-num blue">228</div>
+    <div class="kpi-label">自动化断言</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num ok">228</div>
+    <div class="kpi-label">✅ PASS</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num ok">14</div>
+    <div class="kpi-label">本轮修复缺陷/不一致</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num warn">6</div>
+    <div class="kpi-label">计划内未执行项</div>
+  </div>
+</div>
+
+<div class="bar" style="margin-bottom:12px">
+  <div class="bar-pass" style="flex:100%">已执行断言 PASS 100%</div>
+</div>
+
+<!-- Part 1 -->
+<h2>① 逻辑与数据集成测试（130 项 · 100% PASS）</h2>
+<div class="section">
+  <table>
+    <tr><th style="width:26%">测试文件</th><th style="width:10%">断言数</th><th>覆盖内容</th><th style="width:10%">结果</th></tr>
+    <tr class="pass-bg"><td><code>tests/logic.spec.mjs</code></td><td>92</td><td>密码 mask/unmask 往返、审批状态过滤、参与人拆分、类别归一、23 条默认映射、三级归类、字段别名、七维关键词；新增任务到期预警边界（昨天/今天/+7/+8/空/完成态）与 bizKey 补年度重建</td><td><span class="tag-pass">✅ 92/92</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/data-flow.spec.mjs</code></td><td>11</td><td>黄金批次接收/排除/无效分类；确认后精确聚合；同批次重复提交幂等；跨年度互不影响；最新规划优先；年度总评同步；缺 users 备份拒绝；分档边界；手工考核重复/0 分；14 表恢复一致</td><td><span class="tag-pass">✅ 11/11</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/approval-flow.spec.mjs</code></td><td>6</td><td>角色/节点校验；leader→admin 两级流转；驳回同步规划状态与意见；重复审批拒绝；入离队副作用仅执行一次；规划不存在时事务回滚</td><td><span class="tag-pass">✅ 6/6</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/dashboard-repair.spec.mjs</code></td><td>4</td><td>只统计在职团队，排除非团队/离队/孤儿；雷达与年度总评口径；重复考核不重复加权；存量去重与总评自愈可重复执行</td><td><span class="tag-pass">✅ 4/4</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/capacity.spec.mjs</code></td><td>7</td><td>6000 条待确认记录：导入 808ms、写入 9.3s；绩效 6000 条一致；考核 28 行（2 人×2 年×7 维）；重复/并发提交不重复写入；批次终态 confirmed</td><td><span class="tag-pass">✅ 7/7</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/new-coverage.spec.mjs</code></td><td>10</td><td>部分备份只恢复存在的表、缺失表保留；非数组表/users 空数组拒绝且原库不变；权重改为单维后存量完成率/个人绩效/总评即时重算；看板权重口径；确认写入时未匹配教师显式 skipped 且不落绩效</td><td><span class="tag-pass">✅ 10/10</span></td></tr>
+  </table>
+</div>
+
+<!-- Part 2 -->
+<h2>② 浏览器端到端测试（98 项 · 100% PASS）</h2>
+<div class="section">
+  <table>
+    <tr><th style="width:30%">测试文件</th><th style="width:10%">断言数</th><th>覆盖内容</th><th style="width:10%">结果</th></tr>
+    <tr class="pass-bg"><td><code>tests/ui-p0.spec.cjs</code></td><td>15</td><td>登录/登出/错误密码/空用户名/刷新保持；admin 全菜单；leader 越权拦截；首页 6 图；任务书弹窗日期选择器；规划审核入口；考核导出入口；绩效对接种子按钮；审计日志</td><td><span class="tag-pass">✅ 15/15</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/browser-export-restore.cjs</code></td><td>16</td><td>考核台账 Excel 结构：双 Sheet、三行表头 11 列、数据从第 4 行、无重复教师、明细 140 行；年度总评 = 个人×70% + 团队×30%；JSON 14 表备份→UI 导入→条数一致、刷新仍登录；缺 users 坏备份被拒绝且原库不清空</td><td><span class="tag-pass">✅ 16/16</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/browser-legacy-imports.cjs</code></td><td>14</td><td>旧“简单格式”导入：重复行更新不新增、维度别名归一、非团队教师不建档、年度总评复算；旧“团队标准格式”全量导入：教师/任务/规划数量、七维 7 行、leader 角色恢复、总评完整、旧绩效残留清理</td><td><span class="tag-pass">✅ 14/14</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/approvals-members-test.cjs</code></td><td>25</td><td>规划审核闭环、驳回分支、两级节点、成员离队/入队、成员变更档案、审计日志</td><td><span class="tag-pass">✅ 25/25</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/browser-settings-permissions.cjs</code></td><td>21</td><td>member 菜单仅看板/规划/教师档案；7 个管理路由直接 URL 全部拦截；admin 在 UI 将权重改为单维 100 并保存，年度完成率/总评即时重算；连续第二次保存权重、对接配置均成功且设置表仅一条（回归 ConstraintError）</td><td><span class="tag-pass">✅ 21/21</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/browser-smoke.cjs</code></td><td>7</td><td>登录、团队档案 20 人、规划筛选 20 人、考核页 20 行、Dashboard 6 图、备份下载、无 JS 异常</td><td><span class="tag-pass">✅ 7/7</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/backup-loop-test.cjs</code></td><td>—</td><td>浏览器内导出 14 表 731 条 → 恢复 → 逐表条数完全一致 → 刷新保持登录；services 层已有自动化断言</td><td><span class="tag-pass">✅ 通过</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/browser-excel-import.cjs</code></td><td>真实数据流程</td><td>学校真实 Excel 202 行：167 行缺年度弹窗明确选择 2025；团队接收 60、非团队 104、学校驳回 38；批量确认 60 → 写入 60，影响 4 个年度；perfRecords=60、assessments=287、批次 confirmed、无页面异常</td><td><span class="tag-pass">✅ 通过</span></td></tr>
+  </table>
+</div>
+
+<!-- Part 3 -->
+<h2>③ 本轮发现并修复的缺陷（14 项）</h2>
+<div class="section">
+  <table>
+    <tr><th style="width:22%">缺陷</th><th>根因与修复</th><th style="width:12%">验证</th></tr>
+    <tr class="pass-bg"><td>绩效聚合始终为空</td><td><code>active</code> 为 boolean，<code>where('active').equals(1)</code> 无法命中。改为 <code>toArray()</code> 后过滤 <code>active !== false</code></td><td><span class="tag-pass">data-flow</span></td></tr>
+    <tr class="pass-bg"><td>同一批次重复提交报唯一键冲突</td><td>重复 <code>bulkAdd</code>；改为按 <code>bizKey</code> 查询旧记录并更新，且不再停用其他年度</td><td><span class="tag-pass">data-flow</span></td></tr>
+    <tr class="pass-bg"><td>年度总评口径分散</td><td>新增 <code>scoring.js</code> 单一真源：完成率封顶、加权年度完成率、80/60/40 分档、个人 70% + 团队 30%</td><td><span class="tag-pass">4 组测试</span></td></tr>
+    <tr class="pass-bg"><td>手工考核可重复新增/0 分被吞</td><td>新增 <code>assessment.js</code>：同教师/年/维度唯一；0 分合法；保存后同步七维年度总评</td><td><span class="tag-pass">data-flow</span></td></tr>
+    <tr class="pass-bg"><td>审批可直接越级/重复执行</td><td>新增 <code>approval.js</code>：校验角色与节点、leader→admin 两级、驳回同步规划、成员副作用仅一次、整笔事务</td><td><span class="tag-pass">6 + 25 项</span></td></tr>
+    <tr class="pass-bg"><td>看板混入非团队/离队/重复记录</td><td>新增 <code>dashboardData.js</code>：团队过滤、按教师+年+维度去重、年度总评统一复算</td><td><span class="tag-pass">4 项</span></td></tr>
+    <tr class="pass-bg"><td>学校 Excel 缺年度被静默补当前年</td><td>不再默认补年；上传时明确选择或留空，写入时缺年度/维度进入 skipped 并提示</td><td><span class="tag-pass">真实 Excel</span></td></tr>
+    <tr class="pass-bg"><td>补填年度后 bizKey 仍为“-”</td><td>新增 <code>buildBizKey()</code>；<code>updatePendingRecord</code> 重建业务键</td><td><span class="tag-pass">logic</span></td></tr>
+    <tr class="pass-bg"><td><b>考核台账导出直接崩溃</b></td><td>导出前把行映射成新对象导致 <code>dimScores</code> 丢失；改为直接基于汇总行生成 AOA</td><td><span class="tag-pass">export 16 项</span></td></tr>
+    <tr class="pass-bg"><td>旧“简单 Excel 导入”污染数据</td><td>重复行由 <code>bulkAdd</code> 改为更新；任意姓名不再自动建档（仅团队）；维度别名归一；保存后复算年度总评</td><td><span class="tag-pass">legacy 14 项</span></td></tr>
+    <tr class="pass-bg"><td>旧“团队格式全量导入”口径丢失</td><td>补算七维年度总评、恢复 leader/member 角色、清理旧绩效导入残留</td><td><span class="tag-pass">legacy 14 项</span></td></tr>
+    <tr class="pass-bg"><td>权重保存后存量总评不更新</td><td>保存权重后调用 <code>repairAssessmentData()</code> 并刷新考核 store</td><td><span class="tag-pass">repair</span></td></tr>
+    <tr class="pass-bg"><td><b>第二次保存设置直接报 ConstraintError</b></td><td><code>settings.key</code> 为唯一索引，<code>put({key,value})</code> 缺主键会变成新增。新增 <code>saveSetting()</code> 先查后 update/add，四处设置保存统一走 upsert</td><td><span class="tag-pass">21 项 UI</span></td></tr>
+    <tr class="pass-bg"><td>任务到期预警当天/完成态错误</td><td>新增 <code>taskSchedule.js</code>：本地日历天比较；当天预警；progress=100 / done 不预警</td><td><span class="tag-pass">logic 12 项</span></td></tr>
+  </table>
+  <div class="good-box">
+    <b>其他收尾：</b>备份恢复拒绝缺 users 的坏包、只恢复备份中存在的表；leader 工号 10499→12210 启动校正；映射种子文案改为实际条数；补 favicon 消除 404；考核页团队过滤统一走 <code>isTeamTeacher</code>。
+  </div>
+</div>
+
+<!-- Part 4 -->
+<h2>④ Build 验证</h2>
+<div class="section">
+  <table>
+    <tr><th style="width:15%">指标</th><th style="width:10%">结果</th><th>详情</th></tr>
+    <tr class="pass-bg"><td>Vite build</td><td><span class="tag-pass">✓ PASS</span></td><td>29.26s（依赖重装后冷构建）· 0 error（仅 chunk &gt;500KB 体积提示，非门禁）</td></tr>
+    <tr class="pass-bg"><td>独立 chunk</td><td><span class="tag-pass">11</span></td><td>Login / Approvals / AuditLog / AdminSettings / Assessment / DataManager / Dashboard / TaskBook / Planning / PerformanceSync / index</td></tr>
+    <tr class="warn-bg"><td>Chunk ≥500KB</td><td><span class="tag-warn">2</span></td><td>Dashboard 1049KB（ECharts）· index 1318KB；建议后续 manualChunks 拆分，非硬门禁</td></tr>
+  </table>
+</div>
+
+<!-- Part 5 -->
+<h2>⑤ 未执行项与已知限制</h2>
+<div class="section">
+  <div class="warn-box">
+    <b>计划内但本轮未执行（6 项）</b>
+    <ul style="margin:4px 0;padding-left:14px;font-size:11.5px;line-height:1.75">
+      <li>跨浏览器：Edge / Safari / Firefox（仅 Chromium headless）</li>
+      <li>Lighthouse / Core Web Vitals 性能指标</li>
+      <li>两个真实浏览器标签页并发的 UI 操作（服务层并发已覆盖）</li>
+      <li>打印 / 另存为 PDF 的实际输出校验</li>
+      <li>移动端 / 小屏响应式布局</li>
+      <li>生产环境 HTTPS 部署后的联调与配额异常（IndexedDB 写满）</li>
+    </ul>
+  </div>
+  <div class="gap-box">
+    <b>安全层提醒（上线前必看）</b>
+    <ul style="margin:4px 0;padding-left:14px;font-size:11.5px;line-height:1.75">
+      <li>纯前端 IndexedDB 方案，权限与加密均为前端防护，无法抵御篡改 sessionStorage / DevTools 改 role；生产网络建议配套后端二次校验</li>
+      <li>密码与 Token 为 TextEncoder + XOR mask（防明文，非密码学安全）；接真实 API 时升级 AES-GCM + 后端 JWT</li>
+      <li>默认账号 <code>admin/admin123</code> 上线后必须立即修改</li>
+      <li>6000 条待确认数据首次写入约 9.3s，导入 5000+ 行时需提示用户等待</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Part 6 -->
+<h2>⑥ 发布门禁检查</h2>
+<div class="section">
+  <table>
+    <tr><th style="width:26%">门禁类别</th><th style="width:14%">标准</th><th style="width:18%">当前</th><th>判定</th></tr>
+    <tr class="pass-bg"><td>Vite build 无 error</td><td>0 error</td><td>0 error / 29.26s</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>Dexie schema</td><td>单调递增</td><td>v4</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>逻辑/集成断言</td><td>100%</td><td>130/130</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>浏览器端到端断言</td><td>≥90%</td><td>98/98</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>真实学校 Excel 导入</td><td>全流程无异常</td><td>202 行 → 接收 60、写入 60</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>备份 / 恢复</td><td>14 表一致、坏包拒收</td><td>731 条逐表一致</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="warn-bg"><td>跨浏览器</td><td>Edge/Safari/Firefox</td><td>未测</td><td><span class="tag-warn">⚠️ 建议补</span></td></tr>
+    <tr class="warn-bg"><td>性能 Vitals</td><td>Lighthouse</td><td>未测</td><td><span class="tag-warn">⚠️ 建议补</span></td></tr>
+    <tr class="warn-bg"><td>默认账号改密</td><td>生产强度密码</td><td>未改（开发环境）</td><td><span class="tag-warn">⚠️ 上线前必做</span></td></tr>
+  </table>
+  <p style="margin:10px 0 0;font-size:11.5px;color:#6b7280">
+    结论：已执行的 228 项自动化断言全部通过，本轮修复的 14 个缺陷均有回归覆盖；跨浏览器、性能与部署类项目标记为未执行，不能视为“全面测试完成”。
+  </p>
+</div>
+
+<div class="footnote">
+  <b>交付物清单：</b><br>
+  · 逻辑/集成：<code>tests/logic.spec.mjs</code>（92）· <code>tests/data-flow.spec.mjs</code>（11）· <code>tests/approval-flow.spec.mjs</code>（6）· <code>tests/dashboard-repair.spec.mjs</code>（4）· <code>tests/capacity.spec.mjs</code>（7）· <code>tests/new-coverage.spec.mjs</code>（10）<br>
+  · 浏览器：<code>tests/ui-p0.spec.cjs</code>（15）· <code>tests/browser-export-restore.cjs</code>（16）· <code>tests/browser-legacy-imports.cjs</code>（14）· <code>tests/approvals-members-test.cjs</code>（25）· <code>tests/browser-settings-permissions.cjs</code>（21）· <code>tests/browser-smoke.cjs</code>（7）· <code>tests/backup-loop-test.cjs</code> · <code>tests/browser-excel-import.cjs</code><br>
+  · 构建产物：<code>dist/</code> 已构建，可直接部署静态服务器<br>
+  · 测试计划：<a href="全面测试计划.html">全面测试计划.html</a>
+</div>
+
+</body>
+</html>
