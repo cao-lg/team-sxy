@@ -551,7 +551,7 @@ export async function writeToAssessments(rows, { plans = [], year = null, weight
       const key = `${row.teacherId}|${row.year}|${row.dimension}`
       const old = index.get(key)
       const plan = plans.find(p => p.teacherId === row.teacherId && p.year === row.year && p.dimension === row.dimension)
-      // 最新规划优先；没有规划时保留手工考核中已填写的目标，而不是直接清零。
+      // 本次导入的维度以最新规划为目标；同组其他维度见下方“不得反向覆盖”。
       const expectedTarget = plan
         ? toFiniteNumber(plan.expectedTarget)
         : toFiniteNumber(old?.expectedTarget ?? row.expectedTarget)
@@ -591,7 +591,7 @@ export async function writeToAssessments(rows, { plans = [], year = null, weight
 
       for (const record of group) {
         const plan = plans.find(p => p.teacherId === teacherId && p.year === groupYear && p.dimension === record.dimension)
-        if (plan) {
+        if (plan && !toFiniteNumber(record.expectedTarget)) {
           record.expectedTarget = toFiniteNumber(plan.expectedTarget)
           record.completionRate = calcCompletionRate(record.actualAchievement, record.expectedTarget)
         }

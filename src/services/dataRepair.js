@@ -1,5 +1,5 @@
 import { db, DEFAULT_WEIGHTS } from '@/db'
-import { buildAnnualScores, toFiniteNumber } from './scoring'
+import { buildAnnualScores, calcCompletionRate, toFiniteNumber } from './scoring'
 
 /**
  * 一次性数据自愈（可重复执行）：
@@ -43,11 +43,12 @@ export async function repairAssessmentData() {
         continue
       }
       const plan = planMap.get(`${row.teacherId}|${Number(row.year)}|${dim}`)
-      if (plan) {
+      // 考核行自身的预期目标才是当年的事实记录；规划可能已被后续年份改写，
+      // 不能反向覆盖历史考核（曾导致 15/15 被改成 15/85 → 18%，面板全错）。
+      if (!toFiniteNumber(row.expectedTarget) && plan) {
         row.expectedTarget = toFiniteNumber(plan.expectedTarget)
-        const expected = row.expectedTarget
-        row.completionRate = expected > 0 ? Math.min(100, Math.round((toFiniteNumber(row.actualAchievement) / expected) * 100)) : 0
       }
+      row.completionRate = calcCompletionRate(row.actualAchievement, row.expectedTarget)
       byDimension.set(dim, row)
     }
 

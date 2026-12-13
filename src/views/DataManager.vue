@@ -53,6 +53,29 @@
     </el-row>
 
     <el-row :gutter="20" style="margin-top: 20px">
+      <el-col :span="24">
+        <div class="data-card">
+          <div class="card-header">
+            <el-icon size="22" color="#409eff"><Refresh /></el-icon>
+            <div class="card-title">按标准数据校准规划与考核</div>
+          </div>
+          <div class="card-desc">
+            使用内置的标准团队数据（团队数据.xlsx 解析结果）校准 2024/2025 年的规划目标与考核得分，
+            修复历史遗留的目标分错乱、完成率异常（如个别教师按百分制 100 录入与团队分制 15/18/10 混用）。
+            只更新标准数据中存在的“教师+年度+维度”行，其余业务数据保持不变。
+          </div>
+          <el-button type="primary" size="large" :icon="Refresh" :loading="calibrating" @click="handleCalibrate">
+            开始校准
+          </el-button>
+          <div class="card-footer warning">
+            <el-icon size="13" color="#e6a23c"><Warning /></el-icon>
+            <span>会覆盖 2024/2025 年对应维度的规划目标与考核分数，建议先导出备份</span>
+          </div>
+        </div>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-top: 20px">
       <el-col :span="12">
         <div class="data-card">
           <div class="card-header">
@@ -132,6 +155,7 @@ import { useDataStore } from '@/stores/data'
 import { db, DIMENSION_ALIASES, DIMENSIONS, DEFAULT_WEIGHTS, isTeamTeacher } from '@/db'
 import { saveAssessment } from '@/services/assessment'
 import { buildAnnualScores } from '@/services/scoring'
+import { calibrateBusinessData } from '@/services/dataCalibration'
 
 const appStore = useAppStore()
 const dataStore = useDataStore()
@@ -139,6 +163,7 @@ const dataStore = useDataStore()
 const exporting = ref(false)
 const importing = ref(false)
 const excelImporting = ref(false)
+const calibrating = ref(false)
 
 const stats = reactive({
   teachers: 0,
@@ -161,6 +186,29 @@ async function refreshStats() {
   stats.plans = await db.plans.count()
   stats.assessments = await db.assessments.count()
   stats.perfRecords = await db.perfRecords.count()
+}
+
+async function handleCalibrate() {
+  try {
+    await ElMessageBox.confirm(
+      '将用内置标准数据覆盖 2024/2025 年对应维度的规划目标与考核得分，其他数据保留。建议先导出备份，确定继续吗？',
+      '数据校准确认',
+      { confirmButtonText: '开始校准', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch { return }
+  calibrating.value = true
+  try {
+    const result = await calibrateBusinessData()
+    await dataStore.loadAll()
+    await refreshStats()
+    ElMessage.success(
+      `校准完成：规划 ${result.planWrites} 条、考核 ${result.assessmentWrites} 条，重算 ${result.annualGroups} 组年度总评`
+    )
+  } catch (error) {
+    ElMessage.error(error.message || '校准失败')
+  } finally {
+    calibrating.value = false
+  }
 }
 
 async function handleExport() {

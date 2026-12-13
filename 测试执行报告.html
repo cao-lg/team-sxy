@@ -70,11 +70,11 @@
 
 <div class="kpi-row">
   <div class="kpi">
-    <div class="kpi-num blue">240</div>
+    <div class="kpi-num blue">245</div>
     <div class="kpi-label">自动化断言</div>
   </div>
   <div class="kpi">
-    <div class="kpi-num ok">240</div>
+    <div class="kpi-num ok">245</div>
     <div class="kpi-label">✅ PASS</div>
   </div>
   <div class="kpi">
@@ -92,7 +92,7 @@
 </div>
 
 <!-- Part 1 -->
-<h2>① 逻辑与数据集成测试（142 项 · 100% PASS）</h2>
+<h2>① 逻辑与数据集成测试（147 项 · 100% PASS）</h2>
 <div class="section">
   <table>
     <tr><th style="width:26%">测试文件</th><th style="width:10%">断言数</th><th>覆盖内容</th><th style="width:10%">结果</th></tr>
@@ -103,6 +103,7 @@
     <tr class="pass-bg"><td><code>tests/capacity.spec.mjs</code></td><td>7</td><td>6000 条待确认记录：导入 808ms、写入 9.3s；绩效 6000 条一致；考核 28 行（2 人×2 年×7 维）；重复/并发提交不重复写入；批次终态 confirmed</td><td><span class="tag-pass">✅ 7/7</span></td></tr>
     <tr class="pass-bg"><td><code>tests/new-coverage.spec.mjs</code></td><td>10</td><td>部分备份只恢复存在的表、缺失表保留；非数组表/users 空数组拒绝且原库不变；权重改为单维后存量完成率/个人绩效/总评即时重算；看板权重口径；确认写入时未匹配教师显式 skipped 且不落绩效</td><td><span class="tag-pass">✅ 10/10</span></td></tr>
     <tr class="pass-bg"><td><code>tests/cloud-sync.spec.mjs</code></td><td>12</td><td>14 表跨设备自然键；plan/assessment/approval/members_log/pendingRecord 外键换键；稳定序列化；增量 diff 新增/修改/墓碑且父表优先；远端教师/规划/考核按姓名回填本机 teacherId；设置/用户/批次/待确认/审批落地；重复应用幂等；删除墓碑生效；api_token 不进快照；配置与端点解析</td><td><span class="tag-pass">✅ 12/12</span></td></tr>
+    <tr class="pass-bg"><td><code>tests/calibration.spec.mjs</code></td><td>5</td><td>repair 不再用规划反向覆盖考核目标（15/15 不再变成 18%）；仅缺目标时用规划补齐；绩效导入重算年度总评不改其他维度既有目标；标准数据校准把刘祎 2025 从百分制 100 统一为 15/20/15/10/20/16/5 分制且完成率 100%；校准幂等</td><td><span class="tag-pass">✅ 5/5</span></td></tr>
   </table>
 </div>
 
@@ -191,7 +192,7 @@
     <tr><th style="width:26%">门禁类别</th><th style="width:14%">标准</th><th style="width:18%">当前</th><th>判定</th></tr>
     <tr class="pass-bg"><td>Vite build 无 error</td><td>0 error</td><td>0 error / 38.08s</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="pass-bg"><td>Dexie schema</td><td>单调递增</td><td>v4</td><td><span class="tag-pass">✅ PASS</span></td></tr>
-    <tr class="pass-bg"><td>逻辑/集成断言</td><td>100%</td><td>142/142</td><td><span class="tag-pass">✅ PASS</span></td></tr>
+    <tr class="pass-bg"><td>逻辑/集成断言</td><td>100%</td><td>147/147</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="pass-bg"><td>浏览器端到端断言</td><td>≥90%</td><td>98/98</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="pass-bg"><td>真实学校 Excel 导入</td><td>全流程无异常</td><td>202 行 → 接收 60、写入 60</td><td><span class="tag-pass">✅ PASS</span></td></tr>
     <tr class="pass-bg"><td>备份 / 恢复</td><td>14 表一致、坏包拒收</td><td>731 条逐表一致</td><td><span class="tag-pass">✅ PASS</span></td></tr>
@@ -201,13 +202,13 @@
     <tr class="warn-bg"><td>默认账号改密</td><td>生产强度密码</td><td>未改（开发环境）</td><td><span class="tag-warn">⚠️ 上线前必做</span></td></tr>
   </table>
   <p style="margin:10px 0 0;font-size:11.5px;color:#6b7280">
-    结论：已执行的 240 项自动化断言全部通过，本轮修复的 14 个缺陷均有回归覆盖；云端同步已部署并完成读写实测；跨浏览器、性能类项目仍标记为未执行，不能视为“全面测试完成”。
+    结论：已执行的 245 项自动化断言全部通过，本轮修复的 14 个缺陷均有回归覆盖；云端同步已部署并完成读写实测；跨浏览器、性能类项目仍标记为未执行，不能视为“全面测试完成”。
   </p>
 </div>
 
 <div class="footnote">
   <b>交付物清单：</b><br>
-  · 逻辑/集成：<code>tests/logic.spec.mjs</code>（92）· <code>tests/data-flow.spec.mjs</code>（11）· <code>tests/approval-flow.spec.mjs</code>（6）· <code>tests/dashboard-repair.spec.mjs</code>（4）· <code>tests/capacity.spec.mjs</code>（7）· <code>tests/new-coverage.spec.mjs</code>（10）· <code>tests/cloud-sync.spec.mjs</code>（12）<br>
+  · 逻辑/集成：<code>tests/logic.spec.mjs</code>（92）· <code>tests/data-flow.spec.mjs</code>（11）· <code>tests/approval-flow.spec.mjs</code>（6）· <code>tests/dashboard-repair.spec.mjs</code>（4）· <code>tests/capacity.spec.mjs</code>（7）· <code>tests/new-coverage.spec.mjs</code>（10）· <code>tests/cloud-sync.spec.mjs</code>（12）· <code>tests/calibration.spec.mjs</code>（5）<br>
   · 浏览器：<code>tests/ui-p0.spec.cjs</code>（15）· <code>tests/browser-export-restore.cjs</code>（16）· <code>tests/browser-legacy-imports.cjs</code>（14）· <code>tests/approvals-members-test.cjs</code>（25）· <code>tests/browser-settings-permissions.cjs</code>（21）· <code>tests/browser-smoke.cjs</code>（7）· <code>tests/backup-loop-test.cjs</code> · <code>tests/browser-excel-import.cjs</code><br>
   · 构建产物：<code>dist/</code> 已构建，可直接部署静态服务器<br>
   · 测试计划：<a href="全面测试计划.html">全面测试计划.html</a>

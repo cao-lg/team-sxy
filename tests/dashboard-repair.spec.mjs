@@ -76,7 +76,7 @@ await test('DASH-13 重复 assessment 不重复加权，年度总评只算一次
   assert.equal(annualScore(model, 1, 2025).overallCompletionRate, 80)
 })
 
-await test('REPAIR 存量重复行去重 + 旧总评修复 + 最新 plan 校准，可重复执行', async () => {
+await test('REPAIR 存量重复行去重 + 旧总评修复 + 不反向覆盖考核目标，可重复执行', async () => {
   await db.teachers.bulkAdd([zhao, liu])
   await db.plans.add({ teacherId: 1, year: 2025, dimension: '专业建设', expectedTarget: 20 })
   await db.assessments.bulkAdd([
@@ -89,8 +89,9 @@ await test('REPAIR 存量重复行去重 + 旧总评修复 + 最新 plan 校准�
   const rows = await db.assessments.toArray()
   assert.equal(rows.length, 2)
   const d1 = rows.find(r => r.dimension === '专业建设')
-  assert.equal(d1.expectedTarget, 20)
-  assert.equal(d1.completionRate, 50)
+  // 考核行自身的目标分是当年事实，repair 不得用后来的规划（20）反向覆盖（10）。
+  assert.equal(d1.expectedTarget, 10)
+  assert.equal(d1.completionRate, 100)
   assert.equal(new Set(rows.map(r => r.overallTotal)).size, 1)
 
   const second = await repairAssessmentData()
