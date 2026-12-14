@@ -26,9 +26,9 @@ const CONFIG_KEY = 'cloud_sync_config_v1'
 const STATE_KEY = 'cloud_sync_state_v1'
 
 /**
- * 团队共享同步口令：与 Pages Function 内置口令一致，
+ * 团队共享同步口令：必须与 Pages 生产环境变量 SYNC_TOKEN 一致，
  * 让没有在「管理员设置」里配置过的新设备也能自动接入同一个云端数据源。
- * 如需私有部署，可在管理员设置里改用自定义令牌（服务端仍兼容内置口令）。
+ * 注意：它只用于团队内部访问控制，会随前端代码下发，不是保密密钥。
  */
 export const DEFAULT_SYNC_TOKEN = 'sxy-team-sync-2026'
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1'])

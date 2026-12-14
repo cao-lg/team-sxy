@@ -32,12 +32,9 @@ function json(body, status = 200) {
 }
 
 /**
- * 同步口令：优先读 Pages 环境变量 SYNC_TOKEN；
- * 没有配置环境变量时回退到 D1 meta.auth_token，便于只用 D1 权限部署。
- * 另外内置团队共享口令，让新设备无需手工配置即可接入（与前端 DEFAULT_SYNC_TOKEN 一致）。
+ * 同步口令：优先读 Pages 环境变量 SYNC_TOKEN（生产已配置为加密变量）；
+ * 未配置时回退到 D1 meta.auth_token，仅用于应急。
  */
-const TEAM_SHARED_TOKEN = 'sxy-team-sync-2026'
-
 async function expectedToken(env) {
   const fromEnv = String(env.SYNC_TOKEN || '')
   if (fromEnv) return fromEnv
@@ -47,7 +44,6 @@ async function expectedToken(env) {
 
 async function tokenOk(request, env) {
   const got = String(request.headers.get('x-sync-token') || '')
-  if (got && got === TEAM_SHARED_TOKEN) return true
   const expected = await expectedToken(env)
   if (!expected) return false
   if (got.length !== expected.length) return false
