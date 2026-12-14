@@ -126,6 +126,20 @@ async function repairRenamedTaskBooks() {
   }
 }
 
+/** 读取内置的标准数据（教师规划书/考核表整理结果）。
+ *  首次初始化或重置后优先用它，保证每台设备默认看到同一份个人规划。 */
+async function loadCanonicalData() {
+  try {
+    if (typeof fetch !== 'function' || typeof location === 'undefined') return null
+    const res = await fetch(new URL('/import-data.json', location.origin), { cache: 'no-store' })
+    if (!res.ok) return null
+    const data = await res.json()
+    return Array.isArray(data?.plans) && data.plans.length ? data : null
+  } catch {
+    return null
+  }
+}
+
 export async function seedDatabase() {
   await repairRenamedTaskBooks()
   const teacherCount = await db.teachers.count()
@@ -151,13 +165,36 @@ export async function seedDatabase() {
   const taskBooks = TASK_BOOKS.map(book => ({ ...book }))
   await db.taskBooks.bulkAdd(taskBooks)
 
+  // 优先使用内置标准数据（个人规划书 + 已确认考核表），保证重置后仍是真实数据
+  const canonical = await loadCanonicalData()
+  if (canonical) {
+    const idByName = new Map(TEACHER_NAMES.map((name, idx) => [name, teacherIds[idx]]))
+    const plans = (canonical.plans || [])
+      .filter(p => idByName.has(p.teacherName))
+      .map(p => ({
+        teacherId: idByName.get(p.teacherName),
+        teacherName: p.teacherName,
+        year: Number(p.year),
+        dimension: p.dimension,
+        expectedTarget: Number(p.expectedTarget) || 0,
+        targetText: p.targetText || ''
+      }))
+    const assessments = (canonical.assessments || [])
+      .filter(a => idByName.has(a.teacherName))
+      .map(a => ({ ...a, teacherId: idByName.get(a.teacherName), year: Number(a.year) }))
+    if (plans.length) await db.plans.bulkAdd(plans)
+    if (assessments.length) await db.assessments.bulkAdd(assessments)
+    return
+  }
+
+  // 兜底：标准数据不可用时生成固定种子的演示数据
   const plans = []
   const assessments = []
   const rand = createRng()
 
   // 只有官方考核表 21 人生成演示规划/考核；任务书独有成员仅建档案，不生成假成绩
   teacherIds.slice(0, ASSESSED_TEACHER_NAMES.length).forEach((teacherId, tIdx) => {
-    DIMENSIONS.forEach((dimension, dIdx) => {
+    DIMENSIONS.forEach((dimension) => {
       const baseTarget = 70 + Math.floor(rand() * 30)
 
       ;[2024, 2025, 2026].forEach((year, yIdx) => {
