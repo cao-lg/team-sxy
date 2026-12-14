@@ -105,6 +105,17 @@ await test('FLOW-20 关联规划不存在时整笔回滚：审批不能变 appro
   assert.equal((await db.approvals.get(id)).status, 'pending')
 })
 
+await test('FLOW-21 管理员可越级直接终审 leader 节点', async () => {
+  const { id, planId } = await planApproval('leader')
+  const result = await decideApproval(id, 'approve', admin, '管理员直接终审')
+  assert.equal(result.isFinal, true)
+  const approval = await db.approvals.get(id)
+  assert.equal(approval.status, 'approved')
+  assert.equal(approval.history.length, 1)
+  assert.equal(approval.deciderName, '系统管理员')
+  assert.equal((await db.plans.get(planId)).status, 'approved')
+})
+
 await db.close()
 console.log(`\n结果：${pass} PASS / ${failures.length} FAIL`)
 if (failures.length) process.exitCode = 1

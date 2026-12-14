@@ -3,8 +3,10 @@ import { db } from '@/db'
 function assertCanDecide(row, actor) {
   if (!row || row.status !== 'pending') throw new Error('该审批已处理或已撤回，请刷新后查看')
   const role = actor?.role
+  // 系统管理员可越级处理任一节点；团队负责人仅能处理第一级节点
+  if (role === 'admin') return
   if (row.node === 'leader' && role !== 'leader') throw new Error('当前节点仅允许团队负责人审批')
-  if (row.node === 'admin' && role !== 'admin') throw new Error('当前节点仅允许系统管理员审批')
+  if (row.node === 'admin') throw new Error('当前节点仅允许系统管理员审批')
 }
 
 /**
@@ -19,7 +21,7 @@ export async function decideApproval(approvalId, action, actor, comment = '') {
     const row = await db.approvals.get(approvalId)
     assertCanDecide(row, actor)
 
-    const isFinal = action === 'reject' || row.node === 'admin'
+    const isFinal = action === 'reject' || row.node === 'admin' || actor?.role === 'admin'
     const nextNode = action === 'approve' && !isFinal ? 'admin' : row.node
     const history = Array.isArray(row.history) ? [...row.history] : []
     history.push({
