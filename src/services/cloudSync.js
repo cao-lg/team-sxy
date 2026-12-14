@@ -401,19 +401,25 @@ async function doSync() {
   syncState.lastError = ''
   try {
     if (!bootstrapped) await bootstrap(config)
-    const snapshot = await localSnapshot()
-    const ops = diffSnapshot(lastSynced, snapshot, MAX_OPS)
-    if (ops.length) {
+    // 单次最多推 MAX_OPS 条；批量校准/导入可能一次产生上千条变更，
+    // 必须循环到没有差异为止，否则剩余变更要等下一轮轮询（60 秒）才会上云。
+    let total = 0
+    for (let round = 0; round < 50; round++) {
+      const snapshot = await localSnapshot()
+      const ops = diffSnapshot(lastSynced, snapshot, MAX_OPS)
+      if (!ops.length) break
       await pushOps(config, ops)
-    } else {
+      total += ops.length
+    }
+    if (total === 0) {
       // 没有本地变更时也拉一次增量，保证多端实时性。
       const res = await request(config, `?cursor=${syncState.cursor || 0}`, { method: 'GET' })
       if ((res.changes || []).length) await applyRemoteChanges(res.changes)
       saveCursor(Number(res.seq) || syncState.cursor || 0)
     }
     syncState.lastSyncAt = Date.now()
-    syncState.lastMessage = `已同步 ${ops.length} 条本地变更`
-    return { synced: true, ops: ops.length }
+    syncState.lastMessage = `已同步 ${total} 条本地变更`
+    return { synced: true, ops: total }
   } catch (error) {
     syncState.lastError = error.message || '同步失败'
     return { synced: false, error: syncState.lastError }
