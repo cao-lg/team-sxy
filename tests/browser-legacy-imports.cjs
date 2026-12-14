@@ -26,7 +26,7 @@ function buildSimpleFile() {
     ['姓名', '年度', '维度', '预期目标', '实际完成绩效', '团队贡献分'],
     ['赵莉', 2025, '专业建设', 10, 8, 90],
     ['赵莉', 2025, '专业建设', 10, 6, 90],
-    ['王建林', 2025, '课程与教学改革方面', 10, 5, 80],
+    ['廖建飞', 2025, '课程与教学改革方面', 10, 5, 80],
     ['非团队测试', 2025, '专业建设', 10, 10, 80]
   ]
   const wb = XLSX.utils.book_new()
@@ -118,7 +118,7 @@ async function alertTitle(page) {
     const zhao = (await db.teachers.toArray()).find(t => t.name === '赵莉')
     const rows = await db.assessments.where('teacherId').equals(zhao.id).toArray()
     const dimRows = rows.filter(r => Number(r.year) === 2025 && r.dimension === '专业建设')
-    const aliasRow = (await db.assessments.toArray()).find(r => r.teacherName === '王建林' && Number(r.year) === 2025 && r.actualAchievement === 5 && r.expectedTarget === 10)
+    const aliasRow = (await db.assessments.toArray()).find(r => r.teacherName === '廖建飞' && Number(r.year) === 2025 && r.actualAchievement === 5 && r.expectedTarget === 10)
     return {
       dupCount: dimRows.length,
       actual: dimRows[0]?.actualAchievement,

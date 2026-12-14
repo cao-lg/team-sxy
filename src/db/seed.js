@@ -1,4 +1,8 @@
-import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TITLES, DEPARTMENTS, TASK_NAMES, TASK_LEADERS } from './index'
+import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TEACHER_TITLES, TITLES, TASK_NAMES, TASK_LEADERS } from './index'
+
+/** 官方 2024/2025 考核表（21 人）中不存在的历史教师：
+ *  按用户确认，以官方名单为准，移除其档案及对应的规划/考核记录。 */
+export const RETIRED_TEACHER_NAMES = ['王建林', '张丹', '陈洁玲', '徐庆佳', '林良彬', '徐婷婷']
 
 /** 固定种子的伪随机数：保证每台设备首次生成的演示数据完全一致，
  *  避免出现「同一教师在不同人电脑上分数不一样」。 */
@@ -44,26 +48,41 @@ export async function syncTeachersFromExcel(importedTeachers) {
 }
 
 /** 初始化时跑一次：清理脏数据 + 补 code + 追加缺失教师
- *  团队成员唯一真源 = TEACHER_NAMES（20 人）
- *  任何不在这个名单里的教师（上次错误 syncTeachersFromExcel 追加的商学院其他人）都要删掉
+ *  团队成员唯一真源 = TEACHER_NAMES（官方 21 人）
+ *  不在官方名单里的历史教师（6 人）连同其规划/考核一并移除
  */
 export async function ensureTeachersSynced() {
-  const existing = await db.teachers.toArray()
-  const existingNames = new Set(existing.map(t => t.name))
+  let existing = await db.teachers.toArray()
+  let existingNames = new Set(existing.map(t => t.name))
   const teamNames = new Set(TEACHER_NAMES)
 
-  // 0) 清脏数据：只删除不在固定名单、且没有任何成员角色的 Excel 误导入教师。
-  // 通过“入队审批”加入的新成员 role=member/leader，必须保留；离队 left 也保留档案。
+  // 0) 按官方名单移除历史遗留教师（含其规划与考核），避免出现官方表里没有的成绩。
   let removed = 0
+  const retired = existing.filter(t => RETIRED_TEACHER_NAMES.includes(t.name))
+  if (retired.length > 0) {
+    const retiredIds = retired.map(t => t.id)
+    await db.transaction('rw', db.teachers, db.plans, db.assessments, async () => {
+      await db.plans.where('teacherId').anyOf(retiredIds).delete()
+      await db.assessments.where('teacherId').anyOf(retiredIds).delete()
+      await db.teachers.where('id').anyOf(retiredIds).delete()
+    })
+    removed = retired.length
+    console.log(`[seed] 按官方名单移除教师 ${removed} 人（${retired.map(t => t.name).join('、')}）及其规划/考核`)
+    existing = await db.teachers.toArray()
+    existingNames = new Set(existing.map(t => t.name))
+  }
+
+  // 1) 清其他脏数据：不在固定名单、且没有任何成员角色的 Excel 误导入教师。
+  // 通过“入队审批”加入的新成员 role=member/leader，必须保留；离队 left 也保留档案。
   const nonTeam = existing.filter(t => !teamNames.has(t.name) && !['member', 'leader', 'left'].includes(t.role))
   if (nonTeam.length > 0) {
     const nonTeamIds = nonTeam.map(t => t.id)
     await db.teachers.where('id').anyOf(nonTeamIds).delete()
-    removed = nonTeam.length
-    console.log(`[seed] 清理非团队教师 ${removed} 人（${nonTeam.map(t => t.name).join('、')}）`)
+    removed += nonTeam.length
+    console.log(`[seed] 清理非团队教师 ${nonTeam.length} 人（${nonTeam.map(t => t.name).join('、')}）`)
   }
 
-  // 1) 给有 code 常量但 DB 里没 code 的老教师 update code
+  // 2) 给有 code 常量但 DB 里没 code 的老教师 update code
   let updated = 0
   for (let i = 0; i < TEACHER_NAMES.length; i++) {
     const name = TEACHER_NAMES[i]
@@ -75,7 +94,7 @@ export async function ensureTeachersSynced() {
     }
   }
 
-  // 2) 追加 DB 里没有的团队教师（seed 首次 + 迁移覆盖）
+  // 3) 追加 DB 里没有的官方教师（seed 首次 + 迁移覆盖）
   const missing = []
   for (let i = 0; i < TEACHER_NAMES.length; i++) {
     const name = TEACHER_NAMES[i]
@@ -83,8 +102,8 @@ export async function ensureTeachersSynced() {
     if (!existingNames.has(name)) {
       missing.push({
         name, code: code || '',
-        title: TITLES[i % TITLES.length],
-        department: DEPARTMENTS[i % DEPARTMENTS.length]
+        title: TEACHER_TITLES[i] || TITLES[i % TITLES.length],
+        department: '数字商业学院'
       })
     }
   }
@@ -108,8 +127,8 @@ export async function seedDatabase() {
   const teachers = TEACHER_NAMES.map((name, idx) => ({
     name,
     code: TEACHER_CODES[idx] || '',
-    title: TITLES[idx % TITLES.length],
-    department: DEPARTMENTS[idx % DEPARTMENTS.length]
+    title: TEACHER_TITLES[idx] || TITLES[idx % TITLES.length],
+    department: '数字商业学院'
   }))
 
   const teacherIds = await db.teachers.bulkAdd(teachers, { allKeys: true })

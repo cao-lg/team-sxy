@@ -52,14 +52,14 @@ fs.mkdirSync(outDir, { recursive: true })
     return url
   })
 
-  await check('团队档案 = 20 人（迁移清脏）', async () => {
+  await check('团队档案 = 21 人（官方名单）', async () => {
     await page.goto(URL + '/#/teachers', { waitUntil: 'networkidle0' }); await sleep(900)
     const rows = await page.$$eval('.el-table__body-wrapper tbody tr', trs => trs.map(tr => tr.innerText).filter(Boolean))
-    if (rows.length !== 20) throw new Error('表格行数=' + rows.length + '，首行=' + (rows[0] || ''))
+    if (rows.length !== 21) throw new Error('表格行数=' + rows.length + '，首行=' + (rows[0] || ''))
     return rows.length + ' 行'
   })
 
-  await check('规划筛选 = 20 人', async () => {
+  await check('规划筛选 = 21 人', async () => {
     await page.goto(URL + '/#/planning', { waitUntil: 'networkidle0' }); await sleep(900)
     const count = await page.evaluate(() => {
       const selects = [...document.querySelectorAll('.el-select')]
@@ -70,7 +70,7 @@ fs.mkdirSync(outDir, { recursive: true })
     await sleep(400)
     const options = await page.$$eval('.el-select-dropdown__item', els => els.filter(e => e.offsetParent !== null).map(e => e.innerText))
     const teacherOptions = options.filter(x => x && x !== '全部教师')
-    if (teacherOptions.length !== 20) throw new Error('教师选项=' + teacherOptions.length + ' ' + JSON.stringify(teacherOptions.slice(0, 8)))
+    if (teacherOptions.length !== 21) throw new Error('教师选项=' + teacherOptions.length + ' ' + JSON.stringify(teacherOptions.slice(0, 8)))
     return teacherOptions.length + ' 人，select数=' + count
   })
 
