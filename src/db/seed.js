@@ -1,5 +1,18 @@
 import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TITLES, DEPARTMENTS, TASK_NAMES, TASK_LEADERS } from './index'
 
+/** 固定种子的伪随机数：保证每台设备首次生成的演示数据完全一致，
+ *  避免出现「同一教师在不同人电脑上分数不一样」。 */
+function createRng(seed = 20260101) {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 /** 给现有教师补 code 字段，Excel 导入时自动调用
  *  注意：不追加 Excel 里有但团队没有的新教师！
  *  团队成员唯一真源 = TEACHER_NAMES（= taskBooks leader + members 反推）
@@ -114,13 +127,14 @@ export async function seedDatabase() {
 
   const plans = []
   const assessments = []
+  const rand = createRng()
 
   teacherIds.forEach((teacherId, tIdx) => {
     DIMENSIONS.forEach((dimension, dIdx) => {
-      const baseTarget = 70 + Math.floor(Math.random() * 30)
+      const baseTarget = 70 + Math.floor(rand() * 30)
 
       ;[2024, 2025, 2026].forEach((year, yIdx) => {
-        const expectedTarget = baseTarget + yIdx * 5 + Math.floor(Math.random() * 5)
+        const expectedTarget = baseTarget + yIdx * 5 + Math.floor(rand() * 5)
         plans.push({
           teacherId,
           teacherName: TEACHER_NAMES[tIdx],
@@ -130,7 +144,7 @@ export async function seedDatabase() {
         })
 
         if (year < 2026) {
-          const completionRate = 60 + Math.floor(Math.random() * 50)
+          const completionRate = 60 + Math.floor(rand() * 50)
           const actualAchievement = Math.round(expectedTarget * completionRate / 100 * 10) / 10
           const selfScore = Math.round(actualAchievement * 0.7 * 10) / 10
           const teamScore = Math.round(actualAchievement * 0.3 * 10) / 10
@@ -148,7 +162,7 @@ export async function seedDatabase() {
             teamScore,
             totalScore,
             personalPerfScore: 100,
-            teamContribScore: 70 + Math.floor(Math.random() * 25),
+            teamContribScore: 70 + Math.floor(rand() * 25),
             overallTotal: 0
           })
         }

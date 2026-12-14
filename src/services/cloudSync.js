@@ -25,6 +25,20 @@ import {
 const CONFIG_KEY = 'cloud_sync_config_v1'
 const STATE_KEY = 'cloud_sync_state_v1'
 
+/**
+ * 团队共享同步口令：与 Pages Function 内置口令一致，
+ * 让没有在「管理员设置」里配置过的新设备也能自动接入同一个云端数据源。
+ * 如需私有部署，可在管理员设置里改用自定义令牌（服务端仍兼容内置口令）。
+ */
+export const DEFAULT_SYNC_TOKEN = 'sxy-team-sync-2026'
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '0.0.0.0', '::1'])
+
+function isLocalHost() {
+  try {
+    return typeof location !== 'undefined' && LOCAL_HOSTS.has(location.hostname)
+  } catch { return false }
+}
+
 const DEBOUNCE_MS = 2000
 const POLL_MS = 60000
 const MAX_OPS = 200
@@ -49,8 +63,23 @@ function storage() {
 
 export function loadConfig() {
   const s = storage()
-  if (!s) return {}
-  try { return JSON.parse(s.getItem(CONFIG_KEY) || '{}') || {} } catch { return {} }
+  let saved = {}
+  if (s) {
+    try { saved = JSON.parse(s.getItem(CONFIG_KEY) || '{}') || {} } catch { saved = {} }
+  }
+  const config = { ...saved }
+
+  // 线上部署默认开启团队共享同步：未保存过配置的设备也能看到同一份云端数据。
+  // 本地开发不默认开启，避免 5173 端口请求 /api/sync 产生噪音。
+  const onDeployedOrigin = !isLocalHost()
+    && typeof location !== 'undefined'
+    && /^https?:$/.test(location.protocol)
+  if (onDeployedOrigin) {
+    if (config.enabled === undefined) config.enabled = true
+    if (!String(config.token || '').trim()) config.token = DEFAULT_SYNC_TOKEN
+    if (config.url === undefined) config.url = ''
+  }
+  return config
 }
 
 export function saveConfig(patch = {}) {
