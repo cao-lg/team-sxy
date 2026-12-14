@@ -1,5 +1,5 @@
 import { db, DEFAULT_WEIGHTS } from '@/db'
-import { buildAnnualScores, round1, toFiniteNumber } from './scoring'
+import { buildAnnualScores, round1, round2, toFiniteNumber } from './scoring'
 import { isSealedYear } from './sealedYears'
 
 /**
@@ -68,9 +68,9 @@ export async function saveAssessment(form, editId = null) {
     let personalTotal = null
     if (isSealedYear(year)) {
       if (old && old.personalTotal != null && Number(old.year) === year) {
-        personalTotal = round1(toFiniteNumber(old.personalTotal) + actual - toFiniteNumber(old.actualAchievement))
+        personalTotal = round2(toFiniteNumber(old.personalTotal) + actual - toFiniteNumber(old.actualAchievement))
       } else {
-        personalTotal = round1(uniqueRows.reduce((sum, row) => sum + toFiniteNumber(row.actualAchievement), 0))
+        personalTotal = round2(uniqueRows.reduce((sum, row) => sum + toFiniteNumber(row.actualAchievement), 0))
       }
     }
     const annual = buildAnnualScores(uniqueRows, teamContribScore, weights, { personalTotal })

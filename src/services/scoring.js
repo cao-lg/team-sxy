@@ -7,6 +7,10 @@ export function round1(value) {
   return Math.round((Number(value) + Number.EPSILON) * 10) / 10
 }
 
+export function round2(value) {
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100
+}
+
 export function toFiniteNumber(value, fallback = 0) {
   const n = Number(value)
   return Number.isFinite(n) ? n : fallback
@@ -55,6 +59,11 @@ export function calcOverallTotal(personalPerfScore, teamContribScore) {
   return round1(toFiniteNumber(personalPerfScore) * 0.7 + toFiniteNumber(teamContribScore) * 0.3)
 }
 
+/** 盖章年度总评按表上两位小数计算（如 94.5×70% + 92×30% = 93.75） */
+export function calcSealedOverallTotal(personalTotal, teamContribScore) {
+  return round2(toFiniteNumber(personalTotal) * 0.7 + toFiniteNumber(teamContribScore) * 0.3)
+}
+
 /**
  * 根据同教师同年度的维度考核行，计算年度总评字段。
  * teamContribScore 必须显式传入；0 是合法值，不能用 || 回退。
@@ -62,14 +71,14 @@ export function calcOverallTotal(personalPerfScore, teamContribScore) {
 export function buildAnnualScores(rows, teamContribScore, weights = null, { personalTotal = null } = {}) {
   const overallCompletionRate = calcOverallCompletionRate(rows, weights)
   // 已盖章确认年度使用表上的“个人得分合计”，其余年度使用 100/80/60/0 阶梯分。
-  const stamped = personalTotal == null ? null : round1(toFiniteNumber(personalTotal))
+  const stamped = personalTotal == null ? null : round2(toFiniteNumber(personalTotal))
   const personalPerfScore = stamped == null ? calcPersonalPerfScore(overallCompletionRate) : stamped
   const team = toFiniteNumber(teamContribScore, 0)
   const annual = {
     overallCompletionRate,
     personalPerfScore,
     teamContribScore: team,
-    overallTotal: calcOverallTotal(personalPerfScore, team)
+    overallTotal: stamped == null ? calcOverallTotal(personalPerfScore, team) : calcSealedOverallTotal(stamped, team)
   }
   if (stamped != null) annual.personalTotal = stamped
   return annual

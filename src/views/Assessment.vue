@@ -235,7 +235,7 @@ import { useDataStore } from '@/stores/data'
 import { useAuthStore } from '@/stores/auth'
 import { storeToRefs } from 'pinia'
 import { saveAssessment } from '@/services/assessment'
-import { buildAnnualScores, calcCompletionRate, calcPersonalPerfScore, calcOverallTotal, toFiniteNumber } from '@/services/scoring'
+import { buildAnnualScores, calcCompletionRate, calcPersonalPerfScore, calcOverallTotal, calcSealedOverallTotal, round2, toFiniteNumber } from '@/services/scoring'
 import { isSealedYear } from '@/services/sealedYears'
 import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges, sealedChangeWarning } from '@/services/assessmentChangeLog'
 
@@ -420,7 +420,7 @@ function updateAnnualSummary() {
       total = others.reduce((sum, a) => sum + toFiniteNumber(a.actualAchievement), 0)
         + toFiniteNumber(form.actualAchievement)
     }
-    form.personalTotal = Math.round(total * 10) / 10
+    form.personalTotal = round2(total)
     form.personalPerfScore = form.personalTotal
   } else {
     form.personalTotal = null
@@ -430,7 +430,9 @@ function updateAnnualSummary() {
 }
 
 function updateOverallTotal() {
-  form.overallTotal = calcOverallTotal(form.personalPerfScore, form.teamContribScore)
+  form.overallTotal = isSealedYear(form.year) && form.personalTotal != null
+    ? calcSealedOverallTotal(form.personalTotal, form.teamContribScore)
+    : calcOverallTotal(form.personalPerfScore, form.teamContribScore)
 }
 
 function handleAdd() {

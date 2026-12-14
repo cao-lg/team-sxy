@@ -4325,7 +4325,7 @@
       "totalScore": 12,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4342,7 +4342,7 @@
       "totalScore": 20,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4359,7 +4359,7 @@
       "totalScore": 13,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4376,7 +4376,7 @@
       "totalScore": 10,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4393,7 +4393,7 @@
       "totalScore": 20,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4410,7 +4410,7 @@
       "totalScore": 15,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -4427,7 +4427,7 @@
       "totalScore": 5,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5515,7 +5515,7 @@
       "totalScore": 14,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5532,7 +5532,7 @@
       "totalScore": 20,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5549,7 +5549,7 @@
       "totalScore": 15,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5566,7 +5566,7 @@
       "totalScore": 10,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5583,7 +5583,7 @@
       "totalScore": 18,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5600,7 +5600,7 @@
       "totalScore": 15,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -5617,7 +5617,7 @@
       "totalScore": 3,
       "personalPerfScore": 95,
       "teamContribScore": 85,
-      "overallTotal": 92.0,
+      "overallTotal": 92,
       "personalTotal": 95
     },
     {
@@ -6110,7 +6110,7 @@
       "totalScore": 15,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6127,7 +6127,7 @@
       "totalScore": 20,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6144,7 +6144,7 @@
       "totalScore": 0,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6161,7 +6161,7 @@
       "totalScore": 10,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6178,7 +6178,7 @@
       "totalScore": 20,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6195,7 +6195,7 @@
       "totalScore": 15,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6212,7 +6212,7 @@
       "totalScore": 5,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -6586,7 +6586,7 @@
       "totalScore": 14,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6603,7 +6603,7 @@
       "totalScore": 18,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6620,7 +6620,7 @@
       "totalScore": 13.5,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6637,7 +6637,7 @@
       "totalScore": 9,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6654,7 +6654,7 @@
       "totalScore": 20,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6671,7 +6671,7 @@
       "totalScore": 15,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6688,7 +6688,7 @@
       "totalScore": 5,
       "personalPerfScore": 94.5,
       "teamContribScore": 92,
-      "overallTotal": 93.7,
+      "overallTotal": 93.75,
       "personalTotal": 94.5
     },
     {
@@ -6943,7 +6943,7 @@
       "totalScore": 15,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -6960,7 +6960,7 @@
       "totalScore": 18,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -6977,7 +6977,7 @@
       "totalScore": 12,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -6994,7 +6994,7 @@
       "totalScore": 10,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -7011,7 +7011,7 @@
       "totalScore": 16,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -7028,7 +7028,7 @@
       "totalScore": 15,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -7045,7 +7045,7 @@
       "totalScore": 5,
       "personalPerfScore": 91,
       "teamContribScore": 91,
-      "overallTotal": 91.0,
+      "overallTotal": 91,
       "personalTotal": 91
     },
     {
@@ -7431,8 +7431,8 @@
       "actualText": "金课验收、微课一等奖、AI说课一等奖、课程思政案例三等奖、智慧课程立项、教改结题",
       "actualAchievement": 20,
       "completionRate": 100,
-      "selfScore": 14.0,
-      "teamScore": 6.0,
+      "selfScore": 14,
+      "teamScore": 6,
       "totalScore": 20,
       "personalPerfScore": 90,
       "teamContribScore": 86,
@@ -7465,8 +7465,8 @@
       "actualText": "无",
       "actualAchievement": 0,
       "completionRate": 0,
-      "selfScore": 0.0,
-      "teamScore": 0.0,
+      "selfScore": 0,
+      "teamScore": 0,
       "totalScore": 0,
       "personalPerfScore": 90,
       "teamContribScore": 86,
@@ -7482,8 +7482,8 @@
       "actualText": "参与科技特派员、主持社会服务、省级科技特派员、申请软著3个",
       "actualAchievement": 20,
       "completionRate": 100,
-      "selfScore": 14.0,
-      "teamScore": 6.0,
+      "selfScore": 14,
+      "teamScore": 6,
       "totalScore": 20,
       "personalPerfScore": 90,
       "teamContribScore": 86,
@@ -7657,7 +7657,7 @@
       "totalScore": 15,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7674,7 +7674,7 @@
       "totalScore": 20,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7691,7 +7691,7 @@
       "totalScore": 15,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7708,7 +7708,7 @@
       "totalScore": 10,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7725,7 +7725,7 @@
       "totalScore": 20,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7742,7 +7742,7 @@
       "totalScore": 15,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7759,7 +7759,7 @@
       "totalScore": 3.75,
       "personalPerfScore": 98.75,
       "teamContribScore": 89,
-      "overallTotal": 95.8,
+      "overallTotal": 95.83,
       "personalTotal": 98.75
     },
     {
@@ -7895,7 +7895,7 @@
       "totalScore": 13,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7912,7 +7912,7 @@
       "totalScore": 16,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7929,7 +7929,7 @@
       "totalScore": 15,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7946,7 +7946,7 @@
       "totalScore": 10,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7963,7 +7963,7 @@
       "totalScore": 16,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7980,7 +7980,7 @@
       "totalScore": 15,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -7997,7 +7997,7 @@
       "totalScore": 0,
       "personalPerfScore": 85,
       "teamContribScore": 85,
-      "overallTotal": 85.0,
+      "overallTotal": 85,
       "personalTotal": 85
     },
     {
@@ -8364,7 +8364,7 @@
       "totalScore": 15,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8381,7 +8381,7 @@
       "totalScore": 20,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8398,7 +8398,7 @@
       "totalScore": 15,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8415,7 +8415,7 @@
       "totalScore": 10,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8432,7 +8432,7 @@
       "totalScore": 16,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8449,7 +8449,7 @@
       "totalScore": 15,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
@@ -8466,7 +8466,7 @@
       "totalScore": 2.5,
       "personalPerfScore": 93.5,
       "teamContribScore": 83,
-      "overallTotal": 90.3,
+      "overallTotal": 90.35,
       "personalTotal": 93.5
     },
     {
