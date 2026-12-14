@@ -3,11 +3,26 @@
     <div class="page-header">
       <div class="page-title">审批中心</div>
       <div class="page-sub">教师入队 / 离队 / 规划审核 — 两级审批（团队负责人 → 系统管理员）</div>
+      <div class="role-tip">
+        当前身份：<el-tag size="small" :type="auth.isAdmin ? 'danger' : (auth.isLeader ? 'primary' : 'info')">{{ roleLabel }}</el-tag>
+        <span class="role-tip-text">{{ dutyTip }}</span>
+      </div>
     </div>
 
+    <el-alert
+      v-if="auth.isAdmin && leaderPendingCount"
+      type="info"
+      :closable="false"
+      show-icon
+      class="node-alert"
+      :title="`另有 ${leaderPendingCount} 条事项仍在团队负责人审批节点，需团队负责人先通过后才会进入你的终审`"
+    />
+
     <el-tabs v-model="tab" @tab-change="load">
-      <el-tab-pane label="我的待审批（{{ pendingCount }}）" name="pending">
-        <el-empty v-if="!pending.length" description="暂无待审批事项" />
+      <el-tab-pane :label="`我的待审批（${pendingCount}）`" name="pending">
+        <el-empty v-if="!pending.length" :description="emptyText">
+          <el-button v-if="auth.isAdmin && leaderPendingCount" type="primary" plain @click="tab = 'all'">查看全部历史</el-button>
+        </el-empty>
         <el-table v-else :data="pending" border stripe size="small" height="520">
           <el-table-column label="类型" width="120">
             <template #default="{ row }">
@@ -39,7 +54,12 @@
       </el-tab-pane>
 
       <el-tab-pane label="全部历史" name="all">
-        <el-input v-model="filterType" placeholder="筛选类型" clearable style="width:160px;margin-bottom:10px" />
+        <el-select v-model="filterType" placeholder="筛选类型" clearable style="width:180px;margin-bottom:10px">
+          <el-option label="规划审核" value="PLAN_REVIEW" />
+          <el-option label="教师入队" value="MEMBER_JOIN" />
+          <el-option label="教师离队" value="MEMBER_LEAVE" />
+          <el-option label="任务变更" value="TASK_CHANGE" />
+        </el-select>
         <el-table :data="filteredAll" border stripe size="small" height="520">
           <el-table-column label="状态" width="100">
             <template #default="{ row }">
@@ -63,7 +83,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, ElInput } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Check, Close } from '@element-plus/icons-vue'
 import { db } from '@/db'
 import { useAuthStore } from '@/stores/auth'
@@ -82,6 +102,27 @@ const pending = computed(() => all.value.filter(a => {
   return false
 }))
 const pendingCount = computed(() => pending.value.length)
+const leaderPendingCount = computed(() =>
+  all.value.filter(a => a.status === 'pending' && a.node === 'leader').length)
+
+const roleLabel = computed(() => {
+  if (auth.isAdmin) return '系统管理员'
+  if (auth.isLeader) return '团队负责人'
+  return '普通教师'
+})
+const dutyTip = computed(() => {
+  if (auth.isAdmin) return '你负责第二级终审；团队负责人通过后才进入你的待审批'
+  if (auth.isLeader) return '你负责第一级初审；通过后自动转交系统管理员终审'
+  return '普通教师无审批权限，审批由团队负责人和系统管理员完成'
+})
+const emptyText = computed(() => {
+  if (auth.isAdmin && leaderPendingCount.value) {
+    return `没有待你终审的事项；另有 ${leaderPendingCount.value} 条仍在团队负责人节点`
+  }
+  if (auth.isAdmin) return '暂无待你终审的事项'
+  if (auth.isLeader) return '暂无待你初审的事项'
+  return '没有待你审批的事项（当前身份无审批权限）'
+})
 const filteredAll = computed(() => filterType.value
   ? all.value.filter(a => a.type === filterType.value)
   : all.value)
@@ -145,4 +186,7 @@ onMounted(load)
 .page-header { margin-bottom: 14px; }
 .page-title { font-size: 20px; font-weight: 700; color: #111827; }
 .page-sub { font-size: 13px; color: #6b7280; margin-top: 4px; }
+.role-tip { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; }
+.role-tip-text { color: #6b7280; }
+.node-alert { margin-bottom: 12px; }
 </style>
