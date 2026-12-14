@@ -534,7 +534,8 @@ async function importTeamFormatExcel(workbook) {
     annualGroups.get(key).push(a)
   }
   for (const group of annualGroups.values()) {
-    const annual = buildAnnualScores(group, 80, DEFAULT_WEIGHTS)
+    const stamped = group.map(a => a.personalTotal).find(v => v != null && Number.isFinite(Number(v)))
+    const annual = buildAnnualScores(group, 80, DEFAULT_WEIGHTS, { personalTotal: stamped ?? null })
     group.forEach(a => Object.assign(a, annual))
   }
 

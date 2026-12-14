@@ -296,7 +296,8 @@ const summaryData = computed(() => {
     for (const row of item.rows) {
       if (!seen.has(row.dimension)) { seen.add(row.dimension); uniqueRows.push(row) }
     }
-    const annual = buildAnnualScores(uniqueRows, item.teamContribScore, scoringWeights.value)
+    const stamped = uniqueRows.map(r => r.personalTotal).find(v => v != null && Number.isFinite(Number(v)))
+    const annual = buildAnnualScores(uniqueRows, item.teamContribScore, scoringWeights.value, { personalTotal: stamped ?? null })
     return { ...item, ...annual }
   })
   if (filterTeacher.value) {

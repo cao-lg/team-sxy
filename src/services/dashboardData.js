@@ -34,7 +34,9 @@ export function buildDashboardModel({ teachers, assessments, weights = DEFAULT_W
   const annualMap = new Map()
   for (const [key, group] of byTeacherYear) {
     const team = group.map(r => r.teamContribScore).find(v => v != null && Number.isFinite(Number(v)))
-    annualMap.set(key, buildAnnualScores(group, team == null ? 80 : toFiniteNumber(team, 80), weights))
+    // 已盖章年度以表上的个人得分合计为准，不能退回 100/80/60 阶梯。
+    const stamped = group.map(r => r.personalTotal).find(v => v != null && Number.isFinite(Number(v)))
+    annualMap.set(key, buildAnnualScores(group, team == null ? 80 : toFiniteNumber(team, 80), weights, { personalTotal: stamped ?? null }))
   }
 
   return { activeTeachers, rows, annualMap }
