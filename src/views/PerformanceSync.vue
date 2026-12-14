@@ -261,6 +261,8 @@ import { Upload, RefreshRight, Check, Delete, Plus, Close, ArrowLeft, Promotion 
 import * as XLSX from 'xlsx'
 import { db, DIMENSIONS } from '@/db'
 import { useDataStore } from '@/stores/data'
+import { useAuthStore } from '@/stores/auth'
+import { isSealedYear, SEALED_YEARS_LABEL } from '@/services/sealedYears'
 import {
   createImportBatch, listBatches, listPendingRecords, countByDecision, updatePendingRecord,
   bulkSetDecision, commitConfirmed, seedDefaultMappings, loadMappings, normalizeCategory,
@@ -268,6 +270,7 @@ import {
 } from '@/services/perfSync'
 
 const dataStore = useDataStore()
+const auth = useAuthStore()
 const dimensions = DIMENSIONS
 const activeTab = ref('batches')
 const importing = ref(false)
@@ -577,18 +580,24 @@ async function handleCommit() {
     for (const [, b] of buckets) rows.push(`${b.teacher.name} · ${b.dimension}：${Math.round(b.score*10)/10} 分（${year}）`)
   }
 
+  const sealedAffected = years.some(isSealedYear)
+
   await ElMessageBox.confirm(
     h('div', { class: 'confirm-body' }, [
       h('p', null, `将 ${counts.value.confirm} 条已确认记录写入考核表，汇总预览：`),
       h('pre', { class: 'confirm-detail' }, rows.join('\n').slice(0, 1200) || '（无数据）'),
+      sealedAffected
+        ? h('p', { class: 'confirm-warn' }, `⚠ 本次写入包含 ${SEALED_YEARS_LABEL} 年已盖章确认的考核数据，写入会同步重算个人绩效、年度总评与看板，并记录修改日志。`)
+        : null,
       unmatched ? h('p', { class: 'confirm-warn' }, `⚠ 其中 ${unmatched} 条未能匹配到教师，将被跳过`) : null,
     ].filter(Boolean)),
-    '执行写入', { confirmButtonText: '确认写入', cancelButtonText: '取消', type: 'warning' }
+    sealedAffected ? '修改已确认年度考核' : '执行写入',
+    { confirmButtonText: '确认写入', cancelButtonText: '取消', type: 'warning' }
   )
 
   committing.value = true
   try {
-    const result = await commitConfirmed(currentBatchId.value, { teachers: dataStore.activeTeachers, plans: dataStore.plans })
+    const result = await commitConfirmed(currentBatchId.value, { teachers: dataStore.activeTeachers, plans: dataStore.plans, actor: auth.user?.username })
     await dataStore.loadAssessments()
     await reloadPending()
     const skipReasons = {}

@@ -32,7 +32,7 @@ await ok('repair 保留考核行自身目标：15/15 不被规划 85 改成 18%'
     teacherId, teacherName: '赵莉', year: 2025, dimension: '专业建设',
     expectedTarget: 15, actualAchievement: 15, completionRate: 18
   })
-  await repairAssessmentData()
+  await repairAssessmentData({ includeSealed: true })
   const row = await db.assessments.where('teacherId').equals(teacherId).first()
   assert.equal(row.expectedTarget, 15)
   assert.equal(row.completionRate, 100)
@@ -47,7 +47,7 @@ await ok('repair 仅在考核缺目标时用规划补齐', async () => {
     teacherId, teacherName: '赵莉', year: 2025, dimension: '专业建设',
     expectedTarget: 0, actualAchievement: 12, completionRate: 0
   })
-  await repairAssessmentData()
+  await repairAssessmentData({ includeSealed: true })
   const row = await db.assessments.where('teacherId').equals(teacherId).first()
   assert.equal(row.expectedTarget, 20)
   assert.equal(row.completionRate, 60)
@@ -81,6 +81,9 @@ await ok('按标准数据校准后，刘祎 2025 与团队分制一致且完成�
   const result = await calibrateBusinessData(async () => ({ ok: true, json: async () => canonical }))
   assert.ok(result.planWrites > 0)
   assert.ok(result.assessmentWrites > 0)
+  // 校准会改 2024/2025 已确认数据，必须留下修改日志
+  assert.ok(result.sealedChanges > 0)
+  assert.ok(await db.audit_logs.where('action').equals('SEALED_ASSESSMENT_CHANGE').count() >= 1)
 
   const liu = await db.teachers.where('name').equals('刘祎').first()
   const rows = await db.assessments.where('teacherId').equals(liu.id).and(r => r.year === 2025).toArray()

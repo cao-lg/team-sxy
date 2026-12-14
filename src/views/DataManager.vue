@@ -152,13 +152,16 @@ import {
 import * as XLSX from 'xlsx'
 import { useAppStore } from '@/stores/app'
 import { useDataStore } from '@/stores/data'
+import { useAuthStore } from '@/stores/auth'
 import { db, DIMENSION_ALIASES, DIMENSIONS, DEFAULT_WEIGHTS, isTeamTeacher } from '@/db'
 import { saveAssessment } from '@/services/assessment'
 import { buildAnnualScores } from '@/services/scoring'
 import { calibrateBusinessData } from '@/services/dataCalibration'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from '@/services/assessmentChangeLog'
 
 const appStore = useAppStore()
 const dataStore = useDataStore()
+const auth = useAuthStore()
 
 const exporting = ref(false)
 const importing = ref(false)
@@ -191,18 +194,18 @@ async function refreshStats() {
 async function handleCalibrate() {
   try {
     await ElMessageBox.confirm(
-      '将用内置标准数据覆盖 2024/2025 年对应维度的规划目标与考核得分，其他数据保留。建议先导出备份，确定继续吗？',
-      '数据校准确认',
-      { confirmButtonText: '开始校准', cancelButtonText: '取消', type: 'warning' }
+      '将用内置标准数据覆盖 2024/2025 年对应维度的规划目标与考核得分。这两个年度是已盖章确认的数据，修改会同步重算所有分数并写入修改日志。建议先导出备份，确定继续吗？',
+      '修改已确认年度数据',
+      { confirmButtonText: '确认修改并校准', cancelButtonText: '取消', type: 'warning' }
     )
   } catch { return }
   calibrating.value = true
   try {
-    const result = await calibrateBusinessData()
+    const result = await calibrateBusinessData(fetch, { actor: auth.user?.username })
     await dataStore.loadAll()
     await refreshStats()
     ElMessage.success(
-      `校准完成：规划 ${result.planWrites} 条、考核 ${result.assessmentWrites} 条，重算 ${result.annualGroups} 组年度总评`
+      `校准完成：规划 ${result.planWrites} 条、考核 ${result.assessmentWrites} 条，修改已确认年度 ${result.sealedChanges} 行，已记录修改日志`
     )
   } catch (error) {
     ElMessage.error(error.message || '校准失败')
@@ -239,7 +242,7 @@ async function handleExport() {
 function handleJsonImport(file) {
   if (!file) return
   ElMessageBox.confirm(
-    '导入将覆盖当前所有数据，确定继续吗？',
+    '导入将覆盖当前所有数据。其中包含 2024/2025 年已盖章确认的考核表时，会同步更新所有分数并记录修改日志。确定继续吗？',
     '数据导入确认',
     { confirmButtonText: '确定导入', cancelButtonText: '取消', type: 'warning' }
   ).then(async () => {
@@ -248,7 +251,15 @@ function handleJsonImport(file) {
     try {
       const text = await file.raw.text()
       const data = JSON.parse(text)
+      const sealedBefore = await snapshotSealedAssessments()
       await appStore.importAllData(data)
+      const sealedChanges = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+      await recordSealedChanges({
+        actor: auth.user?.username,
+        action: '备份导入覆盖考核表',
+        reason: file.name || 'JSON 导入',
+        changes: sealedChanges
+      })
       await dataStore.loadAll()
       await refreshStats()
       // 统计全部 14 张表的导入条数

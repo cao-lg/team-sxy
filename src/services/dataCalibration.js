@@ -1,5 +1,6 @@
 import { db } from '@/db'
 import { repairAssessmentData } from './dataRepair'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from './assessmentChangeLog'
 
 /**
  * 按系统内置的标准数据（团队数据.xlsx 解析结果）校准规划与考核。
@@ -7,10 +8,11 @@ import { repairAssessmentData } from './dataRepair'
  * 用于修复历史遗留：规划目标被随机种子改写、考核目标被规划反向覆盖、
  * 个别教师按百分制录入（100）导致与团队分制（15/18/10…）混用。
  */
-export async function calibrateBusinessData(fetchImpl = fetch) {
+export async function calibrateBusinessData(fetchImpl = fetch, { actor = 'system' } = {}) {
   const res = await fetchImpl('/import-data.json', { cache: 'no-store' })
   if (!res.ok) throw new Error('无法读取内置标准数据')
   const data = await res.json()
+  const sealedBefore = await snapshotSealedAssessments()
 
   const teachers = await db.teachers.toArray()
   const byName = new Map(teachers.map(t => [t.name, t]))
@@ -77,6 +79,13 @@ export async function calibrateBusinessData(fetchImpl = fetch) {
     }
   })
 
-  const repair = await repairAssessmentData()
-  return { planWrites, assessmentWrites, skipped, ...repair }
+  const repair = await repairAssessmentData({ includeSealed: true })
+  const sealedChanges = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+  await recordSealedChanges({
+    actor,
+    action: '标准数据校准',
+    reason: '按团队数据重新校准规划与考核',
+    changes: sealedChanges
+  })
+  return { planWrites, assessmentWrites, skipped, sealedChanges: sealedChanges.length, ...repair }
 }

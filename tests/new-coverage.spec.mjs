@@ -87,7 +87,7 @@ const rows = [
 ]
 await db.assessments.bulkAdd(rows)
 await saveSetting('scoring_weights', { ...DEFAULT_WEIGHTS })
-const before = await repairAssessmentData().then(() => db.assessments.toArray())
+const before = await repairAssessmentData({ includeSealed: true }).then(() => db.assessments.toArray())
 const beforeRate = before[0].overallCompletionRate
 // 默认权重下：100×15% + 0×8% 归一后约 65 分 → 个人档 80，总评 80×0.7+80×0.3=80
 await ok('默认权重：加权完成率约 65、个人绩效 80', () => {
@@ -97,7 +97,7 @@ await ok('默认权重：加权完成率约 65、个人绩效 80', () => {
 })
 
 await saveSetting('scoring_weights', { 专业建设: 100, 课程与教学改革: 0, 教材建设: 0, 职业技能竞赛: 0, 科研及社会服务: 0, 个人培训: 0, 其他规划: 0 })
-await repairAssessmentData()
+await repairAssessmentData({ includeSealed: true })
 const after = await db.assessments.toArray()
 await ok('权重改为只计专业建设后：完成率 100、个人绩效 100、总评 94', () => {
   after.forEach(r => assert.equal(r.overallCompletionRate, 100))

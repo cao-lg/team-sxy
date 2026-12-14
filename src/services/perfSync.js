@@ -9,6 +9,7 @@
 import { db, DIMENSIONS, isTeamTeacher, DEFAULT_WEIGHTS } from '@/db'
 import { syncTeachersFromExcel } from '@/db/seed'
 import { calcCompletionRate, round1, buildAnnualScores, toFiniteNumber } from './scoring'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from './assessmentChangeLog'
 
 /* ---------------- 字段适配 ---------------- */
 
@@ -373,7 +374,8 @@ export async function bulkSetDecision(batchId, decision, recordIds = null) {
   })
 }
 
-export async function commitConfirmed(batchId, { teachers, plans }) {
+export async function commitConfirmed(batchId, { teachers, plans, actor = 'system' }) {
+  const sealedBefore = await snapshotSealedAssessments()
   const confirmed = await db.pendingRecords
     .where('batchId').equals(batchId)
     .and(r => r.decision === 'confirm')
@@ -456,7 +458,15 @@ export async function commitConfirmed(batchId, { teachers, plans }) {
   const allDone = counts.pending === 0
   await db.importBatches.update(batchId, { status: allDone ? 'confirmed' : 'partial', committedAt: new Date().toISOString() })
 
-  return { written: deduped.length, years, aggregations, skipped }
+  const sealedChanges = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+  await recordSealedChanges({
+    actor,
+    action: '绩效导入写入考核表',
+    reason: `导入批次 ${batchId}`,
+    changes: sealedChanges
+  })
+
+  return { written: deduped.length, years, aggregations, skipped, sealedChanges: sealedChanges.length }
 }
 
 /** 兼容旧流程：跳过管理员确认直接同步 */

@@ -226,16 +226,20 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search, Refresh, Download, Printer } from '@element-plus/icons-vue'
 import * as XLSX from 'xlsx'
 import { db, DIMENSIONS, DEFAULT_WEIGHTS, isTeamTeacher } from '@/db'
 import { useDataStore } from '@/stores/data'
+import { useAuthStore } from '@/stores/auth'
 import { storeToRefs } from 'pinia'
 import { saveAssessment } from '@/services/assessment'
 import { buildAnnualScores, calcCompletionRate, calcPersonalPerfScore, calcOverallTotal, toFiniteNumber } from '@/services/scoring'
+import { isSealedYear } from '@/services/sealedYears'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges, sealedChangeWarning } from '@/services/assessmentChangeLog'
 
 const dataStore = useDataStore()
+const auth = useAuthStore()
 const { assessments, teachers } = storeToRefs(dataStore)
 const scoringWeights = ref({ ...DEFAULT_WEIGHTS })
 
@@ -457,7 +461,32 @@ async function handleSubmit() {
     if (!valid) return
     try {
       updateAnnualSummary()
+      const old = editId.value != null ? await db.assessments.get(editId.value) : null
+      const touchedSealed = isSealedYear(form.year) || (old && isSealedYear(old.year))
+      const changed = !old
+        || Number(old.year) !== Number(form.year)
+        || old.dimension !== form.dimension
+        || String(old.expectedTarget ?? '') !== String(form.expectedTarget ?? '')
+        || String(old.actualAchievement ?? '') !== String(form.actualAchievement ?? '')
+        || String(old.teamContribScore ?? '') !== String(form.teamContribScore ?? '')
+        || String(old.actualText ?? '') !== String(form.actualText ?? '')
+
+      if (touchedSealed && changed) {
+        try {
+          await ElMessageBox.confirm(
+            `${sealedChangeWarning([{ name: form.teacherName }])} 本次保存：${form.dimension}（${form.year} 年）。`,
+            '修改已确认年度考核',
+            { confirmButtonText: '确认修改', cancelButtonText: '取消', type: 'warning' }
+          )
+        } catch { return }
+      }
+
+      const sealedBefore = touchedSealed && changed ? await snapshotSealedAssessments() : null
       await saveAssessment({ ...form }, editId.value)
+      if (sealedBefore) {
+        const changes = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+        await recordSealedChanges({ actor: auth.user?.username, action: '手工修改考核表', changes })
+      }
       ElMessage.success(isEdit.value ? '修改成功，年度总评已同步' : '新增成功，年度总评已同步')
       dialogVisible.value = false
       await dataStore.loadAssessments()

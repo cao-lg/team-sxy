@@ -1,20 +1,27 @@
 import { db, DEFAULT_WEIGHTS } from '@/db'
 import { buildAnnualScores, calcCompletionRate, toFiniteNumber } from './scoring'
+import { isSealedYear } from './sealedYears'
 
 /**
  * 一次性数据自愈（可重复执行）：
  * 1) 同教师/年/维度重复 assessment 合并为一条，避免重复计分；
  * 2) 按七维明细重算年度总评，修复旧版本遗留的 0/不一致总评；
- * 3) 以最新 plan 校准 completionRate。
- * 不删除任何教师、规划或绩效原始记录。
+ * 3) 考核行缺目标分时用规划补齐。
+ *
+ * 已盖章确认的 2024/2025 默认整体跳过：后台自动任务不得静默改动确认数据。
+ * 仅在管理员显式操作（权重重算、标准数据校准）时传 { includeSealed: true }。
  */
-export async function repairAssessmentData() {
+export async function repairAssessmentData({ includeSealed = false } = {}) {
   const [all, plans, weightSetting] = await Promise.all([
     db.assessments.toArray(), db.plans.toArray(),
     db.settings.where('key').equals('scoring_weights').first()
   ])
   const weights = { ...DEFAULT_WEIGHTS, ...(weightSetting?.value || {}) }
-  if (!all.length) return { duplicatesRemoved: 0, annualGroups: 0 }
+  if (!all.length) return { duplicatesRemoved: 0, annualGroups: 0, sealedSkipped: 0 }
+
+  const sealedSkipped = all.filter(row => !includeSealed && isSealedYear(row.year)).length
+  const rowsToRepair = includeSealed ? all : all.filter(row => !isSealedYear(row.year))
+  if (!rowsToRepair.length) return { duplicatesRemoved: 0, annualGroups: 0, sealedSkipped }
 
   const planMap = new Map()
   for (const p of plans) {
@@ -22,7 +29,7 @@ export async function repairAssessmentData() {
   }
 
   const groups = new Map()
-  for (const row of all) {
+  for (const row of rowsToRepair) {
     const key = `${row.teacherId}|${Number(row.year)}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(row)
@@ -66,5 +73,5 @@ export async function repairAssessmentData() {
     if (updates.length) await db.assessments.bulkPut(updates)
   })
 
-  return { duplicatesRemoved: duplicateIds.length, annualGroups }
+  return { duplicatesRemoved: duplicateIds.length, annualGroups, sealedSkipped }
 }

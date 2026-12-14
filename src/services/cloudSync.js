@@ -11,6 +11,7 @@
  */
 import { reactive } from 'vue'
 import { db } from '@/db'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from './assessmentChangeLog'
 import {
   SYNC_TABLES,
   SYNC_SKIP_SETTINGS,
@@ -276,6 +277,7 @@ async function applyChange(change, ctx) {
 
 export async function applyRemoteChanges(changes = []) {
   if (!changes.length) return 0
+  const sealedBefore = await snapshotSealedAssessments()
   const ctx = await localContext()
   const ordered = [...changes].sort((a, b) => {
     const t = SYNC_TABLES.indexOf(a.table) - SYNC_TABLES.indexOf(b.table)
@@ -286,6 +288,10 @@ export async function applyRemoteChanges(changes = []) {
     for (const change of ordered) await applyChange(change, ctx)
   } finally {
     suppress--
+  }
+  const sealedChanges = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+  if (sealedChanges.length) {
+    await recordSealedChanges({ actor: '云端同步', action: '云端数据覆盖考核表', reason: '其他设备同步', changes: sealedChanges })
   }
   return ordered.length
 }

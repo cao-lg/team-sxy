@@ -110,7 +110,8 @@
       <el-tab-pane label="云端同步" name="cloud">
         <el-alert type="info" :closable="false" show-icon class="backup-tip">
           多台电脑共享同一份数据：本地仍使用浏览器 IndexedDB（离线可编辑），联网后自动增量同步到 Cloudflare D1。<br>
-          部署同一套 Pages 后，所有设备填写相同令牌即可协作；首次连接会以云端数据为准合并，不会删除本机独有记录。
+          部署同一套 Pages 后，所有设备填写相同令牌即可协作；首次连接会以云端数据为准合并，不会删除本机独有记录。<br>
+          注意：多端同步可能改动 2024/2025 年已盖章确认的考核数据，系统会自动记录修改日志。
         </el-alert>
         <el-form label-width="140px" style="max-width:680px">
           <el-form-item label="启用云端同步">
@@ -197,6 +198,8 @@ import { logAudit } from '@/stores/auth'
 import { useDataStore } from '@/stores/data'
 import { repairAssessmentData } from '@/services/dataRepair'
 import cloudSync, { syncState, loadConfig, saveConfig, clearConfig, testConnection } from '@/services/cloudSync'
+import { SEALED_YEARS, SEALED_YEARS_LABEL } from '@/services/sealedYears'
+import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from '@/services/assessmentChangeLog'
 
 const auth = useAuthStore()
 const dataStore = useDataStore()
@@ -216,9 +219,27 @@ function setWeight(name, value) {
 }
 async function saveWeights() {
   if (sum.value !== 100) return ElMessage.error('权重总和必须为 100')
+  const oldRec = await db.settings.where('key').equals('scoring_weights').first()
+  const oldWeights = { ...DEFAULT_WEIGHTS, ...(oldRec?.value || {}) }
+  const weightChanged = DIMENSIONS.some(d => Number(oldWeights[d] || 0) !== Number(weights[d] || 0))
+  if (weightChanged) {
+    const sealedRows = await db.assessments.where('year').anyOf(SEALED_YEARS).count()
+    if (sealedRows) {
+      try {
+        await ElMessageBox.confirm(
+          `权重变更会按新权重重算 ${SEALED_YEARS_LABEL} 年已盖章确认的 ${sealedRows} 行考核总评，并记录修改日志。继续吗？`,
+          '修改已确认年度数据',
+          { confirmButtonText: '确认修改并重算', cancelButtonText: '取消', type: 'warning' }
+        )
+      } catch { return }
+    }
+  }
+  const sealedBefore = await snapshotSealedAssessments()
   await saveSetting('scoring_weights', { ...weights })
   // 权重变更后立即按新权重重算存量年度总评，避免页面与明细不一致。
-  await repairAssessmentData()
+  await repairAssessmentData({ includeSealed: true })
+  const changes = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+  await recordSealedChanges({ actor: auth.user?.username, action: '评分权重变更重算', changes })
   await dataStore.loadAssessments()
   await logAudit({ action: 'SETTINGS_SAVE_WEIGHTS', actor: auth.user?.username, targetType: 'settings', targetId: 'scoring_weights' })
   ElMessage.success('已保存并重算年度总评')
@@ -290,8 +311,18 @@ async function triggerBackup() {
   await loadBackup()
 }
 async function restoreBackup(row) {
-  try { await ElMessageBox.confirm(`从 ${fmt(row.createdAt)} 恢复？当前数据将被覆盖`, '恢复备份', { type: 'warning' }) } catch { return }
+  try {
+    await ElMessageBox.confirm(
+      `从 ${fmt(row.createdAt)} 恢复？当前数据将被覆盖，其中 2024/2025 年已确认考核的改动会记录到修改日志。`,
+      '恢复备份',
+      { confirmButtonText: '确认恢复', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch { return }
+  const sealedBefore = await snapshotSealedAssessments()
   await restoreAllTables(row.data || {})
+  const changes = diffAssessmentSnapshots(sealedBefore, await snapshotSealedAssessments())
+  await recordSealedChanges({ actor: auth.user?.username || 'unknown', action: '恢复自动备份', reason: `备份 ${fmt(row.createdAt)}`, changes })
+  await dataStore.loadAll()
   logAudit({ action: 'AUTO_BACKUP_RESTORE', actor: auth.user?.username || 'unknown', targetType: 'backup', targetId: row.id })
   ElMessage.success('已恢复，请刷新页面')
 }

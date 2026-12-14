@@ -84,7 +84,7 @@ await test('REPAIR 存量重复行去重 + 旧总评修复 + 不反向覆盖考�
     row(zhao, '专业建设', 10, 100, { overallTotal: 2 }),
     row(zhao, '课程与教学改革', 8, 80, { overallTotal: 3 })
   ])
-  const first = await repairAssessmentData()
+  const first = await repairAssessmentData({ includeSealed: true })
   assert.equal(first.duplicatesRemoved, 1)
   const rows = await db.assessments.toArray()
   assert.equal(rows.length, 2)
@@ -94,7 +94,7 @@ await test('REPAIR 存量重复行去重 + 旧总评修复 + 不反向覆盖考�
   assert.equal(d1.completionRate, 100)
   assert.equal(new Set(rows.map(r => r.overallTotal)).size, 1)
 
-  const second = await repairAssessmentData()
+  const second = await repairAssessmentData({ includeSealed: true })
   assert.equal(second.duplicatesRemoved, 0)
   assert.equal(await db.assessments.count(), 2)
 })
