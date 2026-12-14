@@ -25,6 +25,13 @@ const MAX_OPS = 500
  *  统一按删除处理，避免云端被旧版本重新写回。 */
 const RETIRED_KEYS = new Set(['taskBooks\u0000特色创新及成果推广'])
 
+/** 任务书独有成员：旧版本客户端启动时会按旧名单删除他们，
+ *  迁移期内忽略这些教师的删除操作，避免云端档案被旧版本清掉。 */
+const PROTECTED_TEACHERS = new Set([
+  '陈洁玲', '徐庆佳', '林良彬', '王建林', '徐婷婷', '张丹', '骆建彬', '叶志祥'
+])
+const PROTECTED_TEACHER_UNTIL = Date.parse('2027-06-30T00:00:00Z')
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -111,11 +118,20 @@ export async function onRequestPost({ request, env }) {
 
   const cursor = Math.max(0, Number(body.cursor || 0) || 0)
   const seed = body.seed === true
-  const ops = body.ops.filter(validOp).slice(0, MAX_OPS).map(op => (
-    RETIRED_KEYS.has(`${op.table}\u0000${op.key}`)
-      ? { ...op, deleted: 1, data: null }
-      : op
-  ))
+  const ops = body.ops
+    .filter(validOp)
+    .filter(op => !(
+      op.table === 'teachers'
+      && op.deleted
+      && Date.now() < PROTECTED_TEACHER_UNTIL
+      && PROTECTED_TEACHERS.has(op.key)
+    ))
+    .slice(0, MAX_OPS)
+    .map(op => (
+      RETIRED_KEYS.has(`${op.table}\u0000${op.key}`)
+        ? { ...op, deleted: 1, data: null }
+        : op
+    ))
 
   if (ops.length) {
     // UPDATE + SELECT 放在同一 batch 中，拿到本批次占用的 seq 区间。

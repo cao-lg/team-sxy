@@ -139,8 +139,8 @@ export const DIMENSION_ALIASES = {
   '其他规划': '其他规划'
 }
 
-// 团队成员（21 人）— 以 2024/2025 盖章考核表的官方名单为准
-export const TEACHER_NAMES = [
+// 官方 2024/2025 考核表 21 人（考核与绩效数据的口径）
+export const ASSESSED_TEACHER_NAMES = [
   '赵莉', '刘电威', '左锋', '郑延', '朱海鹏',
   '徐文瑞', '赵亚杰', '倪志敏', '李大铭', '黄浩锋',
   '刘祎', '王钰奇', '闫鑫', '沈子杰', '齐芯',
@@ -148,14 +148,27 @@ export const TEACHER_NAMES = [
   '黄波'
 ]
 
-// 与 TEACHER_NAMES 一一对应的教工号（官方表无工号，沿用历史匹配到的工号）
-// 用途：导入 Excel 绩效记录时优先按 code 精确匹配团队成员
-export const TEACHER_CODES = [
+// 仅出现在盖章任务书成员中、不在 21 人考核表里的成员
+export const EXTRA_TEACHER_NAMES = [
+  '陈洁玲', '徐庆佳', '林良彬', '王建林', '徐婷婷', '张丹', '骆建彬', '叶志祥'
+]
+
+// 团队教师全集（29 人）= 考核表 21 人 + 任务书独有成员 8 人
+export const TEACHER_NAMES = [...ASSESSED_TEACHER_NAMES, ...EXTRA_TEACHER_NAMES]
+
+const ASSESSED_TEACHER_CODES = [
   '10431', '', '10432', '12210', '10435',
   '10474', '10484', '10440', '12169', '',
   '11631', '', '12230', '', '11795',
   '11839', '', '', '', '',
   '11953'
+]
+
+// 与 TEACHER_NAMES 一一对应的教工号（官方表无工号，沿用历史匹配到的工号）
+// 用途：导入 Excel 绩效记录时优先按 code 精确匹配团队成员
+export const TEACHER_CODES = [
+  ...ASSESSED_TEACHER_CODES,
+  '10507', '', '', '', '12212', '12263', '', ''
 ]
 
 // 官方表的职称（顺序与 TEACHER_NAMES 一致）
@@ -164,7 +177,8 @@ export const TEACHER_TITLES = [
   '副教授', '副教授', '副教授', '副研究员', '讲师',
   '讲师', '无', '无', '专任教师', '副教授',
   '讲师', '讲师', '工程师', '副教授', '副教授',
-  '讲师'
+  '讲师',
+  '无', '无', '无', '无', '无', '无', '无', '无'
 ]
 
 export const TITLES = ['教授', '副教授', '讲师', '助教']

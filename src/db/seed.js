@@ -1,9 +1,8 @@
-import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TEACHER_TITLES, TITLES } from './index'
+import { db, DIMENSIONS, ASSESSED_TEACHER_NAMES, TEACHER_NAMES, TEACHER_CODES, TEACHER_TITLES, TITLES } from './index'
 import { TASK_BOOKS } from './taskBookSeed'
 
-/** 官方 2024/2025 考核表（21 人）中不存在的历史教师：
- *  按用户确认，以官方名单为准，移除其档案及对应的规划/考核记录。 */
-export const RETIRED_TEACHER_NAMES = ['王建林', '张丹', '陈洁玲', '徐庆佳', '林良彬', '徐婷婷']
+/** 已移除的历史教师（当前无）：保留清理逻辑，便于后续名单调整。 */
+export const RETIRED_TEACHER_NAMES = []
 
 /** 固定种子的伪随机数：保证每台设备首次生成的演示数据完全一致，
  *  避免出现「同一教师在不同人电脑上分数不一样」。 */
@@ -49,8 +48,7 @@ export async function syncTeachersFromExcel(importedTeachers) {
 }
 
 /** 初始化时跑一次：清理脏数据 + 补 code + 追加缺失教师
- *  团队成员唯一真源 = TEACHER_NAMES（官方 21 人）
- *  不在官方名单里的历史教师（6 人）连同其规划/考核一并移除
+ *  团队成员唯一真源 = TEACHER_NAMES（考核表 21 人 + 任务书独有 8 人）
  */
 export async function ensureTeachersSynced() {
   let existing = await db.teachers.toArray()
@@ -157,7 +155,8 @@ export async function seedDatabase() {
   const assessments = []
   const rand = createRng()
 
-  teacherIds.forEach((teacherId, tIdx) => {
+  // 只有官方考核表 21 人生成演示规划/考核；任务书独有成员仅建档案，不生成假成绩
+  teacherIds.slice(0, ASSESSED_TEACHER_NAMES.length).forEach((teacherId, tIdx) => {
     DIMENSIONS.forEach((dimension, dIdx) => {
       const baseTarget = 70 + Math.floor(rand() * 30)
 
@@ -165,7 +164,7 @@ export async function seedDatabase() {
         const expectedTarget = baseTarget + yIdx * 5 + Math.floor(rand() * 5)
         plans.push({
           teacherId,
-          teacherName: TEACHER_NAMES[tIdx],
+          teacherName: ASSESSED_TEACHER_NAMES[tIdx],
           year,
           dimension,
           expectedTarget
@@ -180,7 +179,7 @@ export async function seedDatabase() {
 
           assessments.push({
             teacherId,
-            teacherName: TEACHER_NAMES[tIdx],
+            teacherName: ASSESSED_TEACHER_NAMES[tIdx],
             year,
             dimension,
             expectedTarget,
