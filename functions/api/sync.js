@@ -21,6 +21,10 @@ const ALLOWED_TABLES = new Set([
 
 const MAX_OPS = 500
 
+/** 已废弃的自然键：任务书改名迁移期间，旧客户端若再次写入旧键，
+ *  统一按删除处理，避免云端被旧版本重新写回。 */
+const RETIRED_KEYS = new Set(['taskBooks\u0000特色创新及成果推广'])
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -107,7 +111,11 @@ export async function onRequestPost({ request, env }) {
 
   const cursor = Math.max(0, Number(body.cursor || 0) || 0)
   const seed = body.seed === true
-  const ops = body.ops.filter(validOp).slice(0, MAX_OPS)
+  const ops = body.ops.filter(validOp).slice(0, MAX_OPS).map(op => (
+    RETIRED_KEYS.has(`${op.table}\u0000${op.key}`)
+      ? { ...op, deleted: 1, data: null }
+      : op
+  ))
 
   if (ops.length) {
     // UPDATE + SELECT 放在同一 batch 中，拿到本批次占用的 seq 区间。
