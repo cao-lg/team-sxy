@@ -61,7 +61,11 @@ export async function repairAssessmentData({ includeSealed = false } = {}) {
 
     const uniqueRows = [...byDimension.values()]
     const team = uniqueRows.map(r => r.teamContribScore).find(v => v != null && Number.isFinite(Number(v)))
-    const annual = buildAnnualScores(uniqueRows, team == null ? 80 : toFiniteNumber(team, 80), weights)
+    // 盖章确认年度保留表上的个人得分合计，避免被阶梯分覆盖。
+    const stamped = uniqueRows.map(r => r.personalTotal).filter(v => v != null && Number.isFinite(Number(v)))
+    const personalTotal = stamped.length === uniqueRows.length
+      && new Set(stamped.map(Number)).size === 1 ? Number(stamped[0]) : null
+    const annual = buildAnnualScores(uniqueRows, team == null ? 80 : toFiniteNumber(team, 80), weights, { personalTotal })
     for (const row of uniqueRows) {
       updates.push({ ...row, ...annual })
     }

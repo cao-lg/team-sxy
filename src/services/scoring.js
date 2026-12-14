@@ -59,14 +59,18 @@ export function calcOverallTotal(personalPerfScore, teamContribScore) {
  * 根据同教师同年度的维度考核行，计算年度总评字段。
  * teamContribScore 必须显式传入；0 是合法值，不能用 || 回退。
  */
-export function buildAnnualScores(rows, teamContribScore, weights = null) {
+export function buildAnnualScores(rows, teamContribScore, weights = null, { personalTotal = null } = {}) {
   const overallCompletionRate = calcOverallCompletionRate(rows, weights)
-  const personalPerfScore = calcPersonalPerfScore(overallCompletionRate)
+  // 已盖章确认年度使用表上的“个人得分合计”，其余年度使用 100/80/60/0 阶梯分。
+  const stamped = personalTotal == null ? null : round1(toFiniteNumber(personalTotal))
+  const personalPerfScore = stamped == null ? calcPersonalPerfScore(overallCompletionRate) : stamped
   const team = toFiniteNumber(teamContribScore, 0)
-  return {
+  const annual = {
     overallCompletionRate,
     personalPerfScore,
     teamContribScore: team,
     overallTotal: calcOverallTotal(personalPerfScore, team)
   }
+  if (stamped != null) annual.personalTotal = stamped
+  return annual
 }

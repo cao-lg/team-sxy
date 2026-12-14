@@ -66,6 +66,7 @@ export async function calibrateBusinessData(fetchImpl = fetch, { actor = 'system
         teamScore: Number(a.teamScore) || 0,
         totalScore: Number(a.totalScore) || 0,
         personalPerfScore: Number(a.personalPerfScore) || 0,
+        ...(a.personalTotal != null ? { personalTotal: Number(a.personalTotal) } : {}),
         teamContribScore: Number(a.teamContribScore) || 0,
         overallTotal: Number(a.overallTotal) || 0
       }

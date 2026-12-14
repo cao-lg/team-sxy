@@ -93,7 +93,8 @@ await ok('按标准数据校准后，刘祎 2025 与团队分制一致且完成�
   assert.equal(byDim.get('专业建设').actualAchievement, 15)
   assert.equal(byDim.get('专业建设').completionRate, 100)
   assert.equal(byDim.get('课程与教学改革').expectedTarget, 20)
-  assert.equal(byDim.get('个人培训').expectedTarget, 16)
+  assert.equal(byDim.get('个人培训').expectedTarget, 15)
+  assert.equal(byDim.get('个人培训').actualAchievement, 15)
   // 职业技能竞赛：有目标但 2025 无成果 → 0 分，显示 '-'
   assert.equal(byDim.get('职业技能竞赛').expectedTarget, 15)
   assert.equal(byDim.get('职业技能竞赛').actualAchievement, 0)
@@ -108,6 +109,43 @@ await ok('按标准数据校准后，刘祎 2025 与团队分制一致且完成�
     .and(r => r.year === 2025 && r.dimension === '专业建设').first()
   assert.equal(zhaoRow.expectedTarget, 15)
   assert.equal(zhaoRow.completionRate, 100)
+})
+
+await ok('校准后与盖章表一致：个人合计、团队分、总评', async () => {
+  const find = async (name, year) => {
+    const t = await db.teachers.where('name').equals(name).first()
+    return db.assessments.where('teacherId').equals(t.id).and(r => r.year === year).toArray()
+  }
+  const zhao = await find('赵莉', 2024)
+  assert.equal(zhao[0].personalTotal, 95)
+  assert.equal(zhao[0].teamContribScore, 91)
+  assert.equal(zhao[0].overallTotal, 93.8)
+
+  const zuo = await find('左锋', 2024)
+  assert.equal(zuo[0].overallTotal, 93.5)
+
+  const li = await find('李大铭', 2024)
+  assert.equal(li[0].overallTotal, 72.5)
+
+  const shen = await find('沈子杰', 2024)
+  assert.equal(shen.length, 7)
+  assert.equal(shen.reduce((s, r) => s + r.actualAchievement, 0), 95)
+  assert.equal(shen[0].personalTotal, 95)
+  assert.equal(shen[0].overallTotal, 92.9)
+
+  const ni = await find('倪志敏', 2025)
+  assert.equal(ni[0].overallTotal, 91.8)
+
+  const chen = await find('陈萌梦', 2025)
+  // 表内七维相加 110，但盖章表个人合计为 95（按权重封顶）
+  assert.equal(chen.reduce((s, r) => s + r.actualAchievement, 0), 110)
+  assert.equal(chen[0].personalTotal, 95)
+  assert.equal(chen[0].teamContribScore, 88)
+  assert.equal(chen[0].overallTotal, 92.9)
+
+  const liu = await find('刘祎', 2025)
+  assert.equal(liu[0].personalTotal, 90)
+  assert.equal(liu[0].teamContribScore, 86)
 })
 
 await ok('校准幂等：重复执行不产生重复规划/考核行', async () => {

@@ -10,6 +10,7 @@ import { db, DIMENSIONS, isTeamTeacher, DEFAULT_WEIGHTS } from '@/db'
 import { syncTeachersFromExcel } from '@/db/seed'
 import { calcCompletionRate, round1, buildAnnualScores, toFiniteNumber } from './scoring'
 import { snapshotSealedAssessments, diffAssessmentSnapshots, recordSealedChanges } from './assessmentChangeLog'
+import { isSealedYear } from './sealedYears'
 
 /* ---------------- 字段适配 ---------------- */
 
@@ -607,7 +608,13 @@ export async function writeToAssessments(rows, { plans = [], year = null, weight
         }
       }
 
-      const annual = buildAnnualScores(group, teamContribScore, weights)
+      // 只有已存在盖章个人合计的年度才沿用“个人合计”口径；
+      // 新建/测试数据没有该字段时仍按阶梯分计算，避免影响普通年度。
+      const hasStamped = group.some(row => row.personalTotal != null)
+      const stamped = isSealedYear(groupYear) && hasStamped
+        ? round1(group.reduce((sum, row) => sum + toFiniteNumber(row.actualAchievement), 0))
+        : null
+      const annual = buildAnnualScores(group, teamContribScore, weights, { personalTotal: stamped })
       for (const record of group) {
         Object.assign(record, annual)
         if (record.id) await db.assessments.put(record)

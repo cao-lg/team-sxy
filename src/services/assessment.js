@@ -1,5 +1,6 @@
 import { db, DEFAULT_WEIGHTS } from '@/db'
 import { buildAnnualScores, round1, toFiniteNumber } from './scoring'
+import { isSealedYear } from './sealedYears'
 
 /**
  * 保存一条手工考核，并同步该教师该年度所有维度的年度总评。
@@ -46,6 +47,7 @@ export async function saveAssessment(form, editId = null) {
   const weights = { ...DEFAULT_WEIGHTS, ...(setting?.value || {}) }
 
   return db.transaction('rw', db.assessments, async () => {
+    const old = editId != null ? await db.assessments.get(editId) : null
     let id = editId
     if (editId) await db.assessments.update(editId, saveData)
     else id = await db.assessments.add(saveData)
@@ -61,7 +63,17 @@ export async function saveAssessment(form, editId = null) {
       if (!byDimension.has(row.dimension) || row.id === id) byDimension.set(row.dimension, row)
     }
     const uniqueRows = [...byDimension.values()]
-    const annual = buildAnnualScores(uniqueRows, teamContribScore, weights)
+    // 盖章确认年度：以表上个人得分为基准，按本次编辑增减量调整；
+    // 新增行则用同年度其他维度实际得分合计 + 本行得分。
+    let personalTotal = null
+    if (isSealedYear(year)) {
+      if (old && old.personalTotal != null && Number(old.year) === year) {
+        personalTotal = round1(toFiniteNumber(old.personalTotal) + actual - toFiniteNumber(old.actualAchievement))
+      } else {
+        personalTotal = round1(uniqueRows.reduce((sum, row) => sum + toFiniteNumber(row.actualAchievement), 0))
+      }
+    }
+    const annual = buildAnnualScores(uniqueRows, teamContribScore, weights, { personalTotal })
 
     for (const row of uniqueRows) {
       await db.assessments.update(row.id, annual)

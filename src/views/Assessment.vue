@@ -194,11 +194,12 @@
         <el-form-item label="整体完成率">
           <span class="summary-value">{{ overallCompletionRate }}%</span>
         </el-form-item>
-        <el-form-item label="个人绩效分(阶梯)">
+        <el-form-item :label="isSealedYear(form.year) ? '个人得分合计（盖章表）' : '个人绩效分(阶梯)'">
           <el-tag :type="getPerfTagType(form.personalPerfScore)" size="default">
             {{ form.personalPerfScore }} 分
           </el-tag>
-          <div class="form-tip">≥80%得100分 | 60-80%得80分 | 40-60%得60分 | <40%得0分</div>
+          <div v-if="isSealedYear(form.year)" class="form-tip">2024/2025 按盖章表个人得分合计计，总评 = 个人合计×70% + 团队贡献分×30%</div>
+          <div v-else class="form-tip">≥80%得100分 | 60-80%得80分 | 40-60%得60分 | <40%得0分</div>
         </el-form-item>
         <el-form-item label="团队贡献分">
           <el-input-number
@@ -315,6 +316,7 @@ const form = reactive({
   actualAchievement: 15,
   completionRate: 100,
   personalPerfScore: 100,
+  personalTotal: null,
   teamContribScore: 80,
   overallTotal: 94
 })
@@ -401,7 +403,29 @@ function recalculateFromRate() {
 }
 
 function updateAnnualSummary() {
-  form.personalPerfScore = calcPersonalPerfScore(overallCompletionRate.value)
+  if (isSealedYear(form.year)) {
+    // 盖章确认年度：以表上个人得分为基准，仅按本次编辑的增减量调整；
+    // 新增行则用该年度其他维度的实际得分合计 + 本行得分。
+    const original = editId.value != null ? assessments.value.find(a => a.id === editId.value) : null
+    let total
+    if (original && original.personalTotal != null && Number(original.year) === Number(form.year)) {
+      total = toFiniteNumber(original.personalTotal)
+        + (toFiniteNumber(form.actualAchievement) - toFiniteNumber(original.actualAchievement))
+    } else {
+      const others = assessments.value.filter(a =>
+        a.teacherId === form.teacherId &&
+        Number(a.year) === Number(form.year) &&
+        a.dimension !== form.dimension
+      )
+      total = others.reduce((sum, a) => sum + toFiniteNumber(a.actualAchievement), 0)
+        + toFiniteNumber(form.actualAchievement)
+    }
+    form.personalTotal = Math.round(total * 10) / 10
+    form.personalPerfScore = form.personalTotal
+  } else {
+    form.personalTotal = null
+    form.personalPerfScore = calcPersonalPerfScore(overallCompletionRate.value)
+  }
   updateOverallTotal()
 }
 
@@ -430,6 +454,7 @@ function handleEdit(row) {
     actualAchievement: row.actualAchievement,
     completionRate: row.completionRate,
     personalPerfScore: toFiniteNumber(row.personalPerfScore, 0),
+    personalTotal: row.personalTotal ?? null,
     teamContribScore: toFiniteNumber(row.teamContribScore, 0),
     overallTotal: toFiniteNumber(row.overallTotal, 0)
   })
@@ -448,6 +473,7 @@ function resetForm() {
     actualAchievement: 15,
     completionRate: 100,
     personalPerfScore: 100,
+    personalTotal: null,
     teamContribScore: 80,
     overallTotal: 94
   })

@@ -3728,9 +3728,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3744,9 +3745,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3760,9 +3762,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3776,9 +3779,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3792,9 +3796,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3808,9 +3813,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 1,
@@ -3824,9 +3830,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3840,9 +3847,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3856,9 +3864,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3872,9 +3881,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3888,9 +3898,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3904,9 +3915,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3920,9 +3932,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 3,
@@ -3936,9 +3949,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -3952,9 +3966,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -3968,9 +3983,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -3984,9 +4000,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -4000,9 +4017,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -4016,9 +4034,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -4032,9 +4051,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 2,
@@ -4048,9 +4068,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 78.3,
-      "overallTotal": 93.5
+      "personalPerfScore": 95,
+      "teamContribScore": 90,
+      "overallTotal": 93.5,
+      "personalTotal": 95
     },
     {
       "teacherId": 4,
@@ -4064,9 +4085,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4080,9 +4102,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4096,9 +4119,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4112,9 +4136,10 @@
       "selfScore": 6.3,
       "teamScore": 2.7,
       "totalScore": 9,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4128,9 +4153,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4144,9 +4170,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 4,
@@ -4160,9 +4187,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.7,
-      "overallTotal": 89.7
+      "personalPerfScore": 90,
+      "teamContribScore": 89,
+      "overallTotal": 89.7,
+      "personalTotal": 90
     },
     {
       "teacherId": 5,
@@ -4176,9 +4204,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4192,9 +4221,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4208,9 +4238,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4224,9 +4255,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4240,9 +4272,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4256,9 +4289,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 5,
@@ -4272,9 +4306,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 75,
-      "overallTotal": 92.5
+      "personalPerfScore": 94,
+      "teamContribScore": 89,
+      "overallTotal": 92.5,
+      "personalTotal": 94
     },
     {
       "teacherId": 6,
@@ -4288,9 +4323,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4304,9 +4340,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4320,9 +4357,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4336,9 +4374,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4352,9 +4391,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4368,9 +4408,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -4384,9 +4425,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 7,
@@ -4400,9 +4442,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4416,9 +4459,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4432,9 +4476,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4448,9 +4493,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4464,9 +4510,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4480,9 +4527,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 7,
@@ -4496,9 +4544,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 77,
-      "overallTotal": 93.1
+      "personalPerfScore": 94,
+      "teamContribScore": 91,
+      "overallTotal": 93.1,
+      "personalTotal": 94
     },
     {
       "teacherId": 8,
@@ -4512,9 +4561,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4528,9 +4578,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4544,9 +4595,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4560,9 +4612,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4576,9 +4629,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4592,9 +4646,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -4608,9 +4663,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 71.7,
-      "overallTotal": 91.5
+      "personalPerfScore": 93,
+      "teamContribScore": 88,
+      "overallTotal": 91.5,
+      "personalTotal": 93
     },
     {
       "teacherId": 9,
@@ -4624,9 +4680,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4640,9 +4697,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4656,9 +4714,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4672,9 +4731,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4688,9 +4748,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4704,9 +4765,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 9,
@@ -4720,9 +4782,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 20,
-      "overallTotal": 76
+      "personalPerfScore": 71,
+      "teamContribScore": 76,
+      "overallTotal": 72.5,
+      "personalTotal": 71
     },
     {
       "teacherId": 10,
@@ -4736,9 +4799,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4752,9 +4816,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4768,9 +4833,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4784,9 +4850,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4800,9 +4867,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4816,9 +4884,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -4832,9 +4901,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 56,
-      "overallTotal": 86.8
+      "personalPerfScore": 88,
+      "teamContribScore": 84,
+      "overallTotal": 86.8,
+      "personalTotal": 88
     },
     {
       "teacherId": 11,
@@ -4848,9 +4918,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4864,9 +4935,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4880,9 +4952,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4896,9 +4969,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4912,9 +4986,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4928,9 +5003,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -4944,9 +5020,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 12,
@@ -4960,9 +5037,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -4976,9 +5054,10 @@
       "selfScore": 11.9,
       "teamScore": 5.1,
       "totalScore": 17,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -4992,9 +5071,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -5008,9 +5088,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -5024,9 +5105,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -5040,9 +5122,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -5056,9 +5139,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 13,
@@ -5072,9 +5156,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5088,9 +5173,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5104,9 +5190,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5120,9 +5207,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5136,9 +5224,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5152,9 +5241,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 13,
@@ -5168,9 +5258,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 75.3,
-      "overallTotal": 92.6
+      "personalPerfScore": 95,
+      "teamContribScore": 87,
+      "overallTotal": 92.6,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
@@ -5184,9 +5275,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
@@ -5200,9 +5292,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
@@ -5216,9 +5309,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
@@ -5232,9 +5326,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
@@ -5248,41 +5343,44 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
       "teacherName": "沈子杰",
       "year": 2024,
       "dimension": "个人培训",
-      "expectedTarget": 0,
+      "expectedTarget": 10,
       "actualText": "未填/0",
-      "actualAchievement": 0,
-      "completionRate": 0,
+      "actualAchievement": 10,
+      "completionRate": 100,
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 14,
       "teacherName": "沈子杰",
       "year": 2024,
       "dimension": "其他规划",
-      "expectedTarget": 0,
+      "expectedTarget": 15,
       "actualText": "未填/0",
-      "actualAchievement": 0,
-      "completionRate": 0,
+      "actualAchievement": 15,
+      "completionRate": 100,
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 0,
-      "overallTotal": 70
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 15,
@@ -5296,9 +5394,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5312,9 +5411,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5328,9 +5428,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5344,9 +5445,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5360,9 +5462,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5376,9 +5479,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 15,
@@ -5392,9 +5496,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 28.7,
-      "overallTotal": 78.6
+      "personalPerfScore": 78,
+      "teamContribScore": 80,
+      "overallTotal": 78.6,
+      "personalTotal": 78
     },
     {
       "teacherId": 16,
@@ -5408,9 +5513,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5424,9 +5530,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5440,9 +5547,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5456,9 +5564,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5472,9 +5581,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5488,9 +5598,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -5504,9 +5615,10 @@
       "selfScore": 2.1,
       "teamScore": 0.9,
       "totalScore": 3,
-      "personalPerfScore": 100,
-      "teamContribScore": 73.3,
-      "overallTotal": 92
+      "personalPerfScore": 95,
+      "teamContribScore": 85,
+      "overallTotal": 92.0,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5520,9 +5632,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5536,9 +5649,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5552,9 +5666,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5568,9 +5683,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5584,9 +5700,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5600,9 +5717,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -5616,9 +5734,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 95,
+      "teamContribScore": 84,
+      "overallTotal": 91.7,
+      "personalTotal": 95
     },
     {
       "teacherId": 21,
@@ -5632,9 +5751,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5648,9 +5768,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5664,9 +5785,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5680,9 +5802,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5696,9 +5819,10 @@
       "selfScore": 11.9,
       "teamScore": 5.1,
       "totalScore": 17,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5712,9 +5836,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 21,
@@ -5728,9 +5853,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 74,
-      "overallTotal": 92.2
+      "personalPerfScore": 94,
+      "teamContribScore": 88,
+      "overallTotal": 92.2,
+      "personalTotal": 94
     },
     {
       "teacherId": 18,
@@ -5744,9 +5870,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5760,9 +5887,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5776,9 +5904,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5792,9 +5921,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5808,9 +5938,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5824,9 +5955,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 18,
@@ -5840,9 +5972,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 42,
-      "overallTotal": 82.6
+      "personalPerfScore": 85,
+      "teamContribScore": 77,
+      "overallTotal": 82.6,
+      "personalTotal": 85
     },
     {
       "teacherId": 19,
@@ -5856,9 +5989,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5872,9 +6006,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5888,9 +6023,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5904,9 +6040,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5920,9 +6057,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5936,9 +6074,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 19,
@@ -5952,9 +6091,10 @@
       "selfScore": 2.8,
       "teamScore": 1.2,
       "totalScore": 4,
-      "personalPerfScore": 100,
-      "teamContribScore": 51,
-      "overallTotal": 85.3
+      "personalPerfScore": 88,
+      "teamContribScore": 79,
+      "overallTotal": 85.3,
+      "personalTotal": 88
     },
     {
       "teacherId": 20,
@@ -5968,9 +6108,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -5984,9 +6125,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -6000,9 +6142,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -6016,9 +6159,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -6032,9 +6176,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -6048,9 +6193,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 20,
@@ -6064,9 +6210,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 1,
@@ -6080,9 +6227,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6096,9 +6244,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6112,9 +6261,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6128,9 +6278,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6144,9 +6295,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6160,9 +6312,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 1,
@@ -6176,9 +6329,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 82.7,
-      "overallTotal": 94.8
+      "personalPerfScore": 96,
+      "teamContribScore": 92,
+      "overallTotal": 94.8,
+      "personalTotal": 96
     },
     {
       "teacherId": 2,
@@ -6192,9 +6346,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6208,9 +6363,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6224,9 +6380,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6240,9 +6397,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6256,9 +6414,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6272,9 +6431,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 2,
@@ -6288,9 +6448,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 72.3,
-      "overallTotal": 91.7
+      "personalPerfScore": 92,
+      "teamContribScore": 91,
+      "overallTotal": 91.7,
+      "personalTotal": 92
     },
     {
       "teacherId": 3,
@@ -6304,9 +6465,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6320,9 +6482,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6336,9 +6499,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6352,9 +6516,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6368,9 +6533,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6384,9 +6550,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 3,
@@ -6400,9 +6567,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 84,
-      "overallTotal": 95.2
+      "personalPerfScore": 97,
+      "teamContribScore": 91,
+      "overallTotal": 95.2,
+      "personalTotal": 97
     },
     {
       "teacherId": 4,
@@ -6416,9 +6584,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6432,9 +6601,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6448,9 +6618,10 @@
       "selfScore": 9.5,
       "teamScore": 4.1,
       "totalScore": 13.5,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6464,9 +6635,10 @@
       "selfScore": 6.3,
       "teamScore": 2.7,
       "totalScore": 9,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6480,9 +6652,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6496,9 +6669,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 4,
@@ -6512,9 +6686,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.2,
-      "overallTotal": 93.75
+      "personalPerfScore": 94.5,
+      "teamContribScore": 92,
+      "overallTotal": 93.7,
+      "personalTotal": 94.5
     },
     {
       "teacherId": 5,
@@ -6528,9 +6703,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6544,9 +6720,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6560,9 +6737,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6576,9 +6754,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6592,9 +6771,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6608,9 +6788,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 5,
@@ -6624,9 +6805,10 @@
       "selfScore": 2.8,
       "teamScore": 1.2,
       "totalScore": 4,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.3,
-      "overallTotal": 93.8
+      "personalPerfScore": 95,
+      "teamContribScore": 91,
+      "overallTotal": 93.8,
+      "personalTotal": 95
     },
     {
       "teacherId": 6,
@@ -6640,9 +6822,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6656,9 +6839,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6672,9 +6856,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6688,9 +6873,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6704,9 +6890,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6720,9 +6907,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 6,
@@ -6736,9 +6924,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 54.7,
-      "overallTotal": 86.4
+      "personalPerfScore": 87,
+      "teamContribScore": 85,
+      "overallTotal": 86.4,
+      "personalTotal": 87
     },
     {
       "teacherId": 7,
@@ -6752,9 +6941,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6768,9 +6958,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6784,9 +6975,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6800,9 +6992,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6816,9 +7009,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6832,9 +7026,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 7,
@@ -6848,9 +7043,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 70,
-      "overallTotal": 91
+      "personalPerfScore": 91,
+      "teamContribScore": 91,
+      "overallTotal": 91.0,
+      "personalTotal": 91
     },
     {
       "teacherId": 8,
@@ -6864,9 +7060,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6880,9 +7077,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6896,9 +7094,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6912,9 +7111,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6928,9 +7128,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6944,9 +7145,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 8,
@@ -6960,9 +7162,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 63.3,
-      "overallTotal": 89
+      "personalPerfScore": 93,
+      "teamContribScore": 89,
+      "overallTotal": 91.8,
+      "personalTotal": 93
     },
     {
       "teacherId": 9,
@@ -6976,9 +7179,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -6992,9 +7196,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -7008,9 +7213,10 @@
       "selfScore": 7.7,
       "teamScore": 3.3,
       "totalScore": 11,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -7024,9 +7230,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -7040,9 +7247,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -7056,9 +7264,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 9,
@@ -7072,9 +7281,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 42.3,
-      "overallTotal": 82.7
+      "personalPerfScore": 83,
+      "teamContribScore": 82,
+      "overallTotal": 82.7,
+      "personalTotal": 83
     },
     {
       "teacherId": 10,
@@ -7088,9 +7298,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7104,9 +7315,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7120,9 +7332,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7136,9 +7349,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7152,9 +7366,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7168,9 +7383,10 @@
       "selfScore": 8.4,
       "teamScore": 3.6,
       "totalScore": 12,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 10,
@@ -7184,9 +7400,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 52,
-      "overallTotal": 85.6
+      "personalPerfScore": 88,
+      "teamContribScore": 80,
+      "overallTotal": 85.6,
+      "personalTotal": 88
     },
     {
       "teacherId": 11,
@@ -7200,9 +7417,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -7216,9 +7434,10 @@
       "selfScore": 14.0,
       "teamScore": 6.0,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -7232,9 +7451,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -7248,9 +7468,10 @@
       "selfScore": 0.0,
       "teamScore": 0.0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -7264,25 +7485,27 @@
       "selfScore": 14.0,
       "teamScore": 6.0,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
       "teacherName": "刘祎",
       "year": 2025,
       "dimension": "个人培训",
-      "expectedTarget": 16,
+      "expectedTarget": 15,
       "actualText": "培训2次",
-      "actualAchievement": 16,
+      "actualAchievement": 15,
       "completionRate": 100,
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 11,
@@ -7296,9 +7519,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 62.7,
-      "overallTotal": 88.8
+      "personalPerfScore": 90,
+      "teamContribScore": 86,
+      "overallTotal": 88.8,
+      "personalTotal": 90
     },
     {
       "teacherId": 12,
@@ -7312,9 +7536,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7328,9 +7553,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7344,9 +7570,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7360,9 +7587,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7376,9 +7604,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7392,9 +7621,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 12,
@@ -7408,9 +7638,10 @@
       "selfScore": 2.8,
       "teamScore": 1.2,
       "totalScore": 4,
-      "personalPerfScore": 100,
-      "teamContribScore": 69.7,
-      "overallTotal": 90.9
+      "personalPerfScore": 93,
+      "teamContribScore": 86,
+      "overallTotal": 90.9,
+      "personalTotal": 93
     },
     {
       "teacherId": 13,
@@ -7424,9 +7655,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7440,9 +7672,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7456,9 +7689,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7472,9 +7706,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7488,9 +7723,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7504,9 +7740,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 13,
@@ -7520,9 +7757,10 @@
       "selfScore": 2.6,
       "teamScore": 1.1,
       "totalScore": 3.75,
-      "personalPerfScore": 100,
-      "teamContribScore": 86,
-      "overallTotal": 95.8
+      "personalPerfScore": 98.75,
+      "teamContribScore": 89,
+      "overallTotal": 95.8,
+      "personalTotal": 98.75
     },
     {
       "teacherId": 14,
@@ -7536,9 +7774,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7552,9 +7791,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7568,9 +7808,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7584,9 +7825,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7600,9 +7842,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7616,9 +7859,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 14,
@@ -7632,9 +7876,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 84.3,
-      "overallTotal": 95.3
+      "personalPerfScore": 98,
+      "teamContribScore": 89,
+      "overallTotal": 95.3,
+      "personalTotal": 98
     },
     {
       "teacherId": 15,
@@ -7648,9 +7893,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7664,9 +7910,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7680,9 +7927,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7696,9 +7944,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7712,9 +7961,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7728,9 +7978,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 15,
@@ -7744,9 +7995,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 50,
-      "overallTotal": 85
+      "personalPerfScore": 85,
+      "teamContribScore": 85,
+      "overallTotal": 85.0,
+      "personalTotal": 85
     },
     {
       "teacherId": 16,
@@ -7760,9 +8012,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7776,9 +8029,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7792,9 +8046,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7808,9 +8063,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7824,9 +8080,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7840,9 +8097,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 16,
@@ -7856,9 +8114,10 @@
       "selfScore": 2.1,
       "teamScore": 0.9,
       "totalScore": 3,
-      "personalPerfScore": 100,
-      "teamContribScore": 76.3,
-      "overallTotal": 92.9
+      "personalPerfScore": 95,
+      "teamContribScore": 88,
+      "overallTotal": 92.9,
+      "personalTotal": 95
     },
     {
       "teacherId": 17,
@@ -7872,9 +8131,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7888,9 +8148,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7904,9 +8165,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7920,9 +8182,10 @@
       "selfScore": 5.6,
       "teamScore": 2.4,
       "totalScore": 8,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7936,9 +8199,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7952,9 +8216,10 @@
       "selfScore": 9.1,
       "teamScore": 3.9,
       "totalScore": 13,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 17,
@@ -7968,9 +8233,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 79.7,
-      "overallTotal": 93.9
+      "personalPerfScore": 96,
+      "teamContribScore": 89,
+      "overallTotal": 93.9,
+      "personalTotal": 96
     },
     {
       "teacherId": 21,
@@ -8096,9 +8362,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8112,9 +8379,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8128,9 +8396,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8144,9 +8413,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8160,9 +8430,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8176,9 +8447,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 18,
@@ -8192,9 +8464,10 @@
       "selfScore": 1.8,
       "teamScore": 0.8,
       "totalScore": 2.5,
-      "personalPerfScore": 100,
-      "teamContribScore": 67.8,
-      "overallTotal": 90.35
+      "personalPerfScore": 93.5,
+      "teamContribScore": 83,
+      "overallTotal": 90.3,
+      "personalTotal": 93.5
     },
     {
       "teacherId": 19,
@@ -8208,9 +8481,10 @@
       "selfScore": 9.8,
       "teamScore": 4.2,
       "totalScore": 14,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8224,9 +8498,10 @@
       "selfScore": 11.9,
       "teamScore": 5.1,
       "totalScore": 17,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8240,9 +8515,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8256,9 +8532,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8272,9 +8549,10 @@
       "selfScore": 11.2,
       "teamScore": 4.8,
       "totalScore": 16,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8288,9 +8566,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 19,
@@ -8304,9 +8583,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 65.3,
-      "overallTotal": 89.6
+      "personalPerfScore": 92,
+      "teamContribScore": 84,
+      "overallTotal": 89.6,
+      "personalTotal": 92
     },
     {
       "teacherId": 20,
@@ -8320,9 +8600,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8336,9 +8617,10 @@
       "selfScore": 12.6,
       "teamScore": 5.4,
       "totalScore": 18,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8352,9 +8634,10 @@
       "selfScore": 0,
       "teamScore": 0,
       "totalScore": 0,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8368,9 +8651,10 @@
       "selfScore": 7,
       "teamScore": 3,
       "totalScore": 10,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8384,9 +8668,10 @@
       "selfScore": 14,
       "teamScore": 6,
       "totalScore": 20,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8400,9 +8685,10 @@
       "selfScore": 10.5,
       "teamScore": 4.5,
       "totalScore": 15,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     },
     {
       "teacherId": 20,
@@ -8416,9 +8702,10 @@
       "selfScore": 3.5,
       "teamScore": 1.5,
       "totalScore": 5,
-      "personalPerfScore": 100,
-      "teamContribScore": 45.3,
-      "overallTotal": 83.6
+      "personalPerfScore": 83,
+      "teamContribScore": 85,
+      "overallTotal": 83.6,
+      "personalTotal": 83
     }
   ]
 }
