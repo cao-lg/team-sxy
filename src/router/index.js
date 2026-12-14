@@ -56,13 +56,15 @@ router.beforeEach(async (to, from, next) => {
 
 // 发布新版本后，旧页面按旧的 chunk 文件名加载会 404，表现为「菜单点了没反应」。
 // 捕获动态导入失败并自动刷新一次，拿到新版本 index.html。
-router.onError(error => {
+router.onError((error, to) => {
   const message = String(error?.message || error || '')
   if (!/Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed/i.test(message)) return
   const key = 'chunk_reload_at'
   const last = Number(sessionStorage.getItem(key) || 0)
   if (Date.now() - last < 10000) return
   sessionStorage.setItem(key, String(Date.now()))
+  // 把目标路由写回地址栏，刷新后直接落到用户想打开的页面，而不是退回首页。
+  if (to?.fullPath) history.replaceState(null, '', `#${to.fullPath}`)
   location.reload()
 })
 
