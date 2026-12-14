@@ -1,4 +1,5 @@
-import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TEACHER_TITLES, TITLES, TASK_NAMES, TASK_LEADERS } from './index'
+import { db, DIMENSIONS, TEACHER_NAMES, TEACHER_CODES, TEACHER_TITLES, TITLES } from './index'
+import { TASK_BOOKS } from './taskBookSeed'
 
 /** 官方 2024/2025 考核表（21 人）中不存在的历史教师：
  *  按用户确认，以官方名单为准，移除其档案及对应的规划/考核记录。 */
@@ -112,7 +113,23 @@ export async function ensureTeachersSynced() {
   return { removed, updated, added: missing.length }
 }
 
+/** 任务书改名后的本地清理：旧键与新键同时存在时删除旧键，
+ *  避免此前已同步过的设备残留一条重复任务书。 */
+const RENAMED_TASK_BOOKS = [
+  ['特色创新及成果推广', '特色创新及成果推广（含国际交流合作）']
+]
+
+async function repairRenamedTaskBooks() {
+  for (const [oldName, newName] of RENAMED_TASK_BOOKS) {
+    const oldRow = await db.taskBooks.where('taskName').equals(oldName).first()
+    if (!oldRow) continue
+    const newRow = await db.taskBooks.where('taskName').equals(newName).first()
+    if (newRow) await db.taskBooks.delete(oldRow.id)
+  }
+}
+
 export async function seedDatabase() {
+  await repairRenamedTaskBooks()
   const teacherCount = await db.teachers.count()
   if (teacherCount > 0) {
     // 已经有数据了 —— 补 code + 追加缺失教师即可，不重建
@@ -133,15 +150,7 @@ export async function seedDatabase() {
 
   const teacherIds = await db.teachers.bulkAdd(teachers, { allKeys: true })
 
-  const taskBooks = TASK_NAMES.map((taskName, idx) => ({
-    taskName,
-    leader: TASK_LEADERS[idx] || TEACHER_NAMES[idx % TEACHER_NAMES.length],
-    members: TEACHER_NAMES.slice(0, Math.min(7, TEACHER_NAMES.length)).join('、'),
-    target2024: `完成${taskName}基础框架搭建，建立工作机制`,
-    target2025: `深化${taskName}内涵建设，取得阶段性成果`,
-    target2026: `全面完成${taskName}建设目标，形成品牌特色`
-  }))
-
+  const taskBooks = TASK_BOOKS.map(book => ({ ...book }))
   await db.taskBooks.bulkAdd(taskBooks)
 
   const plans = []

@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import { TASK_BOOKS } from './taskBookSeed'
 
 export const db = new Dexie('TeamDatabase')
 
@@ -169,18 +170,9 @@ export const TEACHER_TITLES = [
 export const TITLES = ['教授', '副教授', '讲师', '助教']
 export const DEPARTMENTS = ['电子商务系', '数字商业学院', '经贸学院']
 
-export const TASK_NAMES = [
-  '教师能力提升',
-  '团队建设',
-  '科学研究',
-  '课程体系建设与模块化教学',
-  '团队协作共同体建设',
-  '特色创新及成果推广',
-  '社会服务'
-]
-
-// 7 位任务书负责人（不能重复，赵亚杰 出现 2 次是之前的 seed bug）
-export const TASK_LEADERS = ['郑延', '徐文瑞', '朱海鹏', '倪志敏', '左锋', '赵亚杰', '陈萌梦']
+// 任务书名称/负责人唯一真源 = 盖章任务书
+export const TASK_NAMES = TASK_BOOKS.map(book => book.taskName)
+export const TASK_LEADERS = TASK_BOOKS.map(book => book.leader)
 
 /** 团队成员 Set — 任何页面判断"某人是不是团队教师"都用这个
  *  唯一真源 = TEACHER_NAMES（由 taskBooks leader + members 反推）

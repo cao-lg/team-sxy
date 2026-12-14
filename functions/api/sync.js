@@ -3,7 +3,7 @@
  * 绑定 D1（变量名 DB）后即可工作。
  *
  * 协议：
- *   GET  /api/sync?bootstrap=1        全量快照（不含已删除行）
+ *   GET  /api/sync?bootstrap=1        全量快照（含墓碑，便于新设备清理本地默认数据）
  *   GET  /api/sync?cursor=N           增量：seq > N 的全部变更（含删除墓碑）
  *   POST /api/sync { cursor, ops, seed }
  *        ops: [{ table, key, deleted, data }]
@@ -87,8 +87,10 @@ export async function onRequestGet({ request, env }) {
   const bootstrap = url.searchParams.get('bootstrap') === '1'
   const cursor = Math.max(0, Number(url.searchParams.get('cursor') || 0) || 0)
 
+  // bootstrap 也返回墓碑：新设备本地可能先 seed 了默认数据，
+  // 需要靠墓碑清掉云端已删除/改名的旧自然键。
   const sql = bootstrap
-    ? 'SELECT table_name, record_key, data, deleted, seq, updated_at FROM records WHERE deleted = 0 ORDER BY seq LIMIT 5000'
+    ? 'SELECT table_name, record_key, data, deleted, seq, updated_at FROM records ORDER BY seq LIMIT 5000'
     : 'SELECT table_name, record_key, data, deleted, seq, updated_at FROM records WHERE seq > ? ORDER BY seq LIMIT 5000'
 
   const stmt = bootstrap ? env.DB.prepare(sql) : env.DB.prepare(sql).bind(cursor)
