@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>系统功能自查报告</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1f2937;
+    font-family: "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page { width: 210mm; min-height: 260mm; padding: 16mm 15mm 12mm; margin: 0 auto; background: #fff; }
+  .page + .page { page-break-before: always; }
+  .cover { display: flex; flex-direction: column; justify-content: space-between; min-height: 260mm; padding: 0; }
+  .cover-top { background: linear-gradient(135deg, #0f2f6b 0%, #1e4fa3 55%, #2f6fd0 100%); color: #fff; padding: 30mm 20mm 22mm; }
+  .cover-kicker { font-size: 11pt; letter-spacing: 3px; opacity: .85; }
+  .cover h1 { font-size: 30pt; line-height: 1.28; margin: 10mm 0 6mm; font-weight: 700; }
+  .cover-sub { font-size: 12.5pt; opacity: .92; }
+  .cover-meta { padding: 16mm 20mm; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 12mm; }
+  .meta-item { border-left: 3px solid #2f6fd0; padding-left: 4mm; }
+  .meta-item .k { font-size: 9.5pt; color: #6b7280; margin-bottom: 1.5mm; }
+  .meta-item .v { font-size: 11.5pt; font-weight: 600; color: #0f2f6b; }
+  .cover-foot { border-top: 1px solid #dbe3ef; margin: 0 20mm; padding: 8mm 0 12mm; font-size: 9.5pt; color: #64748b; display: flex; justify-content: space-between; }
+  h2 { font-size: 17pt; margin: 0 0 2mm; color: #0f2f6b; }
+  .sec-title { font-size: 18pt; color: #0f2f6b; margin: 0 0 3mm; }
+  .sec-sub { color: #64748b; font-size: 10pt; margin-bottom: 7mm; }
+  table.summary { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin-top: 3mm; }
+  table.summary th { background: #0f2f6b; color: #fff; text-align: left; padding: 3mm 2.5mm; font-weight: 600; }
+  table.summary td { border-bottom: 1px solid #e5e7eb; padding: 2.6mm 2.5mm; vertical-align: top; line-height: 1.5; }
+  table.summary tr:nth-child(even) td { background: #f8fafc; }
+  td.c { text-align: center; }
+  .ok { display: inline-block; background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 10px; padding: .6mm 2.4mm; font-size: 8.6pt; white-space: nowrap; }
+  .notice { margin-top: 6mm; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 3mm; padding: 4mm 5mm; font-size: 9.4pt; line-height: 1.65; color: #1e3a8a; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 6mm 0; }
+  .stat { border: 1px solid #dbe3ef; border-radius: 3mm; padding: 4mm; background: #f8fbff; }
+  .stat .n { font-size: 20pt; font-weight: 700; color: #1e4fa3; }
+  .stat .l { font-size: 8.8pt; color: #64748b; margin-top: 1mm; }
+  .module { page-break-before: always; padding: 16mm 15mm 12mm; min-height: 260mm; }
+  .module-head { display: flex; align-items: center; gap: 4mm; border-bottom: 2px solid #1e4fa3; padding-bottom: 3mm; }
+  .module-no { background: #0f2f6b; color: #fff; font-size: 9pt; padding: 2mm 3mm; border-radius: 2mm; white-space: nowrap; }
+  .route { font-size: 8.8pt; color: #64748b; margin-top: 1mm; }
+  .badge { margin-left: auto; background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 10px; padding: 1.6mm 4mm; font-size: 9pt; font-weight: 600; white-space: nowrap; }
+  .lead { font-size: 10.2pt; color: #374151; margin: 4mm 0 3mm; line-height: 1.6; }
+  figure { margin: 0; }
+  figure img { width: 100%; max-height: 108mm; object-fit: contain; object-position: top center; border: 1px solid #cbd5e1; border-radius: 2mm; background: #f1f5f9; }
+  figcaption { text-align: center; font-size: 8.4pt; color: #64748b; margin-top: 2mm; }
+  .check-block { margin-top: 4mm; font-size: 9.6pt; }
+  .check-title { font-weight: 700; color: #0f2f6b; margin-bottom: 2mm; }
+  .check-block ul { margin: 0; padding-left: 5mm; line-height: 1.7; }
+  .note { margin-top: 3.5mm; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 2mm; padding: 3mm 4mm; color: #334155; line-height: 1.6; }
+  .footnote { margin-top: 5mm; font-size: 8.6pt; color: #64748b; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="cover-top">
+    <div class="cover-kicker">国家级职业教育教师创新团队考核系统</div>
+    <h1>系统功能自查报告<br><span style="font-size:18pt;font-weight:500;">截图佐证版</span></h1>
+    <div class="cover-sub">12 个功能模块逐页核验 · 数据一致性核对 · 生产环境实拍</div>
+  </div>
+  <div class="cover-meta">
+    <div class="meta-item"><div class="k">自查日期</div><div class="v">2026 年 12 月 16 日</div></div>
+    <div class="meta-item"><div class="k">报告版本</div><div class="v">V4.0（截图佐证）</div></div>
+    <div class="meta-item"><div class="k">核验环境</div><div class="v">Cloudflare Pages 生产环境</div></div>
+    <div class="meta-item"><div class="k">访问地址</div><div class="v">team-sxy.pages.dev</div></div>
+    <div class="meta-item"><div class="k">核验账号</div><div class="v">系统管理员（admin）</div></div>
+    <div class="meta-item"><div class="k">数据快照</div><div class="v">教师 29 · 任务 7 · 规划 441 · 考核 294</div></div>
+  </div>
+  <div class="cover-foot">
+    <span>编制说明：每个功能模块使用一张独立截图，看板仅保留一张综合截图，全篇无重复图片。</span>
+    <span>第 1 页</span>
+  </div>
+</section>
+
+<section class="page">
+  <h1 class="sec-title">一、自查结论汇总</h1>
+  <div class="sec-sub">逐模块打开生产环境页面，核对数据呈现、关键字段与操作入口。</div>
+  <div class="stats">
+    <div class="stat"><div class="n">12/12</div><div class="l">模块页面可正常访问</div></div>
+    <div class="stat"><div class="n">29</div><div class="l">教师档案（含任务书成员）</div></div>
+    <div class="stat"><div class="n">441</div><div class="l">个人规划记录</div></div>
+    <div class="stat"><div class="n">294</div><div class="l">2024/2025 考核记录</div></div>
+  </div>
+  <table class="summary">
+    <thead><tr><th style="width:9%">序号</th><th style="width:20%">功能模块</th><th>自查内容</th><th style="width:15%">结果</th></tr></thead>
+    <tbody><tr><td class="c">1</td><td><b>登录与角色入口</b></td><td>账号密码登录，按 admin / leader / member 三种角色进入对应菜单。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">2</td><td><b>首页可视化数据看板</b></td><td>一屏呈现团队规模、任务、完成率、七维能力与个人发展趋势。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">3</td><td><b>团队任务书</b></td><td>7 项建设任务、负责人、团队成员、2024—2026 年度目标与进度集中管理。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">4</td><td><b>教师个人规划</b></td><td>21 名考核教师 × 七维 × 三年度规划文本与审核状态管理。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">5</td><td><b>教师档案</b></td><td>团队教师基础信息、在职状态、入队申请与变更历史。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">6</td><td><b>年度考核表</b></td><td>2024 / 2025 盖章口径考核成绩、个人绩效、团队贡献与总评汇总。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">7</td><td><b>学校绩效对接</b></td><td>学校绩效 Excel 上传、自动归类、管理员确认后写入年度考核。</td><td class="c"><span class="ok">通过（空态）</span></td></tr><tr><td class="c">8</td><td><b>审批中心</b></td><td>教师入队 / 离队 / 规划审核的两级审批与历史查询。</td><td class="c"><span class="ok">通过（空态）</span></td></tr><tr><td class="c">9</td><td><b>成员变更档案</b></td><td>入队、离队、角色变更的全量历史存档与查询。</td><td class="c"><span class="ok">通过（空态）</span></td></tr><tr><td class="c">10</td><td><b>数据管理</b></td><td>备份导出、JSON 导入、标准数据校准、Excel 导入与数据统计。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">11</td><td><b>管理员设置</b></td><td>评分权重、人事对接、自动备份、云端同步、用户管理。</td><td class="c"><span class="ok">通过</span></td></tr><tr><td class="c">12</td><td><b>操作日志</b></td><td>登录、审批、绩效确认、盖章数据变更等关键操作全链路留痕。</td><td class="c"><span class="ok">通过</span></td></tr></tbody>
+  </table>
+  <div class="notice">
+    <b>总体结论：</b>系统 12 个功能模块均可正常打开并完成核心数据呈现，权限、审批、考核、规划、数据管理与审计链路完整；2024/2025 考核与个人规划默认数据已与盖章材料对齐。<br>
+    <b>空态说明：</b>审批中心、成员变更档案、学校绩效对接当前没有待处理业务单据，页面按设计显示空态，不属于功能故障。<br>
+    <b>数据口径：</b>教师档案 29 人 = 官方考核表 21 人 + 盖章任务书独有成员 8 人，考核成绩仅统计有官方成绩的 21 人；规划 441 条 = 21 人 × 7 维 × 3 年；考核 294 条 = 21 人 × 7 维 × 2 年（2024、2025）。
+  </div>
+</section>
+
+
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 01</div>
+    <div>
+      <h2>登录与角色入口</h2>
+      <div class="route">访问路径：/#/login</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">账号密码登录，按 admin / leader / member 三种角色进入对应菜单。</p>
+  <figure>
+    <img src="01-login.png" alt="登录与角色入口">
+    <figcaption>图 1　登录与角色入口（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>登录页正常加载，用户名、密码、登录按钮完整可用</li><li>页面提示三种默认账号，便于初始部署与角色验证</li><li>未登录访问业务路由会被守卫送回登录页</li><li>登录成功后按角色加载菜单，管理员可见全部功能入口</li></ul>
+    <div class="note"><b>结论：</b>本次以系统管理员账号完成逐模块核验。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 02</div>
+    <div>
+      <h2>首页可视化数据看板</h2>
+      <div class="route">访问路径：/#/dashboard</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">一屏呈现团队规模、任务、完成率、七维能力与个人发展趋势。</p>
+  <figure>
+    <img src="02-dashboard.png" alt="首页可视化数据看板">
+    <figcaption>图 2　首页可视化数据看板（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>统计卡：在职教师 29、建设任务 7、2025 年平均完成率 92.9%、考核维度 7</li><li>团队 2025 年七维能力雷达图正常渲染</li><li>个人七维雷达与三年总评趋势可按教师切换</li><li>年度考核完成状态分布、维度完成率、年度排名图正常</li><li>年度 / 教师筛选联动全部图表（看板仅使用本张截图，不重复引用）</li></ul>
+    <div class="note"><b>结论：</b>看板数据来自本地 IndexedDB，并与云端同步数据保持一致。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 03</div>
+    <div>
+      <h2>团队任务书</h2>
+      <div class="route">访问路径：/#/task-book</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">7 项建设任务、负责人、团队成员、2024—2026 年度目标与进度集中管理。</p>
+  <figure>
+    <img src="03-task-book.png" alt="团队任务书">
+    <figcaption>图 3　团队任务书（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>7 项任务全部加载，负责人与团队成员按盖章任务书显示</li><li>2024 / 2025 / 2026 三个年度目标列完整</li><li>进度条统一为 67%，可直接编辑调整</li><li>新增任务、编辑、删除操作入口可用</li><li>到期日期字段与临期提醒逻辑已接入</li></ul>
+    <div class="note"><b>结论：</b>团队成员与年度目标已按盖章任务书校正。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 04</div>
+    <div>
+      <h2>教师个人规划</h2>
+      <div class="route">访问路径：/#/planning</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">21 名考核教师 × 七维 × 三年度规划文本与审核状态管理。</p>
+  <figure>
+    <img src="04-planning.png" alt="教师个人规划">
+    <figcaption>图 4　教师个人规划（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>按教师、维度、审核状态筛选正常</li><li>2024 / 2025 / 2026 三年目标分列显示，规划文本完整</li><li>默认数据来自个人规划书整理结果，重置后仍保留</li><li>规划可提交审核、撤回，并进入两级审批流程</li><li>考核表读取规划目标作为完成率分母</li></ul>
+    <div class="note"><b>结论：</b>任务书独有成员仅建档案，不生成演示规划与成绩。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 05</div>
+    <div>
+      <h2>教师档案</h2>
+      <div class="route">访问路径：/#/teachers</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">团队教师基础信息、在职状态、入队申请与变更历史。</p>
+  <figure>
+    <img src="05-teachers.png" alt="教师档案">
+    <figcaption>图 5　教师档案（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>共 29 名教师档案：考核表 21 人 + 任务书独有成员 8 人</li><li>姓名、职称、所在部门、团队状态、加入时间字段完整</li><li>支持按姓名、状态筛选与刷新</li><li>入队申请、变更历史入口可用</li><li>云端新增人员不会被旧版本客户端误删（迁移期保护）</li></ul>
+    <div class="note"><b>结论：</b>8 名任务书成员不参与考核成绩统计。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 06</div>
+    <div>
+      <h2>年度考核表</h2>
+      <div class="route">访问路径：/#/assessment</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">2024 / 2025 盖章口径考核成绩、个人绩效、团队贡献与总评汇总。</p>
+  <figure>
+    <img src="06-assessment.png" alt="年度考核表">
+    <figcaption>图 6　年度考核表（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>汇总视图 / 明细视图切换正常</li><li>2025 年 21 名考核教师成绩完整加载，七维得分逐项显示</li><li>个人绩效分、团队贡献分、总评分三列完整</li><li>总评按“个人得分合计 × 70% + 团队贡献 × 30%”计算</li><li>Excel 台账导出、打印 / 另存为 PDF 入口可用</li></ul>
+    <div class="note"><b>结论：</b>示例：郑延 2025 个人 94.5、团队 92、总评 93.75，与盖章表一致。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 07</div>
+    <div>
+      <h2>学校绩效对接</h2>
+      <div class="route">访问路径：/#/performance-sync</div>
+    </div>
+    <div class="badge">通过（空态）</div>
+  </div>
+  <p class="lead">学校绩效 Excel 上传、自动归类、管理员确认后写入年度考核。</p>
+  <figure>
+    <img src="07-performance-sync.png" alt="学校绩效对接">
+    <figcaption>图 7　学校绩效对接（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>四步工作流提示完整：上传 → 自动归类 → 批量确认 → 写入考核</li><li>导入批次、待确认数据、类别映射配置三个页签可切换</li><li>支持 xlsx / xls / csv / json，字段别名自动识别</li><li>驳回、撤销、作废等异常状态在导入阶段自动排除</li></ul>
+    <div class="note"><b>结论：</b>当前无待处理导入批次，页面显示空态；上传入口与流程正常。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 08</div>
+    <div>
+      <h2>审批中心</h2>
+      <div class="route">访问路径：/#/approvals</div>
+    </div>
+    <div class="badge">通过（空态）</div>
+  </div>
+  <p class="lead">教师入队 / 离队 / 规划审核的两级审批与历史查询。</p>
+  <figure>
+    <img src="08-approvals.png" alt="审批中心">
+    <figcaption>图 8　审批中心（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>“我的待审批”和“全部历史”两个页签正常切换</li><li>待审批数量在页签标题实时显示，不再出现模板占位符</li><li>管理员可终审，也可越级处理团队负责人节点</li><li>状态、类型、申请人、对象、审批人、意见列完整</li></ul>
+    <div class="note"><b>结论：</b>当前无待审批与历史单据，列表显示空态；权限与流程配置正常。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 09</div>
+    <div>
+      <h2>成员变更档案</h2>
+      <div class="route">访问路径：/#/members-log</div>
+    </div>
+    <div class="badge">通过（空态）</div>
+  </div>
+  <p class="lead">入队、离队、角色变更的全量历史存档与查询。</p>
+  <figure>
+    <img src="09-members-log.png" alt="成员变更档案">
+    <figcaption>图 9　成员变更档案（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>支持按教师姓名、变更类型、操作人、时间范围筛选</li><li>审批通过后自动写入变更档案</li><li>与操作日志分表存储，可长期追溯</li></ul>
+    <div class="note"><b>结论：</b>当前尚无成员变更单据，页面显示空态；筛选与刷新入口正常。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 10</div>
+    <div>
+      <h2>数据管理</h2>
+      <div class="route">访问路径：/#/data-manager</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">备份导出、JSON 导入、标准数据校准、Excel 导入与数据统计。</p>
+  <figure>
+    <img src="10-data-manager.png" alt="数据管理">
+    <figcaption>图 10　数据管理（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>数据备份导出：14 张业务表打包为 JSON</li><li>JSON 导入支持覆盖恢复，并提示先备份</li><li>按标准数据校准规划与考核，可修复历史口径问题</li><li>Excel 导入考核记录入口正常</li><li>统计卡显示教师 29、任务 7、规划 441、考核 294</li></ul>
+    <div class="note"><b>结论：</b>统计数量为云端与本地一致后的结果。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 11</div>
+    <div>
+      <h2>管理员设置</h2>
+      <div class="route">访问路径：/#/admin-settings</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">评分权重、人事对接、自动备份、云端同步、用户管理。</p>
+  <figure>
+    <img src="11-admin-settings.png" alt="管理员设置">
+    <figcaption>图 11　管理员设置（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>七维权重可视化滑块，合计必须为 100，当前 100</li><li>权重保存与恢复默认入口可用</li><li>人事绩效对接参数、自动备份、云端同步页签完整</li><li>用户管理支持新建、重置密码、删除（admin 专属）</li></ul>
+    <div class="note"><b>结论：</b>盖章年度权重变更会触发提醒并写入审计日志。</div>
+  </div>
+</section>
+<section class="module">
+  <div class="module-head">
+    <div class="module-no">模块 12</div>
+    <div>
+      <h2>操作日志</h2>
+      <div class="route">访问路径：/#/audit-log</div>
+    </div>
+    <div class="badge">通过</div>
+  </div>
+  <p class="lead">登录、审批、绩效确认、盖章数据变更等关键操作全链路留痕。</p>
+  <figure>
+    <img src="12-audit-log.png" alt="操作日志">
+    <figcaption>图 12　操作日志（生产环境实际截图）</figcaption>
+  </figure>
+  <div class="check-block">
+    <div class="check-title">自查要点</div>
+    <ul><li>日志列表按时间倒序显示，字段完整</li><li>支持按操作者、动作、目标类型、时间范围筛选</li><li>已记录 LOGIN、SEALED_ASSESSMENT_CHANGE 等动作</li><li>记录上限与自动淘汰策略已启用</li></ul>
+    <div class="note"><b>结论：</b>截图中的“云端同步”记录为其他设备同步写入的盖章数据变更。</div>
+  </div>
+</section>
+
+</body>
+</html>

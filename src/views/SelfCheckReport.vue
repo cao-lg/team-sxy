@@ -14,6 +14,17 @@
       </div>
     </div>
 
+    <div class="evidence-bar">
+      <div class="evidence-text">
+        <el-icon color="#1e3a8a"><InfoFilled /></el-icon>
+        <span><b>截图佐证报告：</b>12 个模块生产环境实拍，共 14 页，全篇无重复截图，看板仅使用一张综合图。</span>
+      </div>
+      <div class="evidence-actions">
+        <el-button type="primary" size="small" :icon="Download" @click="downloadEvidencePdf">下载 PDF 报告</el-button>
+        <el-button size="small" :icon="View" @click="openEvidenceHtml">查看网页版</el-button>
+      </div>
+    </div>
+
     <div v-for="mod in modules" :key="mod.id" class="mod-card">
       <div class="mod-head">
         <span class="mod-id">模块 {{ mod.id }}</span>
@@ -54,7 +65,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { InfoFilled, Position } from '@element-plus/icons-vue'
+import { InfoFilled, Position, Download, View } from '@element-plus/icons-vue'
 
 const modules = [
   { id: 1, title: '首页可视化数据看板', done: 7, items: [
@@ -154,6 +165,19 @@ function go(route) {
   const base = location.origin + location.pathname
   window.location.href = base + route
 }
+
+function downloadEvidencePdf() {
+  const a = document.createElement('a')
+  a.href = '/self-check/self-check-report.pdf'
+  a.download = '系统功能自查报告.pdf'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+}
+
+function openEvidenceHtml() {
+  window.open('/self-check/index.html', '_blank')
+}
 </script>
 
 <style scoped>
@@ -163,6 +187,10 @@ function go(route) {
 .title { font-size: 16px; font-weight: 700; color: #1e3a8a; }
 .sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
 .top-right { display: flex; gap: 8px; align-items: center; }
+
+.evidence-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; margin-bottom: 16px; background: #f8fafc; border: 1px solid #dbe3ef; border-radius: 8px; }
+.evidence-text { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #334155; }
+.evidence-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
 .mod-card { margin-bottom: 18px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
 .mod-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #1e3a8a; color: #fff; }
